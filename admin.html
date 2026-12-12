@@ -682,7 +682,7 @@
         <button id="importJsonBtn" class="btn btn-secondary" type="button">استعادة JSON</button>
         <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;" />
         <button id="exportCsvBtn" class="btn btn-secondary" type="button">تصدير Excel CSV</button>
-        <a class="btn btn-secondary" href="index.html">عرض الموقع</a>
+        <a class="btn btn-secondary" href="/">عرض الموقع</a>
         <button id="logoutBtn" class="btn btn-secondary" type="button">خروج</button>
       </div>
     </div>
@@ -816,7 +816,7 @@
           </div>
 
           <div class="form-group full">
-            <label for="edPhotoInput">صورة الشهيد (اختياري — تُرفع مباشرة إلى Cloudflare R2)</label>
+            <label for="edPhotoInput">صورة الشهيد (اختياري — تُضغط تلقائياً وتُحفظ بأمان)</label>
             <input id="edPhotoInput" type="file" accept="image/*" />
             <div id="edPhotoPreviewWrap" class="photo-preview-wrap">
               <img id="edPhotoPreviewImg" src="" alt="معاينة الصورة" />
@@ -1111,7 +1111,7 @@
         editorNewFullDataUrl = variants.full;
         editorAdoptedR2Photo = null;
         editorPhotoState = "new_upload";
-        renderEditorPhotoPreview(editorNewThumbDataUrl, "صورة جديدة جاهزة للرفع إلى Cloudflare R2");
+        renderEditorPhotoPreview(editorNewThumbDataUrl, "صورة جديدة جاهزة للحفظ");
       } catch {
         editorError.textContent = "تعذّرت معالجة الصورة، يرجى تجربة صورة أخرى.";
       }

@@ -2,42 +2,46 @@
   "rules": {
     "martyrs": {
       ".read": true,
-      ".write": "auth != null",
+      ".write": "auth != null && auth.uid === 'TFZLR3LO2bVizjmIrr65F9w8LtL2'",
       "$martyrId": {
-        ".validate": "newData.hasChildren(['fullName', 'martyrdomDate', 'martyrdomPlace'])"
+        ".validate": "newData.hasChildren(['fullName', 'martyrdomDate', 'martyrdomPlace']) && newData.child('fullName').isString() && newData.child('fullName').val().length > 0 && newData.child('fullName').val().length <= 150 && newData.child('martyrdomDate').isString() && newData.child('martyrdomDate').val().length > 0 && newData.child('martyrdomDate').val().length <= 40 && newData.child('martyrdomPlace').isString() && newData.child('martyrdomPlace').val().length > 0 && newData.child('martyrdomPlace').val().length <= 150 && (!newData.hasChild('story') || (newData.child('story').isString() && newData.child('story').val().length <= 8000)) && (!newData.hasChild('thumb') || (newData.child('thumb').isString() && newData.child('thumb').val().length <= 120000))"
       }
     },
     "martyr_photos": {
       ".read": true,
-      ".write": "auth != null",
+      ".write": "auth != null && auth.uid === 'TFZLR3LO2bVizjmIrr65F9w8LtL2'",
       "$martyrId": {
         ".validate": "newData.isString() && newData.val().length <= 600000"
       }
     },
     "martyr_private": {
-      ".read": "auth != null",
-      ".write": "auth != null"
+      ".read": "auth != null && auth.uid === 'TFZLR3LO2bVizjmIrr65F9w8LtL2'",
+      ".write": "auth != null && auth.uid === 'TFZLR3LO2bVizjmIrr65F9w8LtL2'"
     },
     "pending_martyrs": {
-      ".read": "auth != null",
+      ".read": "auth != null && auth.uid === 'TFZLR3LO2bVizjmIrr65F9w8LtL2'",
       "$submissionId": {
-        ".write": "auth != null || (!data.exists() && newData.exists())",
-        ".validate": "newData.hasChildren(['fullName', 'martyrdomDate', 'martyrdomPlace']) && newData.child('fullName').isString() && newData.child('fullName').val().length <= 150"
+        ".write": "(auth != null && auth.uid === 'TFZLR3LO2bVizjmIrr65F9w8LtL2') || (!data.exists() && newData.exists())",
+        ".validate": "newData.hasChildren(['fullName', 'martyrdomDate', 'martyrdomPlace']) && newData.child('fullName').isString() && newData.child('fullName').val().length > 0 && newData.child('fullName').val().length <= 150 && newData.child('martyrdomDate').isString() && newData.child('martyrdomDate').val().length > 0 && newData.child('martyrdomDate').val().length <= 40 && newData.child('martyrdomPlace').isString() && newData.child('martyrdomPlace').val().length > 0 && newData.child('martyrdomPlace').val().length <= 150 && (!newData.hasChild('story') || (newData.child('story').isString() && newData.child('story').val().length <= 8000)) && (!newData.hasChild('thumb') || (newData.child('thumb').isString() && newData.child('thumb').val().length <= 120000))"
       }
     },
     "pending_photos": {
-      ".read": "auth != null",
+      ".read": "auth != null && auth.uid === 'TFZLR3LO2bVizjmIrr65F9w8LtL2'",
       "$submissionId": {
-        ".write": "auth != null || (!data.exists() && newData.exists())",
+        ".write": "(auth != null && auth.uid === 'TFZLR3LO2bVizjmIrr65F9w8LtL2') || (!data.exists() && newData.exists())",
         ".validate": "newData.isString() && newData.val().length <= 600000"
       }
     },
     "correction_requests": {
-      ".read": "auth != null",
+      ".read": "auth != null && auth.uid === 'TFZLR3LO2bVizjmIrr65F9w8LtL2'",
       "$reqId": {
-        ".write": "auth != null || (!data.exists() && newData.exists())",
-        ".validate": "newData.hasChildren(['martyrId', 'details']) && newData.child('details').isString() && newData.child('details').val().length <= 2000"
+        ".write": "(auth != null && auth.uid === 'TFZLR3LO2bVizjmIrr65F9w8LtL2') || (!data.exists() && newData.exists())",
+        ".validate": "newData.hasChildren(['martyrId', 'details']) && newData.child('martyrId').isString() && newData.child('martyrId').val().length <= 120 && newData.child('details').isString() && newData.child('details').val().length > 0 && newData.child('details').val().length <= 2000"
       }
+    },
+    "$other": {
+      ".read": false,
+      ".write": false
     }
   }
 }
