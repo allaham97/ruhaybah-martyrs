@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة إدارة أرشيف شهداء الرحيبة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1513;
+      --surface: #161f1c;
+      --surface-2: #1e2a26;
+      --border: #2a3a34;
+      --text: #eef2f0;
+      --muted: #9eb0a8;
+      --gold: #c9a45c;
+      --success: #2e8b57;
+      --danger: #c94a4a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Tajawal', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+
+    .login-box {
+      max-width: 400px;
+      margin: 90px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px;
+    }
+    .login-box h2 { color: var(--gold); margin-bottom: 16px; text-align: center; }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      margin-bottom: 12px;
+    }
+    .btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-gold { background: var(--gold); color: #111; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    .tabs { display: flex; gap: 10px; margin-bottom: 18px; }
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+    }
+    .tab-btn.active { border-color: var(--gold); color: var(--gold); background: var(--surface-2); }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .item-card img {
+      width: 90px;
+      height: 90px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--surface-2);
+    }
+    .item-info { flex: 1; min-width: 240px; }
+    .item-info h3 { color: var(--gold); margin-bottom: 4px; }
+    .meta-line { font-size: 0.9rem; color: var(--muted); margin-bottom: 4px; }
+    .private-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 5px 10px;
+      background: rgba(201, 164, 92, 0.14);
+      border: 1px dashed var(--gold);
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    .actions { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; margin-top: 10px; }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; padding: 20px;
+    }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة الدخول -->
+  <div id="loginView" class="login-box">
+    <h2>دخول الإدارة</h2>
+    <form id="loginForm">
+      <label>البريد الإلكتروني</label>
+      <input type="email" id="email" required />
+      <label>كلمة المرور</label>
+      <input type="password" id="password" required />
+      <div id="loginError" style="color:#f59e9e; font-size:0.88rem; margin-bottom:10px;"></div>
+      <button type="submit" class="btn btn-gold" style="width:100%;">تسجيل الدخول</button>
+    </form>
+  </div>
+
+  <!-- لوحة التحكم -->
+  <div id="adminView" class="container" style="display:none;">
+    <div class="topbar">
+      <div>
+        <h2 style="color:var(--gold);">لوحة إدارة أرشيف شهداء الرحيبة</h2>
+        <span style="color:var(--muted); font-size:0.9rem;">مراجعة الطلبات وإدارة السجل العام</span>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-outline" id="backupBtn">تنزيل نسخة احتياطية (JSON)</button>
+        <a href="index.html" class="btn btn-outline" style="text-decoration:none;">عرض الموقع</a>
+        <button class="btn btn-danger" id="logoutBtn">خروج</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabPendingBtn">طلبات قيد المراجعة (<span id="pendingCount">0</span>)</button>
+      <button class="tab-btn" id="tabApprovedBtn">الشهداء المعتمدون (<span id="approvedCount">0</span>)</button>
+    </div>
+
+    <div id="pendingList"></div>
+    <div id="approvedList" style="display:none;"></div>
+  </div>
+
+  <!-- نافذة التعديل -->
+  <div class="modal-bg" id="editModal">
+    <div class="modal">
+      <h3 style="color:var(--gold); margin-bottom:14px;">تعديل بيانات الشهيد</h3>
+      <form id="editForm">
+        <input type="hidden" id="eId" />
+        <input type="hidden" id="eSource" />
+        <label>الاسم</label><input type="text" id="eName" required />
+        <label>اللقب</label><input type="text" id="eNickname" />
+        <label>تاريخ الميلاد</label><input type="date" id="eBirthDate" />
+        <label>تاريخ الاستشهاد</label><input type="date" id="eMartyrdomDate" required />
+        <label>مكان الاستشهاد</label><input type="text" id="ePlace" />
+        <label>المعركة</label><input type="text" id="eBattle" />
+        <label>الحي</label><input type="text" id="eNeighborhood" />
+        <label>سبب الاستشهاد</label><input type="text" id="eMethod" />
+        <label>السيرة والبطولات</label><textarea id="eStory" rows="4"></textarea>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" id="closeEditBtn">إلغاء</button>
+          <button type="submit" class="btn btn-success" id="saveEditBtn">حفظ التعديلات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, onValue, set, remove, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { firebaseConfig } from "./firebase-config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let pendingData = {};
+    let approvedData = {};
+
+    function esc(s = "") {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    }
+
+    // تسجيل الدخول
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      document.getElementById("loginError").textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("email").value, document.getElementById("password").value);
+      } catch {
+        document.getElementById("loginError").textContent = "بيانات الدخول غير صحيحة.";
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById("loginView").style.display = "none";
+        document.getElementById("adminView").style.display = "block";
+        listenToData();
+      } else {
+        document.getElementById("loginView").style.display = "block";
+        document.getElementById("adminView").style.display = "none";
+      }
+    });
+
+    // التبويبات
+    const tabP = document.getElementById("tabPendingBtn");
+    const tabA = document.getElementById("tabApprovedBtn");
+    tabP.addEventListener("click", () => {
+      tabP.classList.add("active"); tabA.classList.remove("active");
+      document.getElementById("pendingList").style.display = "block";
+      document.getElementById("approvedList").style.display = "none";
+    });
+    tabA.addEventListener("click", () => {
+      tabA.classList.add("active"); tabP.classList.remove("active");
+      document.getElementById("approvedList").style.display = "block";
+      document.getElementById("pendingList").style.display = "none";
+    });
+
+    function listenToData() {
+      onValue(ref(db, "pending"), (snap) => {
+        pendingData = snap.val() || {};
+        renderPending();
+      });
+      onValue(ref(db, "martyrs"), (snap) => {
+        approvedData = snap.val() || {};
+        renderApproved();
+      });
+    }
+
+    function renderPending() {
+      const entries = Object.entries(pendingData);
+      document.getElementById("pendingCount").textContent = entries.length;
+      const box = document.getElementById("pendingList");
+      if (!entries.length) {
+        box.innerHTML = `<p style="color:var(--muted);">لا توجد طلبات بانتظار المراجعة.</p>`;
+        return;
+      }
+      box.innerHTML = "";
+      entries.forEach(([id, m]) => {
+        const div = document.createElement("div");
+        div.className = "item-card";
+        div.innerHTML = `
+          ${m.photo ? `<img src="${m.photo}" alt="" />` : ""}
+          <div class="item-info">
+            <h3>${esc(m.name)} ${m.nickname ? `(${esc(m.nickname)})` : ""}</h3>
+            <div class="meta-line">الميلاد: ${esc(m.birthDate || "-")} | الاستشهاد: ${esc(m.martyrdomDate || "-")}</div>
+            <div class="meta-line">المكان: ${esc(m.place || "-")} | المعركة: ${esc(m.battle || "-")} | الحي: ${esc(m.neighborhood || "-")}</div>
+            <div class="meta-line">${esc(m.story || "")}</div>
+            <div class="private-tag">المرسل: ${esc(m.submitterName || "غير مذكور")} | التواصل: ${esc(m.submitterContact || "غير مذكور")}</div>
+            <div class="actions">
+              <button class="btn btn-success" data-approve="${id}">قبول ونشر</button>
+              <button class="btn btn-gold" data-edit-pending="${id}">تعديل ثم نشر</button>
+              <button class="btn btn-danger" data-reject="${id}">رفض وحذف</button>
+            </div>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+
+      box.querySelectorAll("[data-approve]").forEach(btn => {
+        btn.addEventListener("click", () => approveItem(btn.dataset.approve, pendingData[btn.dataset.approve]));
+      });
+      box.querySelectorAll("[data-edit-pending]").forEach(btn => {
+        btn.addEventListener("click", () => openEdit(btn.dataset.editPending, "pending", pendingData[btn.dataset.editPending]));
+      });
+      box.querySelectorAll("[data-reject]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (confirm("هل تريد رفض وحذف هذا الطلب نهائياً؟")) {
+            await remove(ref(db, `pending/${btn.dataset.reject}`));
+          }
+        });
+      });
+    }
+
+    function renderApproved() {
+      const entries = Object.entries(approvedData);
+      document.getElementById("approvedCount").textContent = entries.length;
+      const box = document.getElementById("approvedList");
+      if (!entries.length) {
+        box.innerHTML = `<p style="color:var(--muted);">لا يوجد شهداء معتمدون بعد.</p>`;
+        return;
+      }
+      box.innerHTML = "";
+      entries.forEach(([id, m]) => {
+        const div = document.createElement("div");
+        div.className = "item-card";
+        div.innerHTML = `
+          ${m.photo ? `<img src="${m.photo}" alt="" />` : ""}
+          <div class="item-info">
+            <h3>${esc(m.name)}</h3>
+            <div class="meta-line">الاستشهاد: ${esc(m.martyrdomDate || "-")} | المعركة: ${esc(m.battle || "-")} | الحي: ${esc(m.neighborhood || "-")}</div>
+            <div class="actions">
+              <button class="btn btn-gold" data-edit-approved="${id}">تعديل</button>
+              <button class="btn btn-danger" data-del-approved="${id}">حذف</button>
+            </div>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+
+      box.querySelectorAll("[data-edit-approved]").forEach(btn => {
+        btn.addEventListener("click", () => openEdit(btn.dataset.editApproved, "martyrs", approvedData[btn.dataset.editApproved]));
+      });
+      box.querySelectorAll("[data-del-approved]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (confirm("هل أنت متأكد من حذف هذا السجل من الموقع؟")) {
+            await remove(ref(db, `martyrs/${btn.dataset.delApproved}`));
+          }
+        });
+      });
+    }
+
+    // نقل السجل للمعتمدين مع حذف بيانات المرسل السرية قبل النشر
+    async function approveItem(id, item) {
+      const publicRecord = {
+        name: item.name || "",
+        nickname: item.nickname || "",
+        birthDate: item.birthDate || "",
+        martyrdomDate: item.martyrdomDate || "",
+        place: item.place || "",
+        battle: item.battle || "",
+        neighborhood: item.neighborhood || "",
+        method: item.method || "",
+        story: item.story || "",
+        photo: item.photo || "",
+        approvedAt: Date.now()
+      };
+      await set(ref(db, `martyrs/${id}`), publicRecord);
+      await remove(ref(db, `pending/${id}`));
+    }
+
+    function openEdit(id, source, item) {
+      document.getElementById("eId").value = id;
+      document.getElementById("eSource").value = source;
+      document.getElementById("eName").value = item.name || "";
+      document.getElementById("eNickname").value = item.nickname || "";
+      document.getElementById("eBirthDate").value = item.birthDate || "";
+      document.getElementById("eMartyrdomDate").value = item.martyrdomDate || "";
+      document.getElementById("ePlace").value = item.place || "";
+      document.getElementById("eBattle").value = item.battle || "";
+      document.getElementById("eNeighborhood").value = item.neighborhood || "";
+      document.getElementById("eMethod").value = item.method || "";
+      document.getElementById("eStory").value = item.story || "";
+      document.getElementById("saveEditBtn").textContent = source === "pending" ? "حفظ ونشر في الموقع" : "حفظ التعديلات";
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    document.getElementById("closeEditBtn").addEventListener("click", () => {
+      document.getElementById("editModal").classList.remove("open");
+    });
+
+    document.getElementById("editForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("eId").value;
+      const source = document.getElementById("eSource").value;
+      const original = source === "pending" ? pendingData[id] : approvedData[id];
+      const updated = {
+        ...original,
+        name: document.getElementById("eName").value.trim(),
+        nickname: document.getElementById("eNickname").value.trim(),
+        birthDate: document.getElementById("eBirthDate").value,
+        martyrdomDate: document.getElementById("eMartyrdomDate").value,
+        place: document.getElementById("ePlace").value.trim(),
+        battle: document.getElementById("eBattle").value.trim(),
+        neighborhood: document.getElementById("eNeighborhood").value.trim(),
+        method: document.getElementById("eMethod").value.trim(),
+        story: document.getElementById("eStory").value.trim()
+      };
+
+      if (source === "pending") {
+        await approveItem(id, updated);
+      } else {
+        await update(ref(db, `martyrs/${id}`), updated);
+      }
+      document.getElementById("editModal").classList.remove("open");
+    });
+
+    // تنزيل نسخة احتياطية
+    document.getElementById("backupBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(approvedData, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `ruhaybah-martyrs-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    });
+  </script>
+</body>
+</html>
