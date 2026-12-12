@@ -56,7 +56,6 @@
       min-height: 100vh;
     }
 
-    /* الشريط العلوي بالوان علم الثورة السورية */
     .flag-top-bar {
       width: 100%;
       height: 5px;
@@ -133,16 +132,26 @@
       border: none;
       border-radius: 8px;
       padding: 10px 18px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 700;
       font-family: inherit;
       cursor: pointer;
-      transition: background 0.2s ease, transform 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
     }
 
-    .btn:hover {
+    .btn:hover:not(:disabled) {
       background: var(--accent-hover);
       transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-secondary {
@@ -151,15 +160,30 @@
       border: 1px solid var(--border);
     }
 
-    .btn-secondary:hover {
+    .btn-secondary:hover:not(:disabled) {
       background: #223129;
+    }
+
+    .btn-whatsapp {
+      background: rgba(0, 122, 61, 0.2);
+      color: #8ee5b4;
+      border: 1px solid rgba(60, 163, 107, 0.5);
+    }
+
+    .btn-whatsapp:hover:not(:disabled) {
+      background: rgba(0, 122, 61, 0.34);
+    }
+
+    .btn-sm {
+      padding: 8px 13px;
+      font-size: 0.86rem;
     }
 
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 14px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .stat-card {
@@ -180,6 +204,56 @@
     .stat-label {
       color: var(--text-muted);
       font-size: 0.9rem;
+    }
+
+    /* شريط في مثل هذا اليوم */
+    .on-this-day {
+      display: none;
+      background: linear-gradient(135deg, rgba(200, 157, 66, 0.14), rgba(0, 122, 61, 0.14));
+      border: 1px solid rgba(200, 157, 66, 0.45);
+      border-radius: 12px;
+      padding: 15px 18px;
+      margin-bottom: 20px;
+    }
+
+    .on-this-day.visible {
+      display: block;
+    }
+
+    .on-this-day-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .on-this-day-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .otd-chip {
+      background: rgba(19, 28, 23, 0.85);
+      border: 1px solid rgba(200, 157, 66, 0.4);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .otd-chip:hover {
+      border-color: var(--accent);
+      background: #1d2b23;
+    }
+
+    .otd-chip span {
+      color: var(--accent);
+      font-weight: 600;
+      margin-right: 4px;
     }
 
     .category-tabs {
@@ -230,9 +304,35 @@
 
     .filters-bar {
       display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 12px;
-      margin-bottom: 24px;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .results-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .reset-filters-btn {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    .reset-filters-btn.visible {
+      display: inline-block;
     }
 
     input, select, textarea {
@@ -242,13 +342,18 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px 12px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-family: inherit;
     }
 
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--accent);
+    }
+
+    .field-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
     }
 
     .martyrs-grid {
@@ -356,7 +461,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.8);
       display: none;
       align-items: center;
       justify-content: center;
@@ -374,7 +479,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       width: 100%;
-      max-width: 700px;
+      max-width: 720px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 22px;
@@ -385,6 +490,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
       margin-bottom: 18px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
@@ -404,6 +510,7 @@
       height: 34px;
       font-size: 1.1rem;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .form-grid {
@@ -426,6 +533,30 @@
       font-size: 0.9rem;
       color: var(--text-main);
       font-weight: 600;
+    }
+
+    .photo-preview-wrap {
+      display: none;
+      margin-top: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .photo-preview-wrap.visible {
+      display: flex;
+    }
+
+    .photo-preview-wrap img {
+      width: 72px;
+      height: 72px;
+      border-radius: 8px;
+      object-fit: cover;
+      object-position: center top;
+      border: 1px solid var(--border);
     }
 
     .form-actions {
@@ -464,7 +595,7 @@
       gap: 10px;
       margin-bottom: 14px;
       background: var(--bg-input);
-      padding: 12px;
+      padding: 14px;
       border-radius: 10px;
     }
 
@@ -480,7 +611,23 @@
       white-space: pre-line;
       color: var(--text-main);
       font-size: 0.96rem;
-      line-height: 1.8;
+      line-height: 1.85;
+      margin-bottom: 18px;
+    }
+
+    .detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .share-status {
+      width: 100%;
+      font-size: 0.85rem;
+      color: var(--success);
+      min-height: 18px;
     }
 
     footer {
@@ -539,8 +686,11 @@
       display: inline-block;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 920px) {
       .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .filters-bar {
         grid-template-columns: repeat(2, 1fr);
       }
     }
@@ -614,6 +764,12 @@
       </div>
     </section>
 
+    <!-- شريط في مثل هذا اليوم -->
+    <section id="onThisDayBanner" class="on-this-day" aria-label="في مثل هذا اليوم">
+      <div class="on-this-day-title">في مثل هذا اليوم - ذكرى استشهاد</div>
+      <div id="onThisDayList" class="on-this-day-list"></div>
+    </section>
+
     <nav class="category-tabs" aria-label="تصنيف الشهداء">
       <button class="cat-btn active" type="button" data-category="all">جميع الشهداء</button>
       <button class="cat-btn" type="button" data-category="native">ابناء مدينة الرحيبة</button>
@@ -624,16 +780,30 @@
       وفاء لمن امتزجت دماؤهم بتراب مدينة الرحيبة دفاعا عنها ومؤازرة لاهلها، يوثق هذا القسم اسماء وسير الشهداء من ابناء المدن والبلدات السورية الذين ارتقوا على ارضها.
     </div>
 
-    <section class="filters-bar" aria-label="البحث والفلترة">
+    <section class="filters-bar" aria-label="البحث والفلترة والترتيب">
       <input
         id="searchInput"
         type="search"
         placeholder="ابحث بالاسم، اللقب، البلدة الاصلية، المعركة، او مكان الاستشهاد..."
       />
-      <select id="yearFilter">
+      <select id="yearFilter" aria-label="فلتر السنة">
         <option value="">كل السنوات</option>
       </select>
+      <select id="battleFilter" aria-label="فلتر المعركة">
+        <option value="">كل المعارك والجبهات</option>
+      </select>
+      <select id="sortFilter" aria-label="ترتيب النتائج">
+        <option value="created_desc">الاحدث اضافة</option>
+        <option value="date_desc">الاحدث استشهادا</option>
+        <option value="date_asc">الاقدم استشهادا</option>
+        <option value="name_asc">الترتيب الابجدي</option>
+      </select>
     </section>
+
+    <div class="results-meta">
+      <span id="resultsCountText"></span>
+      <button id="resetFiltersBtn" class="reset-filters-btn" type="button">اعادة ضبط الفلاتر</button>
+    </div>
 
     <main id="martyrsContainer" class="martyrs-grid">
       <div class="empty-box">جاري تحميل السجلات...</div>
@@ -691,8 +861,9 @@
           </div>
 
           <div class="form-group">
-            <label for="birthDate">تاريخ الميلاد</label>
-            <input id="birthDate" name="birthDate" type="date" />
+            <label for="birthDate">تاريخ او سنة الميلاد (اختياري)</label>
+            <input id="birthDate" name="birthDate" type="text" inputmode="numeric" placeholder="مثال: 1989 او 1989-05-14" />
+            <span class="field-hint">يمكن كتابة السنة فقط او التاريخ الكامل بصيغة سنة-شهر-يوم</span>
           </div>
 
           <div class="form-group">
@@ -730,6 +901,11 @@
           <div class="form-group full">
             <label for="photoInput">صورة واحدة للشهيد (اختياري - يتم ضغطها تلقائيا)</label>
             <input id="photoInput" name="photoInput" type="file" accept="image/*" />
+            <div id="photoPreviewWrap" class="photo-preview-wrap">
+              <img id="photoPreviewImg" src="" alt="معاينة الصورة" />
+              <div style="flex:1; font-size:0.86rem; color:var(--text-muted);">تم تجهيز الصورة وضغطها بنجاح</div>
+              <button id="removePhotoBtn" class="btn btn-secondary btn-sm" type="button">ازالة</button>
+            </div>
           </div>
         </div>
 
@@ -767,11 +943,19 @@
     let allMartyrs = [];
     let selectedCategory = "all";
     let compressedPhotoDataUrl = "";
+    let deepLinkHandled = false;
+    let isSubmitting = false;
 
     const martyrsContainer = document.getElementById("martyrsContainer");
     const searchInput = document.getElementById("searchInput");
     const yearFilter = document.getElementById("yearFilter");
+    const battleFilter = document.getElementById("battleFilter");
+    const sortFilter = document.getElementById("sortFilter");
+    const resultsCountText = document.getElementById("resultsCountText");
+    const resetFiltersBtn = document.getElementById("resetFiltersBtn");
     const guestBanner = document.getElementById("guestBanner");
+    const onThisDayBanner = document.getElementById("onThisDayBanner");
+    const onThisDayList = document.getElementById("onThisDayList");
     const categoryButtons = document.querySelectorAll(".cat-btn");
 
     const addModal = document.getElementById("addModal");
@@ -779,8 +963,12 @@
     const closeAddModalBtn = document.getElementById("closeAddModalBtn");
     const cancelAddBtn = document.getElementById("cancelAddBtn");
     const submitMartyrForm = document.getElementById("submitMartyrForm");
+    const submitMartyrBtn = document.getElementById("submitMartyrBtn");
     const submitFeedback = document.getElementById("submitFeedback");
     const photoInput = document.getElementById("photoInput");
+    const photoPreviewWrap = document.getElementById("photoPreviewWrap");
+    const photoPreviewImg = document.getElementById("photoPreviewImg");
+    const removePhotoBtn = document.getElementById("removePhotoBtn");
 
     const martyrCategorySelect = document.getElementById("martyrCategory");
     const originTownGroup = document.getElementById("originTownGroup");
@@ -817,9 +1005,61 @@
         .replace(/'/g, "&#39;");
     }
 
+    function normalizeDigits(str) {
+      return String(str || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    }
+
     function extractYear(dateStr) {
-      const match = String(dateStr || "").trim().match(/\b(19|20)\d{2}\b/);
+      const clean = normalizeDigits(dateStr).trim();
+      const match = clean.match(/\b(19|20)\d{2}\b/);
       return match ? match[0] : "";
+    }
+
+    function parseDateParts(dateStr) {
+      const clean = normalizeDigits(dateStr).trim();
+      const fullMatch = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (fullMatch) {
+        return {
+          year: Number(fullMatch[1]),
+          month: Number(fullMatch[2]),
+          day: Number(fullMatch[3]),
+          hasFull: true
+        };
+      }
+      const yr = extractYear(clean);
+      if (yr) {
+        return { year: Number(yr), month: null, day: null, hasFull: false };
+      }
+      return null;
+    }
+
+    function parseSortableTimestamp(dateStr) {
+      const p = parseDateParts(dateStr);
+      if (!p) return 0;
+      const m = p.month ? p.month - 1 : 0;
+      const d = p.day || 1;
+      return new Date(p.year, m, d).getTime();
+    }
+
+    function calculateAgeAtMartyrdom(birthStr, martyrdomStr) {
+      const b = parseDateParts(birthStr);
+      const m = parseDateParts(martyrdomStr);
+      if (!b || !m) return "";
+      let age = m.year - b.year;
+      if (b.hasFull && m.hasFull) {
+        if (m.month < b.month || (m.month === b.month && m.day < b.day)) {
+          age -= 1;
+        }
+        if (age < 0 || age > 115) return "";
+        return `${age} سنة`;
+      }
+      if (age < 0 || age > 115) return "";
+      return `نحو ${age} سنة`;
+    }
+
+    function updateBodyScrollLock() {
+      const anyOpen = addModal.classList.contains("active") || detailModal.classList.contains("active");
+      document.body.style.overflow = anyOpen ? "hidden" : "";
     }
 
     function syncCategoryFieldVisibility() {
@@ -878,13 +1118,50 @@
       }
     }
 
-    function populateYearFilter(approvedMartyrs) {
-      const currentValue = yearFilter.value;
+    function renderOnThisDay(approvedMartyrs) {
+      const now = new Date();
+      const todayMonth = now.getMonth() + 1;
+      const todayDay = now.getDate();
+
+      const matches = approvedMartyrs.filter((item) => {
+        const p = parseDateParts(item.martyrdomDate);
+        return p && p.hasFull && p.month === todayMonth && p.day === todayDay;
+      });
+
+      if (matches.length === 0) {
+        onThisDayBanner.classList.remove("visible");
+        onThisDayList.innerHTML = "";
+        return;
+      }
+
+      onThisDayBanner.classList.add("visible");
+      onThisDayList.innerHTML = matches
+        .map((item) => {
+          const yr = extractYear(item.martyrdomDate);
+          return `<button type="button" class="otd-chip" data-otd-id="${escapeHtml(item.id)}">${escapeHtml(item.fullName)} <span>(${escapeHtml(yr)})</span></button>`;
+        })
+        .join("");
+
+      onThisDayList.querySelectorAll("[data-otd-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const record = allMartyrs.find((m) => m.id === btn.dataset.otdId);
+          if (record) openDetailModal(record, true);
+        });
+      });
+    }
+
+    function populateFilters(approvedMartyrs) {
+      const currentYear = yearFilter.value;
+      const currentBattle = battleFilter.value;
       const yearsSet = new Set();
+      const battlesSet = new Set();
 
       approvedMartyrs.forEach((item) => {
         const yr = extractYear(item.martyrdomDate);
         if (yr) yearsSet.add(yr);
+        if (item.battle && item.battle.trim()) {
+          battlesSet.add(item.battle.trim());
+        }
       });
 
       const sortedYears = Array.from(yearsSet).sort((a, b) => Number(b) - Number(a));
@@ -895,20 +1172,33 @@
         opt.textContent = yr;
         yearFilter.appendChild(opt);
       });
+      if (sortedYears.includes(currentYear)) yearFilter.value = currentYear;
 
-      if (sortedYears.includes(currentValue)) {
-        yearFilter.value = currentValue;
-      }
+      const sortedBattles = Array.from(battlesSet).sort((a, b) => a.localeCompare(b, "ar"));
+      battleFilter.innerHTML = '<option value="">كل المعارك والجبهات</option>';
+      sortedBattles.forEach((b) => {
+        const opt = document.createElement("option");
+        opt.value = b;
+        opt.textContent = b;
+        battleFilter.appendChild(opt);
+      });
+      if (sortedBattles.includes(currentBattle)) battleFilter.value = currentBattle;
     }
 
     function renderMartyrs() {
       const q = searchInput.value.trim().toLowerCase();
       const selectedYear = yearFilter.value;
+      const selectedBattle = battleFilter.value;
+      const sortBy = sortFilter.value;
+
+      const hasActiveFilters = Boolean(q || selectedYear || selectedBattle || selectedCategory !== "all");
+      resetFiltersBtn.classList.toggle("visible", hasActiveFilters);
 
       const filtered = allMartyrs.filter((item) => {
         const cat = item.category || "native";
         const matchesCat = selectedCategory === "all" || cat === selectedCategory;
         const matchesYear = !selectedYear || extractYear(item.martyrdomDate) === selectedYear;
+        const matchesBattle = !selectedBattle || (item.battle || "").trim() === selectedBattle;
         const searchable = [
           item.fullName,
           item.nickname,
@@ -920,8 +1210,25 @@
           .join(" ")
           .toLowerCase();
         const matchesQuery = !q || searchable.includes(q);
-        return matchesCat && matchesYear && matchesQuery;
+        return matchesCat && matchesYear && matchesBattle && matchesQuery;
       });
+
+      filtered.sort((a, b) => {
+        if (sortBy === "date_desc") {
+          return parseSortableTimestamp(b.martyrdomDate) - parseSortableTimestamp(a.martyrdomDate);
+        }
+        if (sortBy === "date_asc") {
+          return parseSortableTimestamp(a.martyrdomDate) - parseSortableTimestamp(b.martyrdomDate);
+        }
+        if (sortBy === "name_asc") {
+          return String(a.fullName || "").localeCompare(String(b.fullName || ""), "ar");
+        }
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      resultsCountText.textContent = allMartyrs.length
+        ? `عرض ${filtered.length} من اصل ${allMartyrs.length} سجل موثق`
+        : "";
 
       if (filtered.length === 0) {
         martyrsContainer.innerHTML = '<div class="empty-box">لا توجد سجلات مطابقة حاليا.</div>';
@@ -958,12 +1265,18 @@
       martyrsContainer.querySelectorAll(".martyr-card").forEach((card) => {
         card.addEventListener("click", () => {
           const record = allMartyrs.find((m) => m.id === card.dataset.id);
-          if (record) openDetailModal(record);
+          if (record) openDetailModal(record, true);
         });
       });
     }
 
-    function openDetailModal(item) {
+    function buildDirectUrl(martyrId) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("id", martyrId);
+      return url.toString();
+    }
+
+    function openDetailModal(item, updateUrl = true) {
       detailName.textContent = item.fullName || "تفاصيل الشهيد";
       const photoBlock = item.photo
         ? `<img class="detail-photo" src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.fullName)}" />`
@@ -974,20 +1287,291 @@
         ? `<div class="detail-row"><span>البلدة الاصلية:</span> ${escapeHtml(item.originTown || "-")}</div>`
         : `<div class="detail-row"><span>التصنيف:</span> من ابناء مدينة الرحيبة</div>`;
 
+      const ageText = calculateAgeAtMartyrdom(item.birthDate, item.martyrdomDate);
+      const directUrl = buildDirectUrl(item.id);
+      const waMessage = `الشهيد ${item.fullName}${item.nickname ? ` (${item.nickname})` : ""}\nتاريخ الاستشهاد: ${item.martyrdomDate || "-"}\nالمكان: ${item.martyrdomPlace || "-"}\nارشيف شهداء مدينة الرحيبة:\n${directUrl}`;
+      const waHref = `https://wa.me/?text=${encodeURIComponent(waMessage)}`;
+
       detailContent.innerHTML = `
         ${photoBlock}
         <div class="detail-rows">
           ${originRow}
           <div class="detail-row"><span>الكنية / اللقب:</span> ${escapeHtml(item.nickname || "-")}</div>
           <div class="detail-row"><span>تاريخ الميلاد:</span> ${escapeHtml(item.birthDate || "-")}</div>
+          <div class="detail-row"><span>العمر عند الاستشهاد:</span> ${escapeHtml(ageText || "-")}</div>
           <div class="detail-row"><span>تاريخ الاستشهاد:</span> ${escapeHtml(item.martyrdomDate || "-")}</div>
           <div class="detail-row"><span>مكان الاستشهاد:</span> ${escapeHtml(item.martyrdomPlace || "-")}</div>
           <div class="detail-row"><span>المعركة / الجبهة:</span> ${escapeHtml(item.battle || "-")}</div>
           <div class="detail-row"><span>سبب الاستشهاد:</span> ${escapeHtml(item.cause || "-")}</div>
         </div>
         ${item.story ? `<div class="detail-story">${escapeHtml(item.story)}</div>` : ""}
+        <div class="detail-actions">
+          <button id="downloadCardBtn" class="btn btn-sm" type="button">تحميل بطاقة توثيق</button>
+          <button id="copyLinkBtn" class="btn btn-secondary btn-sm" type="button">نسخ رابط الشهيد</button>
+          <a class="btn btn-whatsapp btn-sm" href="${waHref}" target="_blank" rel="noopener noreferrer">مشاركة عبر واتساب</a>
+          <div id="shareStatus" class="share-status"></div>
+        </div>
       `;
+
+      const shareStatus = document.getElementById("shareStatus");
+      const copyLinkBtn = document.getElementById("copyLinkBtn");
+      const downloadCardBtn = document.getElementById("downloadCardBtn");
+
+      copyLinkBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(directUrl);
+          shareStatus.textContent = "تم نسخ الرابط المباشر بنجاح.";
+        } catch {
+          shareStatus.textContent = "الرابط: " + directUrl;
+        }
+      });
+
+      downloadCardBtn.addEventListener("click", async () => {
+        downloadCardBtn.disabled = true;
+        downloadCardBtn.textContent = "جاري تجهيز البطاقة...";
+        shareStatus.textContent = "";
+        try {
+          await downloadMartyrShareCard(item, ageText);
+          shareStatus.textContent = "تم تحميل بطاقة التوثيق بنجاح.";
+        } catch {
+          shareStatus.textContent = "تعذر انشاء البطاقة على هذا المتصفح.";
+        } finally {
+          downloadCardBtn.disabled = false;
+          downloadCardBtn.textContent = "تحميل بطاقة توثيق";
+        }
+      });
+
+      if (updateUrl) {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.set("id", item.id);
+        window.history.replaceState({}, "", cleanUrl.toString());
+      }
+
       detailModal.classList.add("active");
+      updateBodyScrollLock();
+    }
+
+    function closeDetailModal() {
+      detailModal.classList.remove("active");
+      const cleanUrl = new URL(window.location.href);
+      if (cleanUrl.searchParams.has("id")) {
+        cleanUrl.searchParams.delete("id");
+        window.history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search);
+      }
+      updateBodyScrollLock();
+    }
+
+    /* انشاء بطاقة توثيق وترحم كصورة PNG */
+    function drawStar(ctx, cx, cy, spikes, outerR, innerR, color) {
+      let rot = (Math.PI / 2) * 3;
+      const step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function drawSyrianFlag(ctx, x, y, w, h) {
+      ctx.save();
+      ctx.fillStyle = "#007a3d";
+      ctx.fillRect(x, y, w, h / 3);
+      ctx.fillStyle = "#f5f7f5";
+      ctx.fillRect(x, y + h / 3, w, h / 3);
+      ctx.fillStyle = "#141414";
+      ctx.fillRect(x, y + (2 * h) / 3, w, h / 3);
+
+      const cy = y + h / 2;
+      const outerR = h * 0.115;
+      const innerR = h * 0.048;
+      drawStar(ctx, x + w * 0.25, cy, 5, outerR, innerR, "#c9302c");
+      drawStar(ctx, x + w * 0.5, cy, 5, outerR, innerR, "#c9302c");
+      drawStar(ctx, x + w * 0.75, cy, 5, outerR, innerR, "#c9302c");
+      ctx.restore();
+    }
+
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    async function downloadMartyrShareCard(item, ageText) {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext("2d");
+      ctx.direction = "rtl";
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, 1350);
+      bgGrad.addColorStop(0, "#0c120f");
+      bgGrad.addColorStop(0.55, "#121d17");
+      bgGrad.addColorStop(1, "#090e0b");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      // شريط علم الثورة العلوي
+      ctx.fillStyle = "#007a3d";
+      ctx.fillRect(0, 0, 1080, 12);
+      ctx.fillStyle = "#f5f7f5";
+      ctx.fillRect(0, 12, 1080, 12);
+      ctx.fillStyle = "#141414";
+      ctx.fillRect(0, 24, 1080, 12);
+
+      // اطار ذهبي انيق
+      ctx.strokeStyle = "rgba(200, 157, 66, 0.45)";
+      ctx.lineWidth = 3;
+      drawRoundedRectPath(ctx, 40, 62, 1000, 1244, 24);
+      ctx.stroke();
+
+      // علم الثورة السورية في الاعلى
+      ctx.save();
+      drawRoundedRectPath(ctx, 490, 96, 100, 66, 8);
+      ctx.clip();
+      drawSyrianFlag(ctx, 490, 96, 100, 66);
+      ctx.restore();
+      ctx.strokeStyle = "rgba(200, 157, 66, 0.6)";
+      ctx.lineWidth = 2;
+      drawRoundedRectPath(ctx, 490, 96, 100, 66, 8);
+      ctx.stroke();
+
+      // عنوان الارشيف
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#c89d42";
+      ctx.font = '700 44px "Amiri", "IBM Plex Sans Arabic", serif';
+      ctx.fillText("ارشيف شهداء مدينة الرحيبة", 540, 224);
+
+      // اطار الصورة
+      const imgX = 330;
+      const imgY = 264;
+      const imgW = 420;
+      const imgH = 420;
+
+      ctx.save();
+      drawRoundedRectPath(ctx, imgX, imgY, imgW, imgH, 24);
+      ctx.fillStyle = "#16231c";
+      ctx.fill();
+      ctx.clip();
+
+      let photoDrawn = false;
+      if (item.photo) {
+        try {
+          const img = await loadImage(item.photo);
+          const imgRatio = img.width / img.height;
+          const boxRatio = imgW / imgH;
+          let sx = 0, sy = 0, sw = img.width, sh = img.height;
+          if (imgRatio > boxRatio) {
+            sw = img.height * boxRatio;
+            sx = (img.width - sw) / 2;
+          } else {
+            sh = img.width / boxRatio;
+            sy = Math.min((img.height - sh) * 0.15, img.height - sh);
+          }
+          ctx.drawImage(img, sx, sy, sw, sh, imgX, imgY, imgW, imgH);
+          photoDrawn = true;
+        } catch {
+          photoDrawn = false;
+        }
+      }
+
+      if (!photoDrawn) {
+        drawSyrianFlag(ctx, imgX + 120, imgY + 150, 180, 120);
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = "#c89d42";
+      ctx.lineWidth = 4;
+      drawRoundedRectPath(ctx, imgX, imgY, imgW, imgH, 24);
+      ctx.stroke();
+
+      // شارة الضيوف ان وجدت
+      let nextY = 746;
+      if (item.category === "guest") {
+        const badgeText = item.originTown
+          ? `ارتقى على ثرى الرحيبة - من ابناء ${item.originTown}`
+          : "ارتقى على ثرى الرحيبة";
+        ctx.fillStyle = "#7be0a7";
+        ctx.font = '600 28px "IBM Plex Sans Arabic", sans-serif';
+        ctx.fillText(badgeText, 540, nextY);
+        nextY += 54;
+      }
+
+      // اسم الشهيد
+      ctx.fillStyle = "#eef3ef";
+      ctx.font = '700 50px "IBM Plex Sans Arabic", sans-serif';
+      ctx.fillText(`الشهيد ${item.fullName || ""}`, 540, nextY, 920);
+      nextY += 48;
+
+      if (item.nickname) {
+        ctx.fillStyle = "#c89d42";
+        ctx.font = '600 32px "IBM Plex Sans Arabic", sans-serif';
+        ctx.fillText(item.nickname, 540, nextY, 880);
+        nextY += 46;
+      }
+
+      // صندوق المعلومات
+      const boxY = Math.max(nextY + 14, 860);
+      ctx.fillStyle = "rgba(25, 36, 30, 0.9)";
+      drawRoundedRectPath(ctx, 100, boxY, 880, 235, 18);
+      ctx.fill();
+      ctx.strokeStyle = "#25362c";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const infoLines = [
+        `تاريخ الاستشهاد: ${item.martyrdomDate || "-"}${ageText ? `  |  العمر: ${ageText}` : ""}`,
+        `مكان الاستشهاد: ${item.martyrdomPlace || "-"}`,
+        item.battle ? `المعركة او الجبهة: ${item.battle}` : `سبب الاستشهاد: ${item.cause || "-"}`
+      ];
+
+      ctx.fillStyle = "#dce6df";
+      ctx.font = '500 30px "IBM Plex Sans Arabic", sans-serif';
+      infoLines.forEach((line, idx) => {
+        ctx.fillText(line, 540, boxY + 66 + idx * 62, 820);
+      });
+
+      // دعاء وتذييل
+      ctx.fillStyle = "#c89d42";
+      ctx.font = '600 28px "IBM Plex Sans Arabic", sans-serif';
+      ctx.fillText("نسال الله ان يتقبله في عليين وان يرحمه رحمة واسعة", 540, 1184, 920);
+
+      ctx.fillStyle = "#9eb0a5";
+      ctx.font = '400 24px "IBM Plex Sans Arabic", sans-serif';
+      ctx.fillText("سجل توثيقي مجتمعي - ارشيف شهداء مدينة الرحيبة", 540, 1254);
+
+      const link = document.createElement("a");
+      const safeName = String(item.fullName || "martyr").replace(/\s+/g, "-");
+      link.download = `شهيد-${safeName}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
     }
 
     function compressImage(file, maxWidth = 800, quality = 0.72) {
@@ -1012,12 +1596,24 @@
       });
     }
 
+    function clearSelectedPhoto() {
+      compressedPhotoDataUrl = "";
+      photoInput.value = "";
+      photoPreviewImg.src = "";
+      photoPreviewWrap.classList.remove("visible");
+    }
+
+    removePhotoBtn.addEventListener("click", clearSelectedPhoto);
+
     photoInput.addEventListener("change", async () => {
       compressedPhotoDataUrl = "";
+      photoPreviewWrap.classList.remove("visible");
       const file = photoInput.files && photoInput.files[0];
       if (!file) return;
       try {
         compressedPhotoDataUrl = await compressImage(file);
+        photoPreviewImg.src = compressedPhotoDataUrl;
+        photoPreviewWrap.classList.add("visible");
       } catch {
         submitFeedback.textContent = "تعذر معالجة الصورة، يمكنك المحاولة بصورة اخرى.";
         submitFeedback.className = "feedback error";
@@ -1030,29 +1626,51 @@
       martyrCategorySelect.value = selectedCategory === "guest" ? "guest" : "native";
       syncCategoryFieldVisibility();
       addModal.classList.add("active");
+      updateBodyScrollLock();
     });
 
     function closeAddModal() {
       addModal.classList.remove("active");
       submitMartyrForm.reset();
-      compressedPhotoDataUrl = "";
+      clearSelectedPhoto();
       syncCategoryFieldVisibility();
+      updateBodyScrollLock();
     }
 
     closeAddModalBtn.addEventListener("click", closeAddModal);
     cancelAddBtn.addEventListener("click", closeAddModal);
-    closeDetailModalBtn.addEventListener("click", () => detailModal.classList.remove("active"));
+    closeDetailModalBtn.addEventListener("click", closeDetailModal);
 
     addModal.addEventListener("click", (e) => {
       if (e.target === addModal) closeAddModal();
     });
 
     detailModal.addEventListener("click", (e) => {
-      if (e.target === detailModal) detailModal.classList.remove("active");
+      if (e.target === detailModal) closeDetailModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (detailModal.classList.contains("active")) closeDetailModal();
+        else if (addModal.classList.contains("active")) closeAddModal();
+      }
+    });
+
+    resetFiltersBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      yearFilter.value = "";
+      battleFilter.value = "";
+      sortFilter.value = "created_desc";
+      selectedCategory = "all";
+      categoryButtons.forEach((b) => b.classList.toggle("active", b.dataset.category === "all"));
+      guestBanner.classList.remove("visible");
+      renderMartyrs();
     });
 
     submitMartyrForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isSubmitting) return;
+
       submitFeedback.textContent = "";
       submitFeedback.className = "feedback";
 
@@ -1060,7 +1678,7 @@
       const originTown = originTownInput.value.trim();
       const fullName = document.getElementById("fullName").value.trim();
       const nickname = document.getElementById("nickname").value.trim();
-      const birthDate = document.getElementById("birthDate").value.trim();
+      const birthDate = normalizeDigits(document.getElementById("birthDate").value).trim();
       const martyrdomDate = document.getElementById("martyrdomDate").value.trim();
       const martyrdomPlace = document.getElementById("martyrdomPlace").value.trim();
       const battle = document.getElementById("battle").value.trim();
@@ -1078,6 +1696,10 @@
         submitFeedback.className = "feedback error";
         return;
       }
+
+      isSubmitting = true;
+      submitMartyrBtn.disabled = true;
+      submitMartyrBtn.textContent = "جاري الارسال...";
 
       try {
         const newRef = push(pendingRef);
@@ -1100,26 +1722,41 @@
         submitFeedback.textContent = "تم استلام الطلب بنجاح وسيظهر بعد مراجعة الادارة واعتماده.";
         submitFeedback.className = "feedback success";
         submitMartyrForm.reset();
-        compressedPhotoDataUrl = "";
+        clearSelectedPhoto();
         syncCategoryFieldVisibility();
       } catch (err) {
         submitFeedback.textContent = "حدث خطا اثناء ارسال الطلب: " + (err.message || "");
         submitFeedback.className = "feedback error";
+      } finally {
+        isSubmitting = false;
+        submitMartyrBtn.disabled = false;
+        submitMartyrBtn.textContent = "ارسال للمراجعة";
       }
     });
 
     searchInput.addEventListener("input", renderMartyrs);
     yearFilter.addEventListener("change", renderMartyrs);
+    battleFilter.addEventListener("change", renderMartyrs);
+    sortFilter.addEventListener("change", renderMartyrs);
 
     onValue(
       martyrsRef,
       (snapshot) => {
         const data = snapshot.val() || {};
         allMartyrs = Object.entries(data).map(([id, val]) => ({ id, ...val }));
-        allMartyrs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         updateStats(allMartyrs);
-        populateYearFilter(allMartyrs);
+        renderOnThisDay(allMartyrs);
+        populateFilters(allMartyrs);
         renderMartyrs();
+
+        if (!deepLinkHandled) {
+          deepLinkHandled = true;
+          const targetId = new URLSearchParams(window.location.search).get("id");
+          if (targetId) {
+            const match = allMartyrs.find((m) => m.id === targetId);
+            if (match) openDetailModal(match, false);
+          }
+        }
       },
       (error) => {
         martyrsContainer.innerHTML = `<div class="empty-box">تعذر تحميل السجلات: ${escapeHtml(error.message)}</div>`;
