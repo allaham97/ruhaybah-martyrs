@@ -72,6 +72,11 @@
       font-size: 0.95rem;
     }
 
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
     .btn {
       background: var(--accent);
       color: #111613;
@@ -110,8 +115,14 @@
       border-bottom: 1px solid var(--border);
     }
 
+    .top-bar h2 {
+      color: var(--accent);
+      font-size: 1.35rem;
+    }
+
     .tabs {
       display: flex;
+      flex-wrap: wrap;
       gap: 10px;
       margin-bottom: 20px;
     }
@@ -149,6 +160,11 @@
       flex-wrap: wrap;
     }
 
+    .record-info {
+      flex: 1;
+      min-width: 240px;
+    }
+
     .record-info h3 {
       color: var(--accent);
       margin-bottom: 6px;
@@ -157,6 +173,7 @@
     .record-info p {
       color: var(--text-muted);
       font-size: 0.9rem;
+      margin-bottom: 4px;
     }
 
     .badge-tag {
@@ -165,7 +182,8 @@
       border: 1px solid rgba(60, 163, 107, 0.45);
       color: #7be0a7;
       font-size: 0.8rem;
-      padding: 2px 9px;
+      font-weight: 600;
+      padding: 2px 10px;
       border-radius: 999px;
       margin-bottom: 6px;
     }
@@ -216,13 +234,14 @@
     <div id="recordsContainer" class="records-list"></div>
   </div>
 
-  <script src="firebase-config.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import * as fbCfgModule from "./firebase-config.js";
 
-    const app = initializeApp(window.FIREBASE_CONFIG);
+    const firebaseConfig = fbCfgModule.firebaseConfig || fbCfgModule.default || window.FIREBASE_CONFIG;
+    const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
 
@@ -296,7 +315,7 @@
               : "";
           const isGuest = item.category === "guest";
           const catTag = isGuest
-            ? `<div class="badge-tag">ارتقى على ثرى الرحيبة - ${escapeHtml(item.originTown || "من خارج المدينة")}</div>`
+            ? `<div class="badge-tag">شهداء ارتقوا على ثرى الرحيبة - ${escapeHtml(item.originTown || "من خارج المدينة")}</div>`
             : "";
 
           return `
@@ -306,6 +325,8 @@
                 <h3>${escapeHtml(item.fullName)} ${item.nickname ? `(${escapeHtml(item.nickname)})` : ""}</h3>
                 <p>الاستشهاد: ${escapeHtml(item.martyrdomDate || "-")} | المكان: ${escapeHtml(item.martyrdomPlace || "-")}</p>
                 ${item.battle ? `<p>المعركة: ${escapeHtml(item.battle)}</p>` : ""}
+                ${item.cause ? `<p>السبب: ${escapeHtml(item.cause)}</p>` : ""}
+                ${item.story ? `<p>السيرة: ${escapeHtml(item.story)}</p>` : ""}
               </div>
               <div class="record-actions">
                 ${approveBtn}
