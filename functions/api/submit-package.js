@@ -146,23 +146,123 @@ async function storePhotoPair(env, scope, fullDataUrl, thumbDataUrl) {
   };
 }
 
-async function sendTelegramMessage(env, lines) {
+function normalizeArabicDigits(str) {
+  return String(str || "")
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776));
+}
+
+function isValidTelegramUrl(url) {
+  return /^https:\/\/[^/\s]+\.[^/\s]+/.test(String(url || ""));
+}
+
+function buildContactButton(contactRaw) {
+  const clean = normalizeArabicDigits(contactRaw).trim();
+  if (!clean) return null;
+
+  const tgAtMatch = clean.match(/^@([A-Za-z0-9_]{4,32})$/);
+  if (tgAtMatch) {
+    return {
+      text: "💬 مراسلة المُرسِل تيليجرام",
+      url: `https://t.me/${tgAtMatch[1]}`
+    };
+  }
+
+  const tgLinkMatch = clean.match(/^https?:\/\/t\.me\/([A-Za-z0-9_]{4,32})\/?$/i);
+  if (tgLinkMatch) {
+    return {
+      text: "💬 مراسلة المُرسِل تيليجرام",
+      url: `https://t.me/${tgLinkMatch[1]}`
+    };
+  }
+
+  let digits = clean.replace(/[^\d]/g, "");
+  if (digits.startsWith("00")) {
+    digits = digits.slice(2);
+  }
+  if (/^09\d{8}$/.test(digits)) {
+    digits = "963" + digits.slice(1);
+  } else if (/^9\d{8}$/.test(digits)) {
+    digits = "963" + digits;
+  }
+
+  if (digits.length >= 8 && digits.length <= 15) {
+    return {
+      text: "📱 مراسلة المُرسِل واتساب",
+      url: `https://wa.me/${digits}`
+    };
+  }
+
+  return null;
+}
+
+function buildTelegramKeyboard(type, meta, originUrl, photoResult) {
+  const rows = [];
+
+  if (isValidTelegramUrl(originUrl)) {
+    const adminText =
+      type === "correction"
+        ? "✏️ فتح لوحة الإدارة لمراجعة التصحيح"
+        : "🛡️ فتح لوحة الإدارة للمراجعة والاعتماد";
+
+    rows.push([
+      {
+        text: adminText,
+        url: `${originUrl}/admin`
+      }
+    ]);
+
+    const secondRow = [
+      {
+        text: "🌐 فتح موقع الأرشيف",
+        url: originUrl
+      }
+    ];
+
+    if (photoResult && photoResult.photoUrl) {
+      const fullPhotoUrl = `${originUrl}${photoResult.photoUrl}`;
+      if (isValidTelegramUrl(fullPhotoUrl)) {
+        secondRow.push({
+          text: "🖼️ عرض الصورة",
+          url: fullPhotoUrl
+        });
+      }
+    }
+
+    rows.push(secondRow);
+  }
+
+  const contactBtn = buildContactButton(meta.submitterContact);
+  if (contactBtn) {
+    rows.push([contactBtn]);
+  }
+
+  return rows.length ? { inline_keyboard: rows } : null;
+}
+
+async function sendTelegramMessage(env, lines, replyMarkup = null) {
   const token = env.TELEGRAM_BOT_TOKEN;
   const chatId = env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) {
     return { ok: false, skipped: true };
   }
 
+  const payload = {
+    chat_id: chatId,
+    text: lines.filter(Boolean).join("\n"),
+    parse_mode: "HTML",
+    disable_web_page_preview: true
+  };
+
+  if (replyMarkup && Array.isArray(replyMarkup.inline_keyboard) && replyMarkup.inline_keyboard.length > 0) {
+    payload.reply_markup = replyMarkup;
+  }
+
   try {
     const tgRes = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: lines.filter(Boolean).join("\n"),
-        parse_mode: "HTML",
-        disable_web_page_preview: true
-      })
+      body: JSON.stringify(payload)
     });
     return { ok: tgRes.ok };
   } catch {
@@ -170,7 +270,7 @@ async function sendTelegramMessage(env, lines) {
   }
 }
 
-function buildNewMartyrTelegramLines(meta, originUrl, hasPhoto) {
+function buildNewMartyrTelegramLines(meta, hasPhoto) {
   const category = meta.category === "guest" ? "guest" : "native";
   const originTown = String(meta.originTown || "الرحيبة").trim();
   const categoryLabel =
@@ -199,12 +299,11 @@ function buildNewMartyrTelegramLines(meta, originUrl, hasPhoto) {
     meta.verificationSource ? `<b>مصدر التوثيق:</b> ${escapeHtml(meta.verificationSource)}` : "",
     `<b>صورة مرفقة:</b> ${hasPhoto ? "نعم" : "لا"}`,
     submitterParts.length ? `\n<b>بيانات المُرسِل (سرية):</b>\n${submitterParts.join(" | ")}` : "",
-    meta.story ? `\n<b>نبذة:</b>\n${escapeHtml(truncateText(meta.story, 300))}` : "",
-    `\n<a href="${escapeHtml(originUrl)}/admin">فتح لوحة الإدارة للمراجعة والاعتماد</a>`
+    meta.story ? `\n<b>نبذة:</b>\n${escapeHtml(truncateText(meta.story, 300))}` : ""
   ];
 }
 
-function buildCorrectionTelegramLines(meta, originUrl, hasPhoto) {
+function buildCorrectionTelegramLines(meta, hasPhoto) {
   const submitterParts = [
     meta.submitterName ? `الاسم: ${escapeHtml(meta.submitterName)}` : "",
     meta.submitterRelation ? `الصفة: ${escapeHtml(meta.submitterRelation)}` : "",
@@ -219,8 +318,7 @@ function buildCorrectionTelegramLines(meta, originUrl, hasPhoto) {
     `<b>نوع الطلب:</b> ${escapeHtml(meta.correctionType || "تصحيح معلومة")}`,
     `<b>صورة مقترحة:</b> ${hasPhoto ? "نعم" : "لا"}`,
     `\n<b>التفاصيل:</b>\n${escapeHtml(truncateText(meta.details || "", 450))}`,
-    submitterParts.length ? `\n<b>بيانات المُرسِل (سرية):</b>\n${submitterParts.join(" | ")}` : "",
-    `\n<a href="${escapeHtml(originUrl)}/admin">فتح لوحة الإدارة لمراجعة التصحيح</a>`
+    submitterParts.length ? `\n<b>بيانات المُرسِل (سرية):</b>\n${submitterParts.join(" | ")}` : ""
   ];
 }
 
@@ -274,10 +372,11 @@ export async function onRequest(context) {
   const originUrl = new URL(request.url).origin;
   const tgLines =
     type === "correction"
-      ? buildCorrectionTelegramLines(meta, originUrl, hasIncomingPhoto)
-      : buildNewMartyrTelegramLines(meta, originUrl, hasIncomingPhoto);
+      ? buildCorrectionTelegramLines(meta, hasIncomingPhoto)
+      : buildNewMartyrTelegramLines(meta, hasIncomingPhoto);
 
-  const tgRes = await sendTelegramMessage(env, tgLines);
+  const replyMarkup = buildTelegramKeyboard(type, meta, originUrl, photoResult);
+  const tgRes = await sendTelegramMessage(env, tgLines, replyMarkup);
 
   return jsonResponse({
     ok: true,
