@@ -20,13 +20,7 @@
       --danger: #d9534f;
       --success: #3ca36b;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Segoe UI", Tahoma, Arial, sans-serif;
       background: var(--bg-main);
@@ -34,13 +28,7 @@
       line-height: 1.65;
       min-height: 100vh;
     }
-
-    .container {
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 24px 16px 48px;
-    }
-
+    .container { max-width: 1160px; margin: 0 auto; padding: 24px 16px 48px; }
     header {
       display: flex;
       flex-wrap: wrap;
@@ -51,18 +39,8 @@
       padding-bottom: 18px;
       border-bottom: 1px solid var(--border);
     }
-
-    .brand h1 {
-      font-size: 1.8rem;
-      color: var(--accent);
-      margin-bottom: 4px;
-    }
-
-    .brand p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
-
+    .brand h1 { font-size: 1.8rem; color: var(--accent); margin-bottom: 4px; }
+    .brand p { color: var(--text-muted); font-size: 0.95rem; }
     .btn {
       background: var(--accent);
       color: #111613;
@@ -74,29 +52,10 @@
       cursor: pointer;
       transition: background 0.2s ease, transform 0.15s ease;
     }
-
-    .btn:hover {
-      background: var(--accent-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-secondary {
-      background: var(--bg-input);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      background: #223129;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-
+    .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-secondary { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #223129; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
     .stat-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -104,26 +63,9 @@
       padding: 18px 14px;
       text-align: center;
     }
-
-    .stat-value {
-      font-size: 1.55rem;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 4px;
-    }
-
-    .stat-label {
-      color: var(--text-muted);
-      font-size: 0.92rem;
-    }
-
-    .category-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
+    .stat-value { font-size: 1.55rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+    .stat-label { color: var(--text-muted); font-size: 0.92rem; }
+    .category-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
     .cat-btn {
       background: var(--bg-card);
       color: var(--text-muted);
@@ -135,18 +77,8 @@
       cursor: pointer;
       transition: all 0.2s ease;
     }
-
-    .cat-btn:hover {
-      border-color: var(--accent);
-      color: var(--text-main);
-    }
-
-    .cat-btn.active {
-      background: var(--accent);
-      color: #111613;
-      border-color: var(--accent);
-    }
-
+    .cat-btn:hover { border-color: var(--accent); color: var(--text-main); }
+    .cat-btn.active { background: var(--accent); color: #111613; border-color: var(--accent); }
     .guest-banner {
       display: none;
       background: linear-gradient(135deg, rgba(60, 163, 107, 0.12), rgba(200, 157, 66, 0.08));
@@ -157,18 +89,8 @@
       color: var(--text-main);
       font-size: 0.94rem;
     }
-
-    .guest-banner.visible {
-      display: block;
-    }
-
-    .filters-bar {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
+    .guest-banner.visible { display: block; }
+    .filters-bar { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 24px; }
     input, select, textarea {
       width: 100%;
       background: var(--bg-input);
@@ -179,18 +101,8 @@
       font-size: 0.95rem;
       font-family: inherit;
     }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .martyrs-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 18px;
-    }
-
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .martyrs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
     .martyr-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -201,16 +113,10 @@
       cursor: pointer;
       transition: border-color 0.2s ease, transform 0.2s ease;
     }
-
-    .martyr-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-
+    .martyr-card:hover { border-color: var(--accent); transform: translateY(-2px); }
     .martyr-photo {
       width: 100%;
       height: 220px;
-      object-fit: cover;
       background: #17221c;
       display: flex;
       align-items: center;
@@ -218,22 +124,8 @@
       color: var(--text-muted);
       font-size: 0.9rem;
     }
-
-    .martyr-photo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .martyr-body {
-      padding: 15px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
+    .martyr-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .martyr-body { padding: 15px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
     .martyr-badge {
       display: inline-block;
       align-self: flex-start;
@@ -246,24 +138,9 @@
       border-radius: 999px;
       margin-bottom: 2px;
     }
-
-    .martyr-name {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .martyr-nickname {
-      color: var(--accent);
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-
-    .martyr-meta {
-      color: var(--text-muted);
-      font-size: 0.88rem;
-    }
-
+    .martyr-name { font-size: 1.15rem; font-weight: 700; color: var(--text-main); }
+    .martyr-nickname { color: var(--accent); font-size: 0.9rem; font-weight: 600; }
+    .martyr-meta { color: var(--text-muted); font-size: 0.88rem; }
     .empty-box {
       background: var(--bg-card);
       border: 1px dashed var(--border);
@@ -273,7 +150,6 @@
       color: var(--text-muted);
       grid-column: 1 / -1;
     }
-
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -285,11 +161,7 @@
       z-index: 1000;
       overflow-y: auto;
     }
-
-    .modal-backdrop.active {
-      display: flex;
-    }
-
+    .modal-backdrop.active { display: flex; }
     .modal-box {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -301,7 +173,6 @@
       padding: 22px;
       position: relative;
     }
-
     .modal-header {
       display: flex;
       justify-content: space-between;
@@ -310,12 +181,7 @@
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
-
-    .modal-header h2 {
-      font-size: 1.25rem;
-      color: var(--accent);
-    }
-
+    .modal-header h2 { font-size: 1.25rem; color: var(--accent); }
     .close-btn {
       background: var(--bg-input);
       color: var(--text-main);
@@ -326,58 +192,15 @@
       font-size: 1.1rem;
       cursor: pointer;
     }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-group.full {
-      grid-column: 1 / -1;
-    }
-
-    label {
-      font-size: 0.9rem;
-      color: var(--text-main);
-      font-weight: 600;
-    }
-
-    .form-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 18px;
-    }
-
-    .feedback {
-      margin-top: 12px;
-      font-size: 0.92rem;
-      min-height: 22px;
-    }
-
-    .feedback.error {
-      color: var(--danger);
-    }
-
-    .feedback.success {
-      color: var(--success);
-    }
-
-    .detail-photo {
-      width: 100%;
-      max-height: 340px;
-      object-fit: cover;
-      border-radius: 10px;
-      margin-bottom: 14px;
-    }
-
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 0.9rem; color: var(--text-main); font-weight: 600; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .feedback { margin-top: 12px; font-size: 0.92rem; min-height: 22px; }
+    .feedback.error { color: var(--danger); }
+    .feedback.success { color: var(--success); }
+    .detail-photo { width: 100%; max-height: 340px; object-fit: cover; border-radius: 10px; margin-bottom: 14px; }
     .detail-rows {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -387,21 +210,9 @@
       padding: 12px;
       border-radius: 10px;
     }
-
-    .detail-row {
-      font-size: 0.92rem;
-    }
-
-    .detail-row span {
-      color: var(--text-muted);
-    }
-
-    .detail-story {
-      white-space: pre-line;
-      color: var(--text-main);
-      font-size: 0.96rem;
-    }
-
+    .detail-row { font-size: 0.92rem; }
+    .detail-row span { color: var(--text-muted); }
+    .detail-story { white-space: pre-line; color: var(--text-main); font-size: 0.96rem; }
     footer {
       margin-top: 40px;
       text-align: center;
@@ -410,23 +221,9 @@
       padding-top: 16px;
       border-top: 1px solid var(--border);
     }
-
-    @media (max-width: 860px) {
-      .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
+    @media (max-width: 860px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 600px) {
-      .stats-grid {
-        grid-template-columns: 1fr;
-      }
-      .filters-bar {
-        grid-template-columns: 1fr;
-      }
-      .form-grid, .detail-rows {
-        grid-template-columns: 1fr;
-      }
+      .stats-grid, .filters-bar, .form-grid, .detail-rows { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -470,11 +267,7 @@
     </div>
 
     <section class="filters-bar" aria-label="البحث والفلترة">
-      <input
-        id="searchInput"
-        type="search"
-        placeholder="ابحث بالاسم، اللقب، البلدة الاصلية، المعركة، او مكان الاستشهاد..."
-      />
+      <input id="searchInput" type="search" placeholder="ابحث بالاسم، اللقب، البلدة الاصلية، المعركة، او مكان الاستشهاد..." />
       <select id="yearFilter">
         <option value="">كل السنوات</option>
       </select>
@@ -489,7 +282,6 @@
     </footer>
   </div>
 
-  <!-- نافذة اضافة شهيد -->
   <div id="addModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
     <div class="modal-box">
       <div class="modal-header">
@@ -575,7 +367,6 @@
     </div>
   </div>
 
-  <!-- نافذة عرض تفاصيل الشهيد -->
   <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailName">
     <div class="modal-box">
       <div class="modal-header">
@@ -586,12 +377,13 @@
     </div>
   </div>
 
-  <script src="firebase-config.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, onValue, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import * as fbCfgModule from "./firebase-config.js";
 
-    const app = initializeApp(window.FIREBASE_CONFIG);
+    const firebaseConfig = fbCfgModule.firebaseConfig || fbCfgModule.default || window.FIREBASE_CONFIG;
+    const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const martyrsRef = ref(db, "martyrs");
     const pendingRef = ref(db, "pending_martyrs");
@@ -631,14 +423,15 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
 
     function extractYear(dateStr) {
-  const str = String(dateStr || "").trim();
-  const parts = str.split("-");
-  if (parts[0] && parts[0].length === 4) return parts[0];
-  const match = str.match(/(19|20)[0-9]{2}/);
-  return match ? match[0] : "";
-}
+      const str = String(dateStr || "").trim();
+      const parts = str.split("-");
+      if (parts[0] && parts[0].length === 4) return parts[0];
+      const match = str.match(/(19|20)[0-9]{2}/);
+      return match ? match[0] : "";
+    }
 
     function syncCategoryFieldVisibility() {
       const isGuest = martyrCategorySelect.value === "guest";
@@ -667,31 +460,21 @@
       const battlesEl = document.getElementById("statBattles");
       const rangeEl = document.getElementById("statYearRange");
 
-      if (totalEl) {
-        totalEl.textContent = approvedMartyrs.length;
-      }
+      if (totalEl) totalEl.textContent = approvedMartyrs.length;
 
       const guestCount = approvedMartyrs.filter((item) => item.category === "guest").length;
-      if (guestEl) {
-        guestEl.textContent = guestCount;
-      }
+      if (guestEl) guestEl.textContent = guestCount;
 
       const battlesSet = new Set();
       const years = [];
 
       approvedMartyrs.forEach((item) => {
-        if (item.battle && item.battle.trim()) {
-          battlesSet.add(item.battle.trim());
-        }
+        if (item.battle && item.battle.trim()) battlesSet.add(item.battle.trim());
         const yr = extractYear(item.martyrdomDate);
-        if (yr) {
-          years.push(Number(yr));
-        }
+        if (yr) years.push(Number(yr));
       });
 
-      if (battlesEl) {
-        battlesEl.textContent = battlesSet.size;
-      }
+      if (battlesEl) battlesEl.textContent = battlesSet.size;
 
       if (rangeEl) {
         if (years.length === 0) {
@@ -722,9 +505,7 @@
         yearFilter.appendChild(opt);
       });
 
-      if (sortedYears.includes(currentValue)) {
-        yearFilter.value = currentValue;
-      }
+      if (sortedYears.includes(currentValue)) yearFilter.value = currentValue;
     }
 
     function renderMartyrs() {
@@ -742,9 +523,7 @@
           item.battle,
           item.martyrdomPlace,
           item.cause
-        ]
-          .join(" ")
-          .toLowerCase();
+        ].join(" ").toLowerCase();
         const matchesQuery = !q || searchable.includes(q);
         return matchesCat && matchesYear && matchesQuery;
       });
@@ -754,32 +533,30 @@
         return;
       }
 
-      martyrsContainer.innerHTML = filtered
-        .map((item) => {
-          const photoHtml = item.photo
-            ? `<img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.fullName)}" />`
-            : "لا توجد صورة مرفقة";
+      martyrsContainer.innerHTML = filtered.map((item) => {
+        const photoHtml = item.photo
+          ? `<img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.fullName)}" />`
+          : "لا توجد صورة مرفقة";
 
-          const isGuest = item.category === "guest";
-          const guestBadge = isGuest
-            ? `<div class="martyr-badge">ارتقى على ثرى الرحيبة${item.originTown ? ` - من ابناء ${escapeHtml(item.originTown)}` : ""}</div>`
-            : "";
+        const isGuest = item.category === "guest";
+        const guestBadge = isGuest
+          ? `<div class="martyr-badge">ارتقى على ثرى الرحيبة${item.originTown ? ` - من ابناء ${escapeHtml(item.originTown)}` : ""}</div>`
+          : "";
 
-          return `
-            <article class="martyr-card" data-id="${escapeHtml(item.id)}">
-              <div class="martyr-photo">${photoHtml}</div>
-              <div class="martyr-body">
-                ${guestBadge}
-                <div class="martyr-name">${escapeHtml(item.fullName)}</div>
-                ${item.nickname ? `<div class="martyr-nickname">${escapeHtml(item.nickname)}</div>` : ""}
-                <div class="martyr-meta">الاستشهاد: ${escapeHtml(item.martyrdomDate || "-")}</div>
-                <div class="martyr-meta">المكان: ${escapeHtml(item.martyrdomPlace || "-")}</div>
-                ${item.battle ? `<div class="martyr-meta">المعركة: ${escapeHtml(item.battle)}</div>` : ""}
-              </div>
-            </article>
-          `;
-        })
-        .join("");
+        return `
+          <article class="martyr-card" data-id="${escapeHtml(item.id)}">
+            <div class="martyr-photo">${photoHtml}</div>
+            <div class="martyr-body">
+              ${guestBadge}
+              <div class="martyr-name">${escapeHtml(item.fullName)}</div>
+              ${item.nickname ? `<div class="martyr-nickname">${escapeHtml(item.nickname)}</div>` : ""}
+              <div class="martyr-meta">الاستشهاد: ${escapeHtml(item.martyrdomDate || "-")}</div>
+              <div class="martyr-meta">المكان: ${escapeHtml(item.martyrdomPlace || "-")}</div>
+              ${item.battle ? `<div class="martyr-meta">المعركة: ${escapeHtml(item.battle)}</div>` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
 
       martyrsContainer.querySelectorAll(".martyr-card").forEach((card) => {
         card.addEventListener("click", () => {
@@ -853,11 +630,7 @@
     openAddModalBtn.addEventListener("click", () => {
       submitFeedback.textContent = "";
       submitFeedback.className = "feedback";
-      if (selectedCategory === "guest") {
-        martyrCategorySelect.value = "guest";
-      } else {
-        martyrCategorySelect.value = "native";
-      }
+      martyrCategorySelect.value = selectedCategory === "guest" ? "guest" : "native";
       syncCategoryFieldVisibility();
       addModal.classList.add("active");
     });
@@ -873,13 +646,8 @@
     cancelAddBtn.addEventListener("click", closeAddModal);
     closeDetailModalBtn.addEventListener("click", () => detailModal.classList.remove("active"));
 
-    addModal.addEventListener("click", (e) => {
-      if (e.target === addModal) closeAddModal();
-    });
-
-    detailModal.addEventListener("click", (e) => {
-      if (e.target === detailModal) detailModal.classList.remove("active");
-    });
+    addModal.addEventListener("click", (e) => { if (e.target === addModal) closeAddModal(); });
+    detailModal.addEventListener("click", (e) => { if (e.target === detailModal) detailModal.classList.remove("active"); });
 
     submitMartyrForm.addEventListener("submit", async (e) => {
       e.preventDefault();
