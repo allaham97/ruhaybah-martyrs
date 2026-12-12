@@ -157,7 +157,7 @@ function isValidTelegramUrl(url) {
 }
 
 function isSafeRecordId(id) {
-  return /^[A-Za-z0-9_-]{4,45}$/.test(String(id || ""));
+  return /^[A-Za-z0-9_-]{2,80}$/.test(String(id || "").trim());
 }
 
 function buildContactButton(contactRaw) {
@@ -202,17 +202,18 @@ function buildContactButton(contactRaw) {
 
 function buildTelegramKeyboard(type, meta, originUrl, photoResult, recordId) {
   const rows = [];
+  const cleanId = String(recordId || "").trim();
 
-  if (isSafeRecordId(recordId)) {
+  if (isSafeRecordId(cleanId)) {
     if (type === "correction") {
       rows.push([
-        { text: "✅ تم التنفيذ", callback_data: `ok_c:${recordId}` },
-        { text: "❌ رفض وحذف", callback_data: `rj_c:${recordId}` }
+        { text: "✅ تم التنفيذ", callback_data: `ok_c:${cleanId}` },
+        { text: "❌ رفض وحذف", callback_data: `rj_c:${cleanId}` }
       ]);
     } else {
       rows.push([
-        { text: "✅ اعتماد ونشر", callback_data: `ap_m:${recordId}` },
-        { text: "❌ رفض وحذف", callback_data: `rj_m:${recordId}` }
+        { text: "✅ اعتماد ونشر", callback_data: `ap_m:${cleanId}` },
+        { text: "❌ رفض وحذف", callback_data: `rj_m:${cleanId}` }
       ]);
     }
   }
