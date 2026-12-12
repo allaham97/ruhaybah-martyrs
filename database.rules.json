@@ -1,0 +1,43 @@
+{
+  "rules": {
+    "martyrs": {
+      ".read": true,
+      ".write": "auth != null",
+      "$martyrId": {
+        ".validate": "newData.hasChildren(['fullName', 'martyrdomDate', 'martyrdomPlace'])"
+      }
+    },
+    "martyr_photos": {
+      ".read": true,
+      ".write": "auth != null",
+      "$martyrId": {
+        ".validate": "newData.isString() && newData.val().length <= 600000"
+      }
+    },
+    "martyr_private": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "pending_martyrs": {
+      ".read": "auth != null",
+      "$submissionId": {
+        ".write": "auth != null || (!data.exists() && newData.exists())",
+        ".validate": "newData.hasChildren(['fullName', 'martyrdomDate', 'martyrdomPlace']) && newData.child('fullName').isString() && newData.child('fullName').val().length <= 150"
+      }
+    },
+    "pending_photos": {
+      ".read": "auth != null",
+      "$submissionId": {
+        ".write": "auth != null || (!data.exists() && newData.exists())",
+        ".validate": "newData.isString() && newData.val().length <= 600000"
+      }
+    },
+    "correction_requests": {
+      ".read": "auth != null",
+      "$reqId": {
+        ".write": "auth != null || (!data.exists() && newData.exists())",
+        ".validate": "newData.hasChildren(['martyrId', 'details']) && newData.child('details').isString() && newData.child('details').val().length <= 2000"
+      }
+    }
+  }
+}

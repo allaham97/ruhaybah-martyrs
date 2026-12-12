@@ -1,4 +1,4 @@
-// ضع بيانات مشروع Firebase الخاص بك هنا (بدون كلمة export)
+// إعدادات مشروع Firebase الخاص بأرشيف شهداء مدينة الرحيبة (بدون كلمة export)
 window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyDnf-OPCHGTqYCRmx_9TT73Giomm446f-A",
   authDomain: "ruhaybah-martyrs.firebaseapp.com",
@@ -9,3 +9,6 @@ window.FIREBASE_CONFIG = {
   appId: "1:59189667095:web:7063c6d6b146cebe88c352",
   measurementId: "G-SLCB44XKRN"
 };
+
+// ضع مفتاح موقع Cloudflare Turnstile هنا بعد إنشائه (اتركه فارغاً مؤقتاً إن لم تنشئه بعد)
+window.TURNSTILE_SITE_KEY = "";
