@@ -14,6 +14,9 @@
       --text-muted: #9eb0a5;
       --accent: #c89d42;
       --accent-hover: #d8af56;
+      --guest-badge-bg: rgba(60, 163, 107, 0.16);
+      --guest-badge-border: rgba(60, 163, 107, 0.45);
+      --guest-badge-text: #7be0a7;
       --danger: #d9534f;
       --success: #3ca36b;
     }
@@ -89,7 +92,7 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 14px;
       margin-bottom: 22px;
     }
@@ -112,6 +115,51 @@
     .stat-label {
       color: var(--text-muted);
       font-size: 0.92rem;
+    }
+
+    .category-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .cat-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cat-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .cat-btn.active {
+      background: var(--accent);
+      color: #111613;
+      border-color: var(--accent);
+    }
+
+    .guest-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(60, 163, 107, 0.12), rgba(200, 157, 66, 0.08));
+      border: 1px solid var(--guest-badge-border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      color: var(--text-main);
+      font-size: 0.94rem;
+    }
+
+    .guest-banner.visible {
+      display: block;
     }
 
     .filters-bar {
@@ -186,6 +234,19 @@
       gap: 6px;
     }
 
+    .martyr-badge {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--guest-badge-bg);
+      border: 1px solid var(--guest-badge-border);
+      color: var(--guest-badge-text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 2px;
+    }
+
     .martyr-name {
       font-size: 1.15rem;
       font-weight: 700;
@@ -210,6 +271,7 @@
       padding: 36px 20px;
       text-align: center;
       color: var(--text-muted);
+      grid-column: 1 / -1;
     }
 
     .modal-backdrop {
@@ -349,7 +411,13 @@
       border-top: 1px solid var(--border);
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 860px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
       .stats-grid {
         grid-template-columns: 1fr;
       }
@@ -367,7 +435,7 @@
     <header>
       <div class="brand">
         <h1>ارشيف شهداء مدينة الرحيبة</h1>
-        <p>سجل توثيقي لحفظ اسماء وسير شهداء الثورة السورية من ابناء مدينة الرحيبة</p>
+        <p>سجل توثيقي لحفظ اسماء وسير شهداء مدينة الرحيبة ومن ارتقى على ثراها</p>
       </div>
       <button id="openAddModalBtn" class="btn" type="button">+ اضافة شهيد</button>
     </header>
@@ -376,6 +444,10 @@
       <div class="stat-card">
         <div id="statTotalMartyrs" class="stat-value">0</div>
         <div class="stat-label">اجمالي الشهداء الموثقين</div>
+      </div>
+      <div class="stat-card">
+        <div id="statGuestMartyrs" class="stat-value">0</div>
+        <div class="stat-label">ارتقوا على ثرى الرحيبة</div>
       </div>
       <div class="stat-card">
         <div id="statBattles" class="stat-value">0</div>
@@ -387,11 +459,21 @@
       </div>
     </section>
 
+    <nav class="category-tabs" aria-label="تصنيف الشهداء">
+      <button class="cat-btn active" type="button" data-category="all">جميع الشهداء</button>
+      <button class="cat-btn" type="button" data-category="native">ابناء مدينة الرحيبة</button>
+      <button class="cat-btn" type="button" data-category="guest">ارتقوا على ثرى الرحيبة</button>
+    </nav>
+
+    <div id="guestBanner" class="guest-banner">
+      وفاء لمن امتزجت دماؤهم بتراب مدينة الرحيبة دفاعا عنها ومؤازرة لاهلها، يوثق هذا القسم اسماء وسير الشهداء من ابناء المدن والبلدات السورية الذين ارتقوا على ارضها.
+    </div>
+
     <section class="filters-bar" aria-label="البحث والفلترة">
       <input
         id="searchInput"
         type="search"
-        placeholder="ابحث بالاسم، اللقب، المعركة، او مكان الاستشهاد..."
+        placeholder="ابحث بالاسم، اللقب، البلدة الاصلية، المعركة، او مكان الاستشهاد..."
       />
       <select id="yearFilter">
         <option value="">كل السنوات</option>
@@ -417,6 +499,19 @@
 
       <form id="submitMartyrForm">
         <div class="form-grid">
+          <div class="form-group full">
+            <label for="martyrCategory">تصنيف الشهيد *</label>
+            <select id="martyrCategory" name="martyrCategory">
+              <option value="native">من ابناء مدينة الرحيبة</option>
+              <option value="guest">ارتقى على ثرى الرحيبة (من خارج المدينة)</option>
+            </select>
+          </div>
+
+          <div id="originTownGroup" class="form-group full" style="display:none;">
+            <label for="originTown">المدينة او البلدة الاصلية للشهيد *</label>
+            <input id="originTown" name="originTown" type="text" placeholder="مثال: جيرود، الضمير، دوما، دمشق، حمص..." />
+          </div>
+
           <div class="form-group">
             <label for="fullName">الاسم الثلاثي للشهيد *</label>
             <input id="fullName" name="fullName" type="text" required placeholder="مثال: سامر يوسف ..." />
@@ -439,11 +534,11 @@
 
           <div class="form-group">
             <label for="martyrdomPlace">مكان الاستشهاد *</label>
-            <input id="martyrdomPlace" name="martyrdomPlace" type="text" required placeholder="مثال: القلمون الشرقي، الغوطة..." />
+            <input id="martyrdomPlace" name="martyrdomPlace" type="text" required placeholder="مثال: الرحيبة، القلمون الشرقي، الغوطة..." />
           </div>
 
           <div class="form-group">
-            <label for="battle">المعركة التي استشهد فيها</label>
+            <label for="battle">المعركة او الواقعة</label>
             <input id="battle" name="battle" type="text" placeholder="اسم المعركة او الجبهة" />
           </div>
 
@@ -451,6 +546,7 @@
             <label for="cause">سبب الاستشهاد</label>
             <select id="cause" name="cause">
               <option value="اشتباك في معركة">اشتباك في معركة</option>
+              <option value="مؤازرة ورباط">مؤازرة ورباط</option>
               <option value="قصف مدفعي او جوي">قصف مدفعي او جوي</option>
               <option value="قنص">قنص</option>
               <option value="تحت التعذيب في المعتقل">تحت التعذيب في المعتقل</option>
@@ -501,11 +597,14 @@
     const pendingRef = ref(db, "pending_martyrs");
 
     let allMartyrs = [];
+    let selectedCategory = "all";
     let compressedPhotoDataUrl = "";
 
     const martyrsContainer = document.getElementById("martyrsContainer");
     const searchInput = document.getElementById("searchInput");
     const yearFilter = document.getElementById("yearFilter");
+    const guestBanner = document.getElementById("guestBanner");
+    const categoryButtons = document.querySelectorAll(".cat-btn");
 
     const addModal = document.getElementById("addModal");
     const openAddModalBtn = document.getElementById("openAddModalBtn");
@@ -514,6 +613,11 @@
     const submitMartyrForm = document.getElementById("submitMartyrForm");
     const submitFeedback = document.getElementById("submitFeedback");
     const photoInput = document.getElementById("photoInput");
+
+    const martyrCategorySelect = document.getElementById("martyrCategory");
+    const originTownGroup = document.getElementById("originTownGroup");
+    const originTownInput = document.getElementById("originTown");
+    const martyrdomPlaceInput = document.getElementById("martyrdomPlace");
 
     const detailModal = document.getElementById("detailModal");
     const closeDetailModalBtn = document.getElementById("closeDetailModalBtn");
@@ -534,13 +638,40 @@
       return match ? match[0] : "";
     }
 
+    function syncCategoryFieldVisibility() {
+      const isGuest = martyrCategorySelect.value === "guest";
+      originTownGroup.style.display = isGuest ? "flex" : "none";
+      originTownInput.required = isGuest;
+      if (isGuest && !martyrdomPlaceInput.value.trim()) {
+        martyrdomPlaceInput.value = "الرحيبة";
+      }
+    }
+
+    martyrCategorySelect.addEventListener("change", syncCategoryFieldVisibility);
+
+    categoryButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        categoryButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedCategory = btn.dataset.category;
+        guestBanner.classList.toggle("visible", selectedCategory === "guest");
+        renderMartyrs();
+      });
+    });
+
     function updateStats(approvedMartyrs) {
       const totalEl = document.getElementById("statTotalMartyrs");
+      const guestEl = document.getElementById("statGuestMartyrs");
       const battlesEl = document.getElementById("statBattles");
       const rangeEl = document.getElementById("statYearRange");
 
       if (totalEl) {
         totalEl.textContent = approvedMartyrs.length;
+      }
+
+      const guestCount = approvedMartyrs.filter((item) => item.category === "guest").length;
+      if (guestEl) {
+        guestEl.textContent = guestCount;
       }
 
       const battlesSet = new Set();
@@ -599,10 +730,13 @@
       const selectedYear = yearFilter.value;
 
       const filtered = allMartyrs.filter((item) => {
+        const cat = item.category || "native";
+        const matchesCat = selectedCategory === "all" || cat === selectedCategory;
         const matchesYear = !selectedYear || extractYear(item.martyrdomDate) === selectedYear;
         const searchable = [
           item.fullName,
           item.nickname,
+          item.originTown,
           item.battle,
           item.martyrdomPlace,
           item.cause
@@ -610,7 +744,7 @@
           .join(" ")
           .toLowerCase();
         const matchesQuery = !q || searchable.includes(q);
-        return matchesYear && matchesQuery;
+        return matchesCat && matchesYear && matchesQuery;
       });
 
       if (filtered.length === 0) {
@@ -624,10 +758,16 @@
             ? `<img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.fullName)}" />`
             : "لا توجد صورة مرفقة";
 
+          const isGuest = item.category === "guest";
+          const guestBadge = isGuest
+            ? `<div class="martyr-badge">ارتقى على ثرى الرحيبة${item.originTown ? ` - من ابناء ${escapeHtml(item.originTown)}` : ""}</div>`
+            : "";
+
           return `
             <article class="martyr-card" data-id="${escapeHtml(item.id)}">
               <div class="martyr-photo">${photoHtml}</div>
               <div class="martyr-body">
+                ${guestBadge}
                 <div class="martyr-name">${escapeHtml(item.fullName)}</div>
                 ${item.nickname ? `<div class="martyr-nickname">${escapeHtml(item.nickname)}</div>` : ""}
                 <div class="martyr-meta">الاستشهاد: ${escapeHtml(item.martyrdomDate || "-")}</div>
@@ -653,9 +793,15 @@
         ? `<img class="detail-photo" src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.fullName)}" />`
         : "";
 
+      const isGuest = item.category === "guest";
+      const originRow = isGuest
+        ? `<div class="detail-row"><span>البلدة الاصلية:</span> ${escapeHtml(item.originTown || "-")}</div>`
+        : `<div class="detail-row"><span>التصنيف:</span> من ابناء مدينة الرحيبة</div>`;
+
       detailContent.innerHTML = `
         ${photoBlock}
         <div class="detail-rows">
+          ${originRow}
           <div class="detail-row"><span>الكنية / اللقب:</span> ${escapeHtml(item.nickname || "-")}</div>
           <div class="detail-row"><span>تاريخ الميلاد:</span> ${escapeHtml(item.birthDate || "-")}</div>
           <div class="detail-row"><span>تاريخ الاستشهاد:</span> ${escapeHtml(item.martyrdomDate || "-")}</div>
@@ -705,6 +851,12 @@
     openAddModalBtn.addEventListener("click", () => {
       submitFeedback.textContent = "";
       submitFeedback.className = "feedback";
+      if (selectedCategory === "guest") {
+        martyrCategorySelect.value = "guest";
+      } else {
+        martyrCategorySelect.value = "native";
+      }
+      syncCategoryFieldVisibility();
       addModal.classList.add("active");
     });
 
@@ -712,6 +864,7 @@
       addModal.classList.remove("active");
       submitMartyrForm.reset();
       compressedPhotoDataUrl = "";
+      syncCategoryFieldVisibility();
     }
 
     closeAddModalBtn.addEventListener("click", closeAddModal);
@@ -731,6 +884,8 @@
       submitFeedback.textContent = "";
       submitFeedback.className = "feedback";
 
+      const category = martyrCategorySelect.value;
+      const originTown = originTownInput.value.trim();
       const fullName = document.getElementById("fullName").value.trim();
       const nickname = document.getElementById("nickname").value.trim();
       const birthDate = document.getElementById("birthDate").value.trim();
@@ -746,9 +901,17 @@
         return;
       }
 
+      if (category === "guest" && !originTown) {
+        submitFeedback.textContent = "يرجى كتابة المدينة او البلدة الاصلية للشهيد.";
+        submitFeedback.className = "feedback error";
+        return;
+      }
+
       try {
         const newRef = push(pendingRef);
         await set(newRef, {
+          category,
+          originTown: category === "guest" ? originTown : "الرحيبة",
           fullName,
           nickname,
           birthDate,
@@ -766,6 +929,7 @@
         submitFeedback.className = "feedback success";
         submitMartyrForm.reset();
         compressedPhotoDataUrl = "";
+        syncCategoryFieldVisibility();
       } catch (err) {
         submitFeedback.textContent = "حدث خطا اثناء ارسال الطلب: " + (err.message || "");
         submitFeedback.className = "feedback error";
