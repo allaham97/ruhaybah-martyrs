@@ -156,6 +156,10 @@ function isValidTelegramUrl(url) {
   return /^https:\/\/[^/\s]+\.[^/\s]+/.test(String(url || ""));
 }
 
+function isSafeRecordId(id) {
+  return /^[A-Za-z0-9_-]{4,45}$/.test(String(id || ""));
+}
+
 function buildContactButton(contactRaw) {
   const clean = normalizeArabicDigits(contactRaw).trim();
   if (!clean) return null;
@@ -196,40 +200,35 @@ function buildContactButton(contactRaw) {
   return null;
 }
 
-function buildTelegramKeyboard(type, meta, originUrl, photoResult) {
+function buildTelegramKeyboard(type, meta, originUrl, photoResult, recordId) {
   const rows = [];
 
+  if (isSafeRecordId(recordId)) {
+    if (type === "correction") {
+      rows.push([
+        { text: "✅ تم التنفيذ", callback_data: `ok_c:${recordId}` },
+        { text: "❌ رفض وحذف", callback_data: `rj_c:${recordId}` }
+      ]);
+    } else {
+      rows.push([
+        { text: "✅ اعتماد ونشر", callback_data: `ap_m:${recordId}` },
+        { text: "❌ رفض وحذف", callback_data: `rj_m:${recordId}` }
+      ]);
+    }
+  }
+
   if (isValidTelegramUrl(originUrl)) {
-    const adminText =
-      type === "correction"
-        ? "✏️ فتح لوحة الإدارة لمراجعة التصحيح"
-        : "🛡️ فتح لوحة الإدارة للمراجعة والاعتماد";
-
     rows.push([
-      {
-        text: adminText,
-        url: `${originUrl}/admin`
-      }
+      { text: "🛡️ لوحة الإدارة", url: `${originUrl}/admin` },
+      { text: "🌐 الأرشيف", url: originUrl }
     ]);
-
-    const secondRow = [
-      {
-        text: "🌐 فتح موقع الأرشيف",
-        url: originUrl
-      }
-    ];
 
     if (photoResult && photoResult.photoUrl) {
       const fullPhotoUrl = `${originUrl}${photoResult.photoUrl}`;
       if (isValidTelegramUrl(fullPhotoUrl)) {
-        secondRow.push({
-          text: "🖼️ عرض الصورة",
-          url: fullPhotoUrl
-        });
+        rows.push([{ text: "🖼️ عرض الصورة المرفقة", url: fullPhotoUrl }]);
       }
     }
-
-    rows.push(secondRow);
   }
 
   const contactBtn = buildContactButton(meta.submitterContact);
@@ -346,6 +345,7 @@ export async function onRequest(context) {
 
   const type = body.type === "correction" ? "correction" : "new_martyr";
   const meta = body.meta || {};
+  const recordId = String(body.recordId || "").trim();
 
   if (type === "new_martyr") {
     if (!String(meta.fullName || "").trim() || !String(meta.martyrdomDate || "").trim() || !String(meta.martyrdomPlace || "").trim()) {
@@ -375,7 +375,7 @@ export async function onRequest(context) {
       ? buildCorrectionTelegramLines(meta, hasIncomingPhoto)
       : buildNewMartyrTelegramLines(meta, hasIncomingPhoto);
 
-  const replyMarkup = buildTelegramKeyboard(type, meta, originUrl, photoResult);
+  const replyMarkup = buildTelegramKeyboard(type, meta, originUrl, photoResult, recordId);
   const tgRes = await sendTelegramMessage(env, tgLines, replyMarkup);
 
   return jsonResponse({
