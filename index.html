@@ -2515,16 +2515,18 @@
           submitterContact
         };
 
+        const newRef = push(pendingRef);
+        const newId = newRef.key;
+
         const pkgResult = await sendSubmitPackage({
           type: "new_martyr",
+          recordId: newId,
           turnstileToken: addTurnstileToken,
           meta,
           fullDataUrl: compressedFullDataUrl || "",
           thumbDataUrl: compressedThumbDataUrl || ""
         });
 
-        const newRef = push(pendingRef);
-        const newId = newRef.key;
         const resolvedPhotoUrl = pkgResult.photoUrl || "";
         const resolvedThumbUrl = pkgResult.thumbUrl || "";
         const resolvedInlineFull = pkgResult.inlineFull || "";
@@ -2604,18 +2606,19 @@
           submitterContact
         };
 
+        const newRef = push(correctionsRef);
+        const corrId = newRef.key;
+
         const pkgResult = await sendSubmitPackage({
           type: "correction",
+          recordId: corrId,
           turnstileToken: corrTurnstileToken,
           meta,
           fullDataUrl: corrFullDataUrl || "",
           thumbDataUrl: corrThumbDataUrl || ""
         });
 
-        const newRef = push(correctionsRef);
-        const corrId = newRef.key;
         const cPhotoUrl = pkgResult.photoUrl || "";
-        const cThumbUrl = pkgResult.thumbUrl || pkgResult.inlineThumb || "";
         const cInlineFull = pkgResult.inlineFull || "";
 
         await set(newRef, {
