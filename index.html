@@ -9,7 +9,7 @@
 
   <!-- وسوم المشاركة على مواقع التواصل -->
   <meta property="og:title" content="ارشيف شهداء مدينة الرحيبة" />
-  <meta property="og:description" content="سجل توثيقي لحفظ اسماء وسير شهداء مدينة الرحيبة ومن ارتقى على ثراها." />
+  <meta property="og:description" content="سجل توثيقي مجتمعي لحفظ اسماء وسير شهداء مدينة الرحيبة ومن ارتقى على ثراها." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="ar_SY" />
 
@@ -206,7 +206,6 @@
       font-size: 0.9rem;
     }
 
-    /* شريط في مثل هذا اليوم */
     .on-this-day {
       display: none;
       background: linear-gradient(135deg, rgba(200, 157, 66, 0.14), rgba(0, 122, 61, 0.14));
@@ -582,7 +581,7 @@
 
     .detail-photo {
       width: 100%;
-      max-height: 360px;
+      max-height: 380px;
       object-fit: cover;
       object-position: center top;
       border-radius: 10px;
@@ -764,7 +763,6 @@
       </div>
     </section>
 
-    <!-- شريط في مثل هذا اليوم -->
     <section id="onThisDayBanner" class="on-this-day" aria-label="في مثل هذا اليوم">
       <div class="on-this-day-title">في مثل هذا اليوم - ذكرى استشهاد</div>
       <div id="onThisDayList" class="on-this-day-list"></div>
@@ -933,7 +931,15 @@
   <script src="firebase-config.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, get, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const martyrsContainer = document.getElementById("martyrsContainer");
+
+    if (!window.FIREBASE_CONFIG || !window.FIREBASE_CONFIG.databaseURL) {
+      martyrsContainer.innerHTML =
+        '<div class="empty-box">تعذر قراءة اعدادات Firebase من ملف firebase-config.js، يرجى التحقق من الملف.</div>';
+      throw new Error("Missing window.FIREBASE_CONFIG");
+    }
 
     const app = initializeApp(window.FIREBASE_CONFIG);
     const db = getDatabase(app);
@@ -942,11 +948,13 @@
 
     let allMartyrs = [];
     let selectedCategory = "all";
-    let compressedPhotoDataUrl = "";
+    let compressedThumbDataUrl = "";
+    let compressedFullDataUrl = "";
     let deepLinkHandled = false;
     let isSubmitting = false;
+    let currentDetailId = null;
+    const photoCache = new Map();
 
-    const martyrsContainer = document.getElementById("martyrsContainer");
     const searchInput = document.getElementById("searchInput");
     const yearFilter = document.getElementById("yearFilter");
     const battleFilter = document.getElementById("battleFilter");
@@ -1082,6 +1090,25 @@
         renderMartyrs();
       });
     });
+
+    async function fetchFullPhoto(item) {
+      if (photoCache.has(item.id)) return photoCache.get(item.id);
+      if (item.hasPhoto) {
+        try {
+          const snap = await get(ref(db, `martyr_photos/${item.id}`));
+          const val = snap.val();
+          if (typeof val === "string" && val) {
+            photoCache.set(item.id, val);
+            return val;
+          }
+        } catch {
+          // تجاهل والعودة للصورة الاحتياطية
+        }
+      }
+      const fallback = item.photo || item.thumb || "";
+      if (fallback) photoCache.set(item.id, fallback);
+      return fallback;
+    }
 
     function updateStats(approvedMartyrs) {
       const totalEl = document.getElementById("statTotalMartyrs");
@@ -1237,8 +1264,9 @@
 
       martyrsContainer.innerHTML = filtered
         .map((item) => {
-          const photoHtml = item.photo
-            ? `<img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.fullName)}" loading="lazy" />`
+          const cardPhotoSrc = item.thumb || item.photo || "";
+          const photoHtml = cardPhotoSrc
+            ? `<img src="${escapeHtml(cardPhotoSrc)}" alt="${escapeHtml(item.fullName)}" loading="lazy" />`
             : placeholderFlagSvg;
 
           const isGuest = item.category === "guest";
@@ -1277,9 +1305,12 @@
     }
 
     function openDetailModal(item, updateUrl = true) {
+      currentDetailId = item.id;
       detailName.textContent = item.fullName || "تفاصيل الشهيد";
-      const photoBlock = item.photo
-        ? `<img class="detail-photo" src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.fullName)}" />`
+
+      const initialPhoto = photoCache.get(item.id) || item.photo || item.thumb || "";
+      const photoBlock = initialPhoto
+        ? `<img id="detailPhotoImg" class="detail-photo" src="${escapeHtml(initialPhoto)}" alt="${escapeHtml(item.fullName)}" />`
         : "";
 
       const isGuest = item.category === "guest";
@@ -1313,6 +1344,24 @@
         </div>
       `;
 
+      if (item.hasPhoto && !photoCache.has(item.id)) {
+        fetchFullPhoto(item).then((fullSrc) => {
+          if (fullSrc && currentDetailId === item.id) {
+            const imgEl = document.getElementById("detailPhotoImg");
+            if (imgEl) {
+              imgEl.src = fullSrc;
+            } else {
+              const newImg = document.createElement("img");
+              newImg.id = "detailPhotoImg";
+              newImg.className = "detail-photo";
+              newImg.src = fullSrc;
+              newImg.alt = item.fullName || "";
+              detailContent.prepend(newImg);
+            }
+          }
+        });
+      }
+
       const shareStatus = document.getElementById("shareStatus");
       const copyLinkBtn = document.getElementById("copyLinkBtn");
       const downloadCardBtn = document.getElementById("downloadCardBtn");
@@ -1331,7 +1380,8 @@
         downloadCardBtn.textContent = "جاري تجهيز البطاقة...";
         shareStatus.textContent = "";
         try {
-          await downloadMartyrShareCard(item, ageText);
+          const highRes = await fetchFullPhoto(item);
+          await downloadMartyrShareCard(item, ageText, highRes);
           shareStatus.textContent = "تم تحميل بطاقة التوثيق بنجاح.";
         } catch {
           shareStatus.textContent = "تعذر انشاء البطاقة على هذا المتصفح.";
@@ -1352,6 +1402,7 @@
     }
 
     function closeDetailModal() {
+      currentDetailId = null;
       detailModal.classList.remove("active");
       const cleanUrl = new URL(window.location.href);
       if (cleanUrl.searchParams.has("id")) {
@@ -1361,7 +1412,6 @@
       updateBodyScrollLock();
     }
 
-    /* انشاء بطاقة توثيق وترحم كصورة PNG */
     function drawStar(ctx, cx, cy, spikes, outerR, innerR, color) {
       let rot = (Math.PI / 2) * 3;
       const step = Math.PI / spikes;
@@ -1420,7 +1470,7 @@
       });
     }
 
-    async function downloadMartyrShareCard(item, ageText) {
+    async function downloadMartyrShareCard(item, ageText, photoSrc) {
       if (document.fonts && document.fonts.ready) {
         await document.fonts.ready;
       }
@@ -1438,7 +1488,6 @@
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, 1080, 1350);
 
-      // شريط علم الثورة العلوي
       ctx.fillStyle = "#007a3d";
       ctx.fillRect(0, 0, 1080, 12);
       ctx.fillStyle = "#f5f7f5";
@@ -1446,13 +1495,11 @@
       ctx.fillStyle = "#141414";
       ctx.fillRect(0, 24, 1080, 12);
 
-      // اطار ذهبي انيق
       ctx.strokeStyle = "rgba(200, 157, 66, 0.45)";
       ctx.lineWidth = 3;
       drawRoundedRectPath(ctx, 40, 62, 1000, 1244, 24);
       ctx.stroke();
 
-      // علم الثورة السورية في الاعلى
       ctx.save();
       drawRoundedRectPath(ctx, 490, 96, 100, 66, 8);
       ctx.clip();
@@ -1463,13 +1510,11 @@
       drawRoundedRectPath(ctx, 490, 96, 100, 66, 8);
       ctx.stroke();
 
-      // عنوان الارشيف
       ctx.textAlign = "center";
       ctx.fillStyle = "#c89d42";
       ctx.font = '700 44px "Amiri", "IBM Plex Sans Arabic", serif';
       ctx.fillText("ارشيف شهداء مدينة الرحيبة", 540, 224);
 
-      // اطار الصورة
       const imgX = 330;
       const imgY = 264;
       const imgW = 420;
@@ -1482,9 +1527,9 @@
       ctx.clip();
 
       let photoDrawn = false;
-      if (item.photo) {
+      if (photoSrc) {
         try {
-          const img = await loadImage(item.photo);
+          const img = await loadImage(photoSrc);
           const imgRatio = img.width / img.height;
           const boxRatio = imgW / imgH;
           let sx = 0, sy = 0, sw = img.width, sh = img.height;
@@ -1512,7 +1557,6 @@
       drawRoundedRectPath(ctx, imgX, imgY, imgW, imgH, 24);
       ctx.stroke();
 
-      // شارة الضيوف ان وجدت
       let nextY = 746;
       if (item.category === "guest") {
         const badgeText = item.originTown
@@ -1524,7 +1568,6 @@
         nextY += 54;
       }
 
-      // اسم الشهيد
       ctx.fillStyle = "#eef3ef";
       ctx.font = '700 50px "IBM Plex Sans Arabic", sans-serif';
       ctx.fillText(`الشهيد ${item.fullName || ""}`, 540, nextY, 920);
@@ -1537,7 +1580,6 @@
         nextY += 46;
       }
 
-      // صندوق المعلومات
       const boxY = Math.max(nextY + 14, 860);
       ctx.fillStyle = "rgba(25, 36, 30, 0.9)";
       drawRoundedRectPath(ctx, 100, boxY, 880, 235, 18);
@@ -1558,7 +1600,6 @@
         ctx.fillText(line, 540, boxY + 66 + idx * 62, 820);
       });
 
-      // دعاء وتذييل
       ctx.fillStyle = "#c89d42";
       ctx.font = '600 28px "IBM Plex Sans Arabic", sans-serif';
       ctx.fillText("نسال الله ان يتقبله في عليين وان يرحمه رحمة واسعة", 540, 1184, 920);
@@ -1574,19 +1615,25 @@
       link.click();
     }
 
-    function compressImage(file, maxWidth = 800, quality = 0.72) {
+    function compressFileToVariants(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
-            const scale = Math.min(1, maxWidth / img.width);
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
+            const makeVersion = (maxW, quality) => {
+              const scale = Math.min(1, maxW / img.width);
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.round(img.width * scale);
+              canvas.height = Math.round(img.height * scale);
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              return canvas.toDataURL("image/jpeg", quality);
+            };
+            resolve({
+              thumb: makeVersion(260, 0.62),
+              full: makeVersion(850, 0.74)
+            });
           };
           img.onerror = reject;
           img.src = e.target.result;
@@ -1597,7 +1644,8 @@
     }
 
     function clearSelectedPhoto() {
-      compressedPhotoDataUrl = "";
+      compressedThumbDataUrl = "";
+      compressedFullDataUrl = "";
       photoInput.value = "";
       photoPreviewImg.src = "";
       photoPreviewWrap.classList.remove("visible");
@@ -1606,13 +1654,16 @@
     removePhotoBtn.addEventListener("click", clearSelectedPhoto);
 
     photoInput.addEventListener("change", async () => {
-      compressedPhotoDataUrl = "";
+      compressedThumbDataUrl = "";
+      compressedFullDataUrl = "";
       photoPreviewWrap.classList.remove("visible");
       const file = photoInput.files && photoInput.files[0];
       if (!file) return;
       try {
-        compressedPhotoDataUrl = await compressImage(file);
-        photoPreviewImg.src = compressedPhotoDataUrl;
+        const variants = await compressFileToVariants(file);
+        compressedThumbDataUrl = variants.thumb;
+        compressedFullDataUrl = variants.full;
+        photoPreviewImg.src = compressedThumbDataUrl;
         photoPreviewWrap.classList.add("visible");
       } catch {
         submitFeedback.textContent = "تعذر معالجة الصورة، يمكنك المحاولة بصورة اخرى.";
@@ -1667,6 +1718,18 @@
       renderMartyrs();
     });
 
+    async function notifyTelegram(meta) {
+      try {
+        await fetch("/api/notify-telegram", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(meta)
+        });
+      } catch {
+        // فشل التنبيه لا يؤثر على حفظ الطلب في قاعدة البيانات
+      }
+    }
+
     submitMartyrForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (isSubmitting) return;
@@ -1703,6 +1766,9 @@
 
       try {
         const newRef = push(pendingRef);
+        const newId = newRef.key;
+        const hasPhoto = Boolean(compressedFullDataUrl);
+
         await set(newRef, {
           category,
           originTown: category === "guest" ? originTown : "الرحيبة",
@@ -1714,9 +1780,28 @@
           battle,
           cause,
           story,
-          photo: compressedPhotoDataUrl || "",
+          thumb: compressedThumbDataUrl || "",
+          hasPhoto,
           status: "pending",
           createdAt: Date.now()
+        });
+
+        if (hasPhoto) {
+          await set(ref(db, `pending_photos/${newId}`), compressedFullDataUrl);
+        }
+
+        notifyTelegram({
+          category,
+          originTown: category === "guest" ? originTown : "الرحيبة",
+          fullName,
+          nickname,
+          birthDate,
+          martyrdomDate,
+          martyrdomPlace,
+          battle,
+          cause,
+          story,
+          hasPhoto
         });
 
         submitFeedback.textContent = "تم استلام الطلب بنجاح وسيظهر بعد مراجعة الادارة واعتماده.";

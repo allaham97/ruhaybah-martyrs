@@ -31,7 +31,6 @@
       --danger-hover: #e26662;
       --success: #3ca36b;
       --success-hover: #47b579;
-      --info: #3a82b5;
     }
 
     * {
@@ -141,11 +140,6 @@
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--accent);
-    }
-
-    .field-hint {
-      font-size: 0.78rem;
-      color: var(--text-muted);
     }
 
     .btn {
@@ -450,7 +444,6 @@
       font-size: 0.9rem;
     }
 
-    /* نافذة الاضافة والتعديل */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -776,7 +769,14 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getDatabase, ref, onValue, set, push, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, get, set, push, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const loginError = document.getElementById("loginError");
+
+    if (!window.FIREBASE_CONFIG || !window.FIREBASE_CONFIG.databaseURL) {
+      loginError.textContent = "تعذر قراءة اعدادات Firebase من ملف firebase-config.js، يرجى التحقق من الملف.";
+      throw new Error("Missing window.FIREBASE_CONFIG");
+    }
 
     const app = initializeApp(window.FIREBASE_CONFIG);
     const auth = getAuth(app);
@@ -789,7 +789,6 @@
     const dashboardSection = document.getElementById("dashboardSection");
     const loginForm = document.getElementById("loginForm");
     const loginSubmitBtn = document.getElementById("loginSubmitBtn");
-    const loginError = document.getElementById("loginError");
     const logoutBtn = document.getElementById("logoutBtn");
 
     const pendingTabBtn = document.getElementById("pendingTabBtn");
@@ -810,7 +809,6 @@
     const exportJsonBtn = document.getElementById("exportJsonBtn");
     const exportCsvBtn = document.getElementById("exportCsvBtn");
 
-    // عناصر نافذة التعديل والاضافة
     const editorModal = document.getElementById("editorModal");
     const editorModalTitle = document.getElementById("editorModalTitle");
     const closeEditorBtn = document.getElementById("closeEditorBtn");
@@ -842,9 +840,11 @@
     let unsubPending = null;
     let unsubApproved = null;
 
-    let editorMode = "create"; // create | edit_pending | edit_approved
+    let editorMode = "create";
     let editingRecord = null;
-    let editorPhotoDataUrl = "";
+    let editorThumbDataUrl = "";
+    let editorFullDataUrl = "";
+    let editorPhotoState = "unchanged";
     let toastTimer = null;
 
     function escapeHtml(text) {
@@ -880,49 +880,66 @@
 
     edCategory.addEventListener("change", syncEditorOriginVisibility);
 
-    function setEditorPhoto(dataUrl) {
-      editorPhotoDataUrl = dataUrl || "";
-      if (editorPhotoDataUrl) {
-        edPhotoPreviewImg.src = editorPhotoDataUrl;
+    function renderEditorPhotoPreview(src) {
+      if (src) {
+        edPhotoPreviewImg.src = src;
         edPhotoPreviewWrap.classList.add("visible");
       } else {
         edPhotoPreviewImg.src = "";
         edPhotoPreviewWrap.classList.remove("visible");
       }
-      edPhotoInput.value = "";
     }
 
-    edRemovePhotoBtn.addEventListener("click", () => setEditorPhoto(""));
-
-    function compressImage(file, maxWidth = 800, quality = 0.72) {
+    function compressDataUrlToVariants(dataUrl) {
       return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxWidth / img.width);
+        const img = new Image();
+        img.onload = () => {
+          const makeVersion = (maxW, quality) => {
+            const scale = Math.min(1, maxW / img.width);
             const canvas = document.createElement("canvas");
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
+            return canvas.toDataURL("image/jpeg", quality);
           };
-          img.onerror = reject;
-          img.src = e.target.result;
+          resolve({
+            thumb: makeVersion(260, 0.62),
+            full: makeVersion(850, 0.74)
+          });
         };
+        img.onerror = reject;
+        img.src = dataUrl;
+      });
+    }
+
+    function compressFileToVariants(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => compressDataUrlToVariants(e.target.result).then(resolve, reject);
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
     }
+
+    edRemovePhotoBtn.addEventListener("click", () => {
+      editorThumbDataUrl = "";
+      editorFullDataUrl = "";
+      editorPhotoState = "removed";
+      edPhotoInput.value = "";
+      renderEditorPhotoPreview("");
+    });
 
     edPhotoInput.addEventListener("change", async () => {
       const file = edPhotoInput.files && edPhotoInput.files[0];
       if (!file) return;
       editorError.textContent = "";
       try {
-        const compressed = await compressImage(file);
-        setEditorPhoto(compressed);
+        const variants = await compressFileToVariants(file);
+        editorThumbDataUrl = variants.thumb;
+        editorFullDataUrl = variants.full;
+        editorPhotoState = "updated";
+        renderEditorPhotoPreview(editorThumbDataUrl);
       } catch {
         editorError.textContent = "تعذر معالجة الصورة، يرجى تجربة صورة اخرى.";
       }
@@ -943,18 +960,33 @@
       edCause.value = value;
     }
 
+    async function fetchStoredPhoto(collectionName, id, fallbackPhoto = "") {
+      try {
+        const snap = await get(ref(db, `${collectionName}/${id}`));
+        const val = snap.val();
+        if (typeof val === "string" && val) return val;
+      } catch {
+        // تجاهل
+      }
+      return fallbackPhoto || "";
+    }
+
     function openEditor(mode, record = null) {
       editorMode = mode;
       editingRecord = record;
       editorError.textContent = "";
       editorForm.reset();
+      edPhotoInput.value = "";
+      editorPhotoState = "unchanged";
 
       if (mode === "create") {
         editorModalTitle.textContent = "اضافة شهيد جديد مباشرة للارشيف";
         saveEditorBtn.textContent = "نشر في الارشيف";
         saveAndApproveBtn.style.display = "none";
         edCategory.value = "native";
-        setEditorPhoto("");
+        editorThumbDataUrl = "";
+        editorFullDataUrl = "";
+        renderEditorPhotoPreview("");
       } else {
         editorModalTitle.textContent =
           mode === "edit_pending" ? "مراجعة وتعديل طلب معلق" : "تعديل بيانات شهيد معتمد";
@@ -971,7 +1003,19 @@
         edBattle.value = record.battle || "";
         ensureCauseOption(record.cause || "اشتباك في معركة");
         edStory.value = record.story || "";
-        setEditorPhoto(record.photo || "");
+
+        editorThumbDataUrl = record.thumb || "";
+        editorFullDataUrl = record.photo || "";
+        renderEditorPhotoPreview(record.thumb || record.photo || "");
+
+        const photoNode = mode === "edit_pending" ? "pending_photos" : "martyr_photos";
+        const currentId = record.id;
+        fetchStoredPhoto(photoNode, currentId, record.photo || "").then((fullSrc) => {
+          if (fullSrc && editingRecord && editingRecord.id === currentId && editorPhotoState === "unchanged") {
+            editorFullDataUrl = fullSrc;
+            if (!editorThumbDataUrl) renderEditorPhotoPreview(fullSrc);
+          }
+        });
       }
 
       syncEditorOriginVisibility();
@@ -1018,60 +1062,127 @@
         martyrdomPlace,
         battle,
         cause,
-        story,
-        photo: editorPhotoDataUrl || ""
+        story
+      };
+    }
+
+    async function resolveFinalPhotoPair(sourceNode, recordId, legacyPhoto) {
+      if (editorPhotoState === "removed") {
+        return { thumb: "", full: "", hasPhoto: false };
+      }
+
+      let full = editorFullDataUrl;
+      let thumb = editorThumbDataUrl;
+
+      if (editorPhotoState === "unchanged" && !full && sourceNode && recordId) {
+        full = await fetchStoredPhoto(sourceNode, recordId, legacyPhoto || "");
+      }
+
+      if (full && !thumb) {
+        try {
+          const generated = await compressDataUrlToVariants(full);
+          thumb = generated.thumb;
+        } catch {
+          thumb = "";
+        }
+      }
+
+      return {
+        thumb: thumb || "",
+        full: full || "",
+        hasPhoto: Boolean(full)
       };
     }
 
     async function persistEditorData(forceApprove = false) {
       editorError.textContent = "";
-      const payload = collectEditorPayload();
-      if (!payload) return;
+      const basePayload = collectEditorPayload();
+      if (!basePayload) return;
 
       saveEditorBtn.disabled = true;
       saveAndApproveBtn.disabled = true;
 
       try {
         const now = Date.now();
+
         if (editorMode === "create") {
           const newRef = push(martyrsRef);
+          const newId = newRef.key;
+          const hasPhoto = Boolean(editorFullDataUrl);
+
           await set(newRef, {
-            ...payload,
+            ...basePayload,
+            thumb: editorThumbDataUrl || "",
+            hasPhoto,
             status: "approved",
             createdAt: now,
             approvedAt: now
           });
+
+          if (hasPhoto) {
+            await set(ref(db, `martyr_photos/${newId}`), editorFullDataUrl);
+          }
+
           showToast("تمت اضافة الشهيد ونشره في الارشيف بنجاح.");
         } else if (editorMode === "edit_pending" && editingRecord) {
+          const id = editingRecord.id;
+          const pair = await resolveFinalPhotoPair("pending_photos", id, editingRecord.photo);
+
           if (forceApprove) {
-            await set(ref(db, `martyrs/${editingRecord.id}`), {
-              ...payload,
+            await set(ref(db, `martyrs/${id}`), {
+              ...basePayload,
+              thumb: pair.thumb,
+              hasPhoto: pair.hasPhoto,
               status: "approved",
               createdAt: editingRecord.createdAt || now,
               approvedAt: now,
               updatedAt: now
             });
-            await remove(ref(db, `pending_martyrs/${editingRecord.id}`));
+            if (pair.hasPhoto) {
+              await set(ref(db, `martyr_photos/${id}`), pair.full);
+            } else {
+              await remove(ref(db, `martyr_photos/${id}`));
+            }
+            await remove(ref(db, `pending_martyrs/${id}`));
+            await remove(ref(db, `pending_photos/${id}`));
             showToast("تم حفظ التعديلات واعتماد السجل ونشره بنجاح.");
           } else {
-            await set(ref(db, `pending_martyrs/${editingRecord.id}`), {
-              ...payload,
+            await set(ref(db, `pending_martyrs/${id}`), {
+              ...basePayload,
+              thumb: pair.thumb,
+              hasPhoto: pair.hasPhoto,
               status: "pending",
               createdAt: editingRecord.createdAt || now,
               updatedAt: now
             });
+            if (pair.hasPhoto) {
+              await set(ref(db, `pending_photos/${id}`), pair.full);
+            } else {
+              await remove(ref(db, `pending_photos/${id}`));
+            }
             showToast("تم تحديث بيانات الطلب المعلق بنجاح.");
           }
         } else if (editorMode === "edit_approved" && editingRecord) {
-          await set(ref(db, `martyrs/${editingRecord.id}`), {
-            ...payload,
+          const id = editingRecord.id;
+          const pair = await resolveFinalPhotoPair("martyr_photos", id, editingRecord.photo);
+
+          await set(ref(db, `martyrs/${id}`), {
+            ...basePayload,
+            thumb: pair.thumb,
+            hasPhoto: pair.hasPhoto,
             status: "approved",
             createdAt: editingRecord.createdAt || now,
             approvedAt: editingRecord.approvedAt || now,
             updatedAt: now
           });
+          if (pair.hasPhoto) {
+            await set(ref(db, `martyr_photos/${id}`), pair.full);
+          } else {
+            await remove(ref(db, `martyr_photos/${id}`));
+          }
           showToast("تم تحديث بيانات الشهيد بنجاح.");
         }
+
         closeEditor();
       } catch (err) {
         editorError.textContent = "حدث خطا اثناء الحفظ: " + (err.message || "");
@@ -1147,8 +1258,9 @@
             ? `<div class="badge-tag">ارتقى على ثرى الرحيبة - ${escapeHtml(item.originTown || "من خارج المدينة")}</div>`
             : `<div class="badge-tag badge-native">من ابناء مدينة الرحيبة</div>`;
 
-          const thumbHtml = item.photo
-            ? `<img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.fullName)}" loading="lazy" />`
+          const thumbSrc = item.thumb || item.photo || "";
+          const thumbHtml = thumbSrc
+            ? `<img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(item.fullName)}" loading="lazy" />`
             : "بدون صورة";
 
           const approveBtn =
@@ -1199,13 +1311,32 @@
           if (action === "approve") {
             btn.disabled = true;
             try {
-              const { id: _ignore, status: _st, ...cleanData } = record;
+              const fullPhoto = await fetchStoredPhoto("pending_photos", id, record.photo || "");
+              let thumb = record.thumb || "";
+              if (fullPhoto && !thumb) {
+                try {
+                  const generated = await compressDataUrlToVariants(fullPhoto);
+                  thumb = generated.thumb;
+                } catch {
+                  thumb = "";
+                }
+              }
+
+              const { id: _ignore, status: _st, photo: _oldPhoto, ...cleanData } = record;
               await set(ref(db, `martyrs/${id}`), {
                 ...cleanData,
+                thumb,
+                hasPhoto: Boolean(fullPhoto),
                 status: "approved",
                 approvedAt: Date.now()
               });
+
+              if (fullPhoto) {
+                await set(ref(db, `martyr_photos/${id}`), fullPhoto);
+              }
+
               await remove(ref(db, `pending_martyrs/${id}`));
+              await remove(ref(db, `pending_photos/${id}`));
               showToast(`تم اعتماد ونشر سجل الشهيد: ${record.fullName}`);
             } catch (err) {
               showToast("تعذر اعتماد السجل: " + (err.message || ""), true);
@@ -1222,8 +1353,13 @@
 
             btn.disabled = true;
             try {
-              const path = activeTab === "pending" ? `pending_martyrs/${id}` : `martyrs/${id}`;
-              await remove(ref(db, path));
+              if (activeTab === "pending") {
+                await remove(ref(db, `pending_martyrs/${id}`));
+                await remove(ref(db, `pending_photos/${id}`));
+              } else {
+                await remove(ref(db, `martyrs/${id}`));
+                await remove(ref(db, `martyr_photos/${id}`));
+              }
               showToast(`تم حذف سجل: ${record.fullName}`);
             } catch (err) {
               showToast("تعذر حذف السجل: " + (err.message || ""), true);
@@ -1234,7 +1370,6 @@
       });
     }
 
-    // تصدير نسخة احتياطية JSON
     function downloadBlob(blob, filename) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1250,20 +1385,35 @@
       return new Date().toISOString().slice(0, 10);
     }
 
-    exportJsonBtn.addEventListener("click", () => {
-      const backupObj = {
-        exportedAt: new Date().toISOString(),
-        totalApproved: approvedList.length,
-        totalPending: pendingList.length,
-        martyrs: approvedList,
-        pending_martyrs: pendingList
-      };
-      const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: "application/json;charset=utf-8" });
-      downloadBlob(blob, `ruhaybah-martyrs-backup-${getDateStamp()}.json`);
-      showToast("تم تحميل النسخة الاحتياطية الكاملة (JSON).");
+    exportJsonBtn.addEventListener("click", async () => {
+      exportJsonBtn.disabled = true;
+      exportJsonBtn.textContent = "جاري تجهيز النسخة...";
+      try {
+        const [approvedPhotosSnap, pendingPhotosSnap] = await Promise.all([
+          get(ref(db, "martyr_photos")),
+          get(ref(db, "pending_photos"))
+        ]);
+
+        const backupObj = {
+          exportedAt: new Date().toISOString(),
+          totalApproved: approvedList.length,
+          totalPending: pendingList.length,
+          martyrs: approvedList,
+          martyr_photos: approvedPhotosSnap.val() || {},
+          pending_martyrs: pendingList,
+          pending_photos: pendingPhotosSnap.val() || {}
+        };
+        const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: "application/json;charset=utf-8" });
+        downloadBlob(blob, `ruhaybah-martyrs-backup-${getDateStamp()}.json`);
+        showToast("تم تحميل النسخة الاحتياطية الكاملة مع الصور (JSON).");
+      } catch (err) {
+        showToast("تعذر تجهيز النسخة الاحتياطية: " + (err.message || ""), true);
+      } finally {
+        exportJsonBtn.disabled = false;
+        exportJsonBtn.textContent = "نسخة احتياطية JSON";
+      }
     });
 
-    // تصدير ملف CSV متوافق مع Excel
     function csvEscape(val) {
       const str = String(val ?? "").replace(/"/g, '""');
       return `"${str}"`;
@@ -1297,7 +1447,7 @@
         item.battle || "",
         item.cause || "",
         item.story || "",
-        item.photo ? "نعم" : "لا"
+        item.hasPhoto || item.photo ? "نعم" : "لا"
       ]);
 
       const csvContent =
