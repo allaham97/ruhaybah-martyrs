@@ -631,12 +631,14 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
-    }
 
     function extractYear(dateStr) {
-      const match = String(dateStr || "").trim().match(/\b(19|20)\d{2}\b/);
-      return match ? match[0] : "";
-    }
+  const str = String(dateStr || "").trim();
+  const parts = str.split("-");
+  if (parts[0] && parts[0].length === 4) return parts[0];
+  const match = str.match(/(19|20)[0-9]{2}/);
+  return match ? match[0] : "";
+}
 
     function syncCategoryFieldVisibility() {
       const isGuest = martyrCategorySelect.value === "guest";
