@@ -3,181 +3,215 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>أرشيف شهداء مدينة الرحيبة</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <title>ارشيف شهداء مدينة الرحيبة</title>
   <style>
     :root {
-      --bg: #0f1513;
-      --surface: #161f1c;
-      --surface-2: #1e2a26;
-      --border: #2a3a34;
-      --text: #eef2f0;
-      --muted: #9eb0a8;
-      --gold: #c9a45c;
-      --gold-hover: #ddb970;
+      --bg-main: #0c120f;
+      --bg-card: #131c17;
+      --bg-input: #19241e;
+      --border: #25362c;
+      --text-main: #eef3ef;
+      --text-muted: #9eb0a5;
+      --accent: #c89d42;
+      --accent-hover: #d8af56;
       --danger: #d9534f;
-      --success: #2e8b57;
-      --radius: 14px;
+      --success: #3ca36b;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      font-family: 'Tajawal', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.7;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.65;
       min-height: 100vh;
     }
 
-    .container { max-width: 1180px; margin: 0 auto; padding: 0 18px; }
-
-    /* الهيدر */
-    header {
-      background: linear-gradient(180deg, #16221e 0%, var(--bg) 100%);
-      border-bottom: 1px solid var(--border);
-      padding: 28px 0 24px;
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
     }
-    .header-top {
+
+    header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
     }
+
     .brand h1 {
       font-size: 1.8rem;
-      font-weight: 800;
-      color: var(--gold);
+      color: var(--accent);
+      margin-bottom: 4px;
     }
-    .brand p { color: var(--muted); font-size: 0.98rem; margin-top: 4px; }
+
+    .brand p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 20px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      font-family: inherit;
+      background: var(--accent);
+      color: #111613;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
       font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.2s;
-      text-decoration: none;
+      transition: background 0.2s ease, transform 0.15s ease;
     }
-    .btn-primary { background: var(--gold); color: #111; }
-    .btn-primary:hover { background: var(--gold-hover); }
-    .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
-    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
 
-    /* الإحصائيات */
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-      margin-top: 22px;
+    .btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
     }
-    .stat-box {
-      background: var(--surface);
+
+    .btn-secondary {
+      background: var(--bg-input);
+      color: var(--text-main);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
+    }
+
+    .btn-secondary:hover {
+      background: #223129;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 14px;
       text-align: center;
     }
-    .stat-num { font-size: 1.6rem; font-weight: 800; color: var(--gold); }
-    .stat-label { font-size: 0.88rem; color: var(--muted); }
 
-    /* في مثل هذا اليوم */
-    .on-this-day {
-      margin: 22px 0 6px;
-      background: linear-gradient(135deg, rgba(201, 164, 92, 0.14), rgba(22, 31, 28, 0.9));
-      border: 1px solid rgba(201, 164, 92, 0.4);
-      border-radius: var(--radius);
-      padding: 16px 20px;
-      display: none;
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
     }
-    .on-this-day h2 { font-size: 1.05rem; color: var(--gold); margin-bottom: 10px; }
-    .otd-list { display: flex; flex-wrap: wrap; gap: 10px; }
-    .otd-chip {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 6px 14px;
-      border-radius: 999px;
+
+    .stat-label {
+      color: var(--text-muted);
       font-size: 0.92rem;
-      cursor: pointer;
-      color: var(--text);
     }
-    .otd-chip:hover { border-color: var(--gold); color: var(--gold); }
 
-    /* شريط البحث والفلترة */
-    .filters {
+    .filters-bar {
       display: grid;
-      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-columns: 2fr 1fr;
       gap: 12px;
-      margin: 24px 0 20px;
+      margin-bottom: 24px;
     }
-    @media (max-width: 720px) {
-      .filters { grid-template-columns: 1fr; }
-    }
+
     input, select, textarea {
       width: 100%;
-      background: var(--surface);
+      background: var(--bg-input);
+      color: var(--text-main);
       border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-family: inherit;
+      border-radius: 8px;
+      padding: 10px 12px;
       font-size: 0.95rem;
-      outline: none;
+      font-family: inherit;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
 
-    /* شبكة البطاقات */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 18px;
-      padding-bottom: 50px;
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
     }
-    .card {
-      background: var(--surface);
+
+    .martyrs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .martyr-card {
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 12px;
       overflow: hidden;
-      cursor: pointer;
-      transition: transform 0.2s, border-color 0.2s;
       display: flex;
       flex-direction: column;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
-    .card:hover { transform: translateY(-3px); border-color: var(--gold); }
-    .card-img-wrap {
+
+    .martyr-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .martyr-photo {
       width: 100%;
-      aspect-ratio: 1 / 1;
-      background: var(--surface-2);
-      overflow: hidden;
+      height: 220px;
+      object-fit: cover;
+      background: #17221c;
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
-    .card-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
-    .card-name { font-size: 1.1rem; font-weight: 800; color: var(--text); }
-    .card-nick { font-size: 0.88rem; color: var(--gold); }
-    .card-meta { font-size: 0.86rem; color: var(--muted); }
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 50px 20px;
-      color: var(--muted);
-      background: var(--surface);
-      border-radius: var(--radius);
-      border: 1px dashed var(--border);
+      color: var(--text-muted);
+      font-size: 0.9rem;
     }
 
-    /* النوافذ المنبثقة */
+    .martyr-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .martyr-body {
+      padding: 15px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .martyr-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .martyr-nickname {
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .martyr-meta {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .empty-box {
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -189,289 +223,305 @@
       z-index: 1000;
       overflow-y: auto;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--surface);
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 14px;
       width: 100%;
-      max-width: 680px;
-      max-height: 92vh;
+      max-width: 700px;
+      max-height: 90vh;
       overflow-y: auto;
-      padding: 24px;
+      padding: 22px;
       position: relative;
     }
+
     .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
       margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
-    .modal-header h3 { color: var(--gold); font-size: 1.25rem; }
+
+    .modal-header h2 {
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+
     .close-btn {
-      background: var(--surface-2);
-      border: none;
-      color: var(--text);
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
       width: 34px;
       height: 34px;
-      border-radius: 8px;
-      font-size: 1.2rem;
+      font-size: 1.1rem;
       cursor: pointer;
     }
 
-    /* تفاصيل الشهيد */
-    .detail-top { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
-    .detail-photo {
-      width: 140px;
-      height: 140px;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 2px solid var(--gold);
-      background: var(--surface-2);
-    }
-    .detail-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .detail-item {
-      background: var(--surface-2);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-    }
-    .detail-item span { display: block; color: var(--muted); font-size: 0.8rem; }
-    .detail-story {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      white-space: pre-wrap;
-      line-height: 1.85;
-      margin-bottom: 16px;
-    }
-
-    /* النموذج */
     .form-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
     }
-    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
-    .form-group { margin-bottom: 12px; }
-    .form-group.full { grid-column: 1 / -1; }
-    label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 5px; }
-    .photo-preview {
-      margin-top: 10px;
-      width: 110px;
-      height: 110px;
-      border-radius: 10px;
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.9rem;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      min-height: 22px;
+    }
+
+    .feedback.error {
+      color: var(--danger);
+    }
+
+    .feedback.success {
+      color: var(--success);
+    }
+
+    .detail-photo {
+      width: 100%;
+      max-height: 340px;
       object-fit: cover;
-      border: 1px solid var(--gold);
-      display: none;
-    }
-    .private-box {
-      background: rgba(201, 164, 92, 0.08);
-      border: 1px dashed rgba(201, 164, 92, 0.4);
-      padding: 12px;
-      border-radius: 10px;
-      margin-top: 6px;
-    }
-    .alert {
-      padding: 12px;
       border-radius: 10px;
       margin-bottom: 14px;
-      font-size: 0.92rem;
-      display: none;
     }
-    .alert.success { background: rgba(46, 139, 87, 0.2); border: 1px solid var(--success); color: #b7f0cc; }
-    .alert.error { background: rgba(217, 83, 79, 0.2); border: 1px solid var(--danger); color: #f5b7b5; }
+
+    .detail-rows {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+      background: var(--bg-input);
+      padding: 12px;
+      border-radius: 10px;
+    }
+
+    .detail-row {
+      font-size: 0.92rem;
+    }
+
+    .detail-row span {
+      color: var(--text-muted);
+    }
+
+    .detail-story {
+      white-space: pre-line;
+      color: var(--text-main);
+      font-size: 0.96rem;
+    }
 
     footer {
-      border-top: 1px solid var(--border);
-      padding: 20px 0;
+      margin-top: 40px;
       text-align: center;
-      color: var(--muted);
+      color: var(--text-muted);
       font-size: 0.88rem;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 720px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      .filters-bar {
+        grid-template-columns: 1fr;
+      }
+      .form-grid, .detail-rows {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
-
-  <header>
-    <div class="container">
-      <div class="header-top">
-        <div class="brand">
-          <h1>أرشيف شهداء مدينة الرحيبة</h1>
-          <p>سجل توثيقي لحفظ أسماء وسير شهداء الثورة السورية من أبناء مدينة الرحيبة</p>
-        </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn btn-primary" id="openSubmitBtn">+ إضافة شهيد</button>
-        </div>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>ارشيف شهداء مدينة الرحيبة</h1>
+        <p>سجل توثيقي لحفظ اسماء وسير شهداء الثورة السورية من ابناء مدينة الرحيبة</p>
       </div>
+      <button id="openAddModalBtn" class="btn" type="button">+ اضافة شهيد</button>
+    </header>
 
-      <div class="stats">
-        <div class="stat-box">
-          <div class="stat-num" id="statTotal">0</div>
-          <div class="stat-label">إجمالي الشهداء الموثقين</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-num" id="statBattles">0</div>
-          <div class="stat-label">معارك وجبهات موثقة</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-num" id="statYears">0</div>
-          <div class="stat-label">سنوات التضحية</div>
-        </div>
+    <section class="stats-grid" aria-label="الاحصائيات">
+      <div class="stat-card">
+        <div id="statTotalMartyrs" class="stat-value">0</div>
+        <div class="stat-label">اجمالي الشهداء الموثقين</div>
       </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="on-this-day" id="onThisDayBox">
-      <h2>في مثل هذا اليوم استشهد من أبناء الرحيبة</h2>
-      <div class="otd-list" id="onThisDayList"></div>
+      <div class="stat-card">
+        <div id="statBattles" class="stat-value">0</div>
+        <div class="stat-label">معارك وجبهات موثقة</div>
+      </div>
+      <div class="stat-card">
+        <div id="statYearRange" class="stat-value">-</div>
+        <div class="stat-label">المدى الزمني للتوثيق</div>
+      </div>
     </section>
 
-    <section class="filters">
-      <input type="search" id="searchInput" placeholder="ابحث بالاسم، اللقب، المعركة، أو مكان الاستشهاد..." />
+    <section class="filters-bar" aria-label="البحث والفلترة">
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="ابحث بالاسم، اللقب، المعركة، او مكان الاستشهاد..."
+      />
       <select id="yearFilter">
         <option value="">كل السنوات</option>
       </select>
-      <select id="neighborhoodFilter">
-        <option value="">كل الأحياء</option>
-      </select>
     </section>
 
-    <section class="grid" id="martyrsGrid">
-      <div class="empty-state">جاري تحميل السجل...</div>
-    </section>
-  </main>
+    <main id="martyrsContainer" class="martyrs-grid">
+      <div class="empty-box">جاري تحميل السجلات...</div>
+    </main>
 
-  <footer>
-    <div class="container">
-      أرشيف شهداء مدينة الرحيبة - مشروع توثيقي مجتمعي غير ربحي
-    </div>
-  </footer>
-
-  <!-- نافذة تفاصيل الشهيد -->
-  <div class="modal-backdrop" id="detailModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="dTitle">بطاقة الشهيد</h3>
-        <button class="close-btn" data-close="detailModal">&times;</button>
-      </div>
-      <div id="detailContent"></div>
-    </div>
+    <footer>
+      ارشيف شهداء مدينة الرحيبة - مشروع توثيقي مجتمعي غير ربحي
+    </footer>
   </div>
 
-  <!-- نافذة إضافة شهيد -->
-  <div class="modal-backdrop" id="submitModal">
-    <div class="modal">
+  <!-- نافذة اضافة شهيد -->
+  <div id="addModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-box">
       <div class="modal-header">
-        <h3>إضافة بيانات شهيد للتوثيق</h3>
-        <button class="close-btn" data-close="submitModal">&times;</button>
+        <h2 id="addModalTitle">اضافة بيانات شهيد للتوثيق</h2>
+        <button id="closeAddModalBtn" class="close-btn" type="button" aria-label="اغلاق">&times;</button>
       </div>
 
-      <div class="alert" id="formAlert"></div>
-
-      <form id="martyrForm">
+      <form id="submitMartyrForm">
         <div class="form-grid">
           <div class="form-group">
-            <label>الاسم الثلاثي للشهيد *</label>
-            <input type="text" id="fName" required placeholder="مثال: محمد خالد ..." />
+            <label for="fullName">الاسم الثلاثي للشهيد *</label>
+            <input id="fullName" name="fullName" type="text" required placeholder="مثال: سامر يوسف ..." />
           </div>
+
           <div class="form-group">
-            <label>الكنية أو اللقب (اختياري)</label>
-            <input type="text" id="fNickname" placeholder="مثال: أبو ..." />
+            <label for="nickname">الكنية او اللقب (اختياري)</label>
+            <input id="nickname" name="nickname" type="text" placeholder="مثال: ابو ..." />
           </div>
+
           <div class="form-group">
-            <label>تاريخ الميلاد</label>
-            <input type="date" id="fBirthDate" />
+            <label for="birthDate">تاريخ الميلاد</label>
+            <input id="birthDate" name="birthDate" type="date" />
           </div>
+
           <div class="form-group">
-            <label>تاريخ الاستشهاد *</label>
-            <input type="date" id="fMartyrdomDate" required />
+            <label for="martyrdomDate">تاريخ الاستشهاد *</label>
+            <input id="martyrdomDate" name="martyrdomDate" type="date" required />
           </div>
+
           <div class="form-group">
-            <label>مكان الاستشهاد *</label>
-            <input type="text" id="fPlace" required placeholder="مثال: القلمون الشرقي، الغوطة..." />
+            <label for="martyrdomPlace">مكان الاستشهاد *</label>
+            <input id="martyrdomPlace" name="martyrdomPlace" type="text" required placeholder="مثال: القلمون الشرقي، الغوطة..." />
           </div>
+
           <div class="form-group">
-            <label>المعركة التي استشهد فيها</label>
-            <input type="text" id="fBattle" placeholder="اسم المعركة أو الجبهة" />
+            <label for="battle">المعركة التي استشهد فيها</label>
+            <input id="battle" name="battle" type="text" placeholder="اسم المعركة او الجبهة" />
           </div>
-          <div class="form-group">
-            <label>الحي أو الحارة في الرحيبة</label>
-            <input type="text" id="fNeighborhood" placeholder="مثال: حارة النهر، حي الطاحون..." />
-          </div>
-          <div class="form-group">
-            <label>سبب الاستشهاد</label>
-            <select id="fMethod">
-              <option value="اشتباك">اشتباك في معركة</option>
-              <option value="قصف">قصف</option>
-              <option value="تحت التعذيب">تحت التعذيب في المعتقل</option>
-              <option value="اغتيال أو قنص">اغتيال أو قنص</option>
-              <option value="أخرى">أخرى</option>
+
+          <div class="form-group full">
+            <label for="cause">سبب الاستشهاد</label>
+            <select id="cause" name="cause">
+              <option value="اشتباك في معركة">اشتباك في معركة</option>
+              <option value="قصف مدفعي او جوي">قصف مدفعي او جوي</option>
+              <option value="قنص">قنص</option>
+              <option value="تحت التعذيب في المعتقل">تحت التعذيب في المعتقل</option>
+              <option value="اخرى">اخرى</option>
             </select>
           </div>
+
           <div class="form-group full">
-            <label>قصة عن بطولاته وسيرته</label>
-            <textarea id="fStory" rows="4" placeholder="اكتب نبذة عن حياته، أخلاقه، ومواقفه البطولية..."></textarea>
+            <label for="story">قصة عن بطولاته وسيرته</label>
+            <textarea id="story" name="story" rows="4" placeholder="اكتب نبذة عن حياته، اخلاقه، ومواقفه البطولية..."></textarea>
           </div>
+
           <div class="form-group full">
-            <label>صورة واحدة للشهيد (اختياري - يتم ضغطها تلقائياً)</label>
-            <input type="file" id="fPhoto" accept="image/*" />
-            <img id="photoPreview" class="photo-preview" alt="معاينة الصورة" />
-          </div>
-          <div class="form-group full private-box">
-            <label style="color:var(--gold); font-weight:700;">بيانات المرسل (سرية وتظهر للإدارة فقط للتحقق)</label>
-            <div class="form-grid" style="margin-top:8px;">
-              <div>
-                <label>اسمك وصلة القرابة</label>
-                <input type="text" id="fSubmitterName" placeholder="مثال: شقيق الشهيد / صديقه" />
-              </div>
-              <div>
-                <label>رقم واتساب أو وسيلة تواصل (اختياري)</label>
-                <input type="text" id="fSubmitterContact" placeholder="للتواصل عند الحاجة للتأكيد" />
-              </div>
-            </div>
+            <label for="photoInput">صورة واحدة للشهيد (اختياري - يتم ضغطها تلقائيا)</label>
+            <input id="photoInput" name="photoInput" type="file" accept="image/*" />
           </div>
         </div>
 
-        <div style="margin-top:16px; display:flex; gap:10px; justify-content:flex-end;">
-          <button type="button" class="btn btn-outline" data-close="submitModal">إلغاء</button>
-          <button type="submit" class="btn btn-primary" id="submitBtn">إرسال للمراجعة</button>
+        <div id="submitFeedback" class="feedback"></div>
+
+        <div class="form-actions">
+          <button id="cancelAddBtn" class="btn btn-secondary" type="button">الغاء</button>
+          <button id="submitMartyrBtn" class="btn" type="submit">ارسال للمراجعة</button>
         </div>
       </form>
     </div>
   </div>
 
+  <!-- نافذة عرض تفاصيل الشهيد -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailName">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="detailName">تفاصيل الشهيد</h2>
+        <button id="closeDetailModalBtn" class="close-btn" type="button" aria-label="اغلاق">&times;</button>
+      </div>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <script src="firebase-config.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, onValue, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-    import { firebaseConfig } from "./firebase-config.js";
 
-    const app = initializeApp(firebaseConfig);
+    const app = initializeApp(window.FIREBASE_CONFIG);
     const db = getDatabase(app);
+    const martyrsRef = ref(db, "martyrs");
+    const pendingRef = ref(db, "pending_martyrs");
 
     let allMartyrs = [];
     let compressedPhotoDataUrl = "";
 
-    const DEFAULT_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-        <rect width="200" height="200" fill="#1b2622"/>
-        <circle cx="100" cy="76" r="32" fill="#2e4039"/>
-        <path d="M44 176c6-34 28-52 56-52s50 18 56 52" fill="#2e4039"/>
-        <text x="100" y="190" text-anchor="middle" fill="#c9a45c" font-family="sans-serif" font-size="11">صورة غير متوفرة</text>
-      </svg>
-    `)}`;
+    const martyrsContainer = document.getElementById("martyrsContainer");
+    const searchInput = document.getElementById("searchInput");
+    const yearFilter = document.getElementById("yearFilter");
 
-    function escapeHtml(str = "") {
-      return String(str)
+    const addModal = document.getElementById("addModal");
+    const openAddModalBtn = document.getElementById("openAddModalBtn");
+    const closeAddModalBtn = document.getElementById("closeAddModalBtn");
+    const cancelAddBtn = document.getElementById("cancelAddBtn");
+    const submitMartyrForm = document.getElementById("submitMartyrForm");
+    const submitFeedback = document.getElementById("submitFeedback");
+    const photoInput = document.getElementById("photoInput");
+
+    const detailModal = document.getElementById("detailModal");
+    const closeDetailModalBtn = document.getElementById("closeDetailModalBtn");
+    const detailName = document.getElementById("detailName");
+    const detailContent = document.getElementById("detailContent");
+
+    function escapeHtml(text) {
+      return String(text || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -479,225 +529,266 @@
         .replace(/'/g, "&#39;");
     }
 
-    function openModal(id) { document.getElementById(id).classList.add("open"); }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function extractYear(dateStr) {
+      const match = String(dateStr || "").trim().match(/\b(19|20)\d{2}\b/);
+      return match ? match[0] : "";
+    }
 
-    document.querySelectorAll("[data-close]").forEach(btn => {
-      btn.addEventListener("click", () => closeModal(btn.dataset.close));
-    });
-    document.querySelectorAll(".modal-backdrop").forEach(bg => {
-      bg.addEventListener("click", (e) => { if (e.target === bg) bg.classList.remove("open"); });
-    });
-    document.getElementById("openSubmitBtn").addEventListener("click", () => openModal("submitModal"));
+    function updateStats(approvedMartyrs) {
+      const totalEl = document.getElementById("statTotalMartyrs");
+      const battlesEl = document.getElementById("statBattles");
+      const rangeEl = document.getElementById("statYearRange");
 
-    // ضغط وقص الصورة لمربع 400x400 قبل الحفظ
-    document.getElementById("fPhoto").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      const preview = document.getElementById("photoPreview");
-      if (!file) {
-        compressedPhotoDataUrl = "";
-        preview.style.display = "none";
+      if (totalEl) {
+        totalEl.textContent = approvedMartyrs.length;
+      }
+
+      const battlesSet = new Set();
+      const years = [];
+
+      approvedMartyrs.forEach((item) => {
+        if (item.battle && item.battle.trim()) {
+          battlesSet.add(item.battle.trim());
+        }
+        const yr = extractYear(item.martyrdomDate);
+        if (yr) {
+          years.push(Number(yr));
+        }
+      });
+
+      if (battlesEl) {
+        battlesEl.textContent = battlesSet.size;
+      }
+
+      if (rangeEl) {
+        if (years.length === 0) {
+          rangeEl.textContent = "-";
+        } else {
+          const minYear = Math.min(...years);
+          const maxYear = Math.max(...years);
+          rangeEl.textContent = minYear === maxYear ? `${minYear}` : `${minYear} - ${maxYear}`;
+        }
+      }
+    }
+
+    function populateYearFilter(approvedMartyrs) {
+      const currentValue = yearFilter.value;
+      const yearsSet = new Set();
+
+      approvedMartyrs.forEach((item) => {
+        const yr = extractYear(item.martyrdomDate);
+        if (yr) yearsSet.add(yr);
+      });
+
+      const sortedYears = Array.from(yearsSet).sort((a, b) => Number(b) - Number(a));
+      yearFilter.innerHTML = '<option value="">كل السنوات</option>';
+      sortedYears.forEach((yr) => {
+        const opt = document.createElement("option");
+        opt.value = yr;
+        opt.textContent = yr;
+        yearFilter.appendChild(opt);
+      });
+
+      if (sortedYears.includes(currentValue)) {
+        yearFilter.value = currentValue;
+      }
+    }
+
+    function renderMartyrs() {
+      const q = searchInput.value.trim().toLowerCase();
+      const selectedYear = yearFilter.value;
+
+      const filtered = allMartyrs.filter((item) => {
+        const matchesYear = !selectedYear || extractYear(item.martyrdomDate) === selectedYear;
+        const searchable = [
+          item.fullName,
+          item.nickname,
+          item.battle,
+          item.martyrdomPlace,
+          item.cause
+        ]
+          .join(" ")
+          .toLowerCase();
+        const matchesQuery = !q || searchable.includes(q);
+        return matchesYear && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        martyrsContainer.innerHTML = '<div class="empty-box">لا توجد سجلات مطابقة حاليا.</div>';
         return;
       }
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const size = 400;
-          const canvas = document.createElement("canvas");
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext("2d");
-          const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-          compressedPhotoDataUrl = canvas.toDataURL("image/webp", 0.78);
-          preview.src = compressedPhotoDataUrl;
-          preview.style.display = "block";
+
+      martyrsContainer.innerHTML = filtered
+        .map((item) => {
+          const photoHtml = item.photo
+            ? `<img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.fullName)}" />`
+            : "لا توجد صورة مرفقة";
+
+          return `
+            <article class="martyr-card" data-id="${escapeHtml(item.id)}">
+              <div class="martyr-photo">${photoHtml}</div>
+              <div class="martyr-body">
+                <div class="martyr-name">${escapeHtml(item.fullName)}</div>
+                ${item.nickname ? `<div class="martyr-nickname">${escapeHtml(item.nickname)}</div>` : ""}
+                <div class="martyr-meta">الاستشهاد: ${escapeHtml(item.martyrdomDate || "-")}</div>
+                <div class="martyr-meta">المكان: ${escapeHtml(item.martyrdomPlace || "-")}</div>
+                ${item.battle ? `<div class="martyr-meta">المعركة: ${escapeHtml(item.battle)}</div>` : ""}
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      martyrsContainer.querySelectorAll(".martyr-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const record = allMartyrs.find((m) => m.id === card.dataset.id);
+          if (record) openDetailModal(record);
+        });
+      });
+    }
+
+    function openDetailModal(item) {
+      detailName.textContent = item.fullName || "تفاصيل الشهيد";
+      const photoBlock = item.photo
+        ? `<img class="detail-photo" src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.fullName)}" />`
+        : "";
+
+      detailContent.innerHTML = `
+        ${photoBlock}
+        <div class="detail-rows">
+          <div class="detail-row"><span>الكنية / اللقب:</span> ${escapeHtml(item.nickname || "-")}</div>
+          <div class="detail-row"><span>تاريخ الميلاد:</span> ${escapeHtml(item.birthDate || "-")}</div>
+          <div class="detail-row"><span>تاريخ الاستشهاد:</span> ${escapeHtml(item.martyrdomDate || "-")}</div>
+          <div class="detail-row"><span>مكان الاستشهاد:</span> ${escapeHtml(item.martyrdomPlace || "-")}</div>
+          <div class="detail-row"><span>المعركة / الجبهة:</span> ${escapeHtml(item.battle || "-")}</div>
+          <div class="detail-row"><span>سبب الاستشهاد:</span> ${escapeHtml(item.cause || "-")}</div>
+        </div>
+        ${item.story ? `<div class="detail-story">${escapeHtml(item.story)}</div>` : ""}
+      `;
+      detailModal.classList.add("active");
+    }
+
+    function compressImage(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
         };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    photoInput.addEventListener("change", async () => {
+      compressedPhotoDataUrl = "";
+      const file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+      try {
+        compressedPhotoDataUrl = await compressImage(file);
+      } catch {
+        submitFeedback.textContent = "تعذر معالجة الصورة، يمكنك المحاولة بصورة اخرى.";
+        submitFeedback.className = "feedback error";
+      }
     });
 
-    // إرسال طلب جديد إلى pending
-    document.getElementById("martyrForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById("submitBtn");
-      const alertBox = document.getElementById("formAlert");
-      btn.disabled = true;
-      btn.textContent = "جاري الإرسال...";
-      alertBox.style.display = "none";
+    openAddModalBtn.addEventListener("click", () => {
+      submitFeedback.textContent = "";
+      submitFeedback.className = "feedback";
+      addModal.classList.add("active");
+    });
 
-      const payload = {
-        name: document.getElementById("fName").value.trim(),
-        nickname: document.getElementById("fNickname").value.trim(),
-        birthDate: document.getElementById("fBirthDate").value,
-        martyrdomDate: document.getElementById("fMartyrdomDate").value,
-        place: document.getElementById("fPlace").value.trim(),
-        battle: document.getElementById("fBattle").value.trim(),
-        neighborhood: document.getElementById("fNeighborhood").value.trim(),
-        method: document.getElementById("fMethod").value,
-        story: document.getElementById("fStory").value.trim(),
-        photo: compressedPhotoDataUrl,
-        submitterName: document.getElementById("fSubmitterName").value.trim(),
-        submitterContact: document.getElementById("fSubmitterContact").value.trim(),
-        submittedAt: Date.now()
-      };
+    function closeAddModal() {
+      addModal.classList.remove("active");
+      submitMartyrForm.reset();
+      compressedPhotoDataUrl = "";
+    }
+
+    closeAddModalBtn.addEventListener("click", closeAddModal);
+    cancelAddBtn.addEventListener("click", closeAddModal);
+    closeDetailModalBtn.addEventListener("click", () => detailModal.classList.remove("active"));
+
+    addModal.addEventListener("click", (e) => {
+      if (e.target === addModal) closeAddModal();
+    });
+
+    detailModal.addEventListener("click", (e) => {
+      if (e.target === detailModal) detailModal.classList.remove("active");
+    });
+
+    submitMartyrForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submitFeedback.textContent = "";
+      submitFeedback.className = "feedback";
+
+      const fullName = document.getElementById("fullName").value.trim();
+      const nickname = document.getElementById("nickname").value.trim();
+      const birthDate = document.getElementById("birthDate").value.trim();
+      const martyrdomDate = document.getElementById("martyrdomDate").value.trim();
+      const martyrdomPlace = document.getElementById("martyrdomPlace").value.trim();
+      const battle = document.getElementById("battle").value.trim();
+      const cause = document.getElementById("cause").value.trim();
+      const story = document.getElementById("story").value.trim();
+
+      if (!fullName || !martyrdomDate || !martyrdomPlace) {
+        submitFeedback.textContent = "يرجى تعبئة الحقول المطلوبة: الاسم الثلاثي، تاريخ الاستشهاد، ومكان الاستشهاد.";
+        submitFeedback.className = "feedback error";
+        return;
+      }
 
       try {
-        const newRef = push(ref(db, "pending"));
-        await set(newRef, payload);
-        alertBox.className = "alert success";
-        alertBox.textContent = "تم استلام البيانات بنجاح. ستتم مراجعتها واعتمادها من قبل الإدارة قريباً.";
-        alertBox.style.display = "block";
-        e.target.reset();
-        compressedPhotoDataUrl = "";
-        document.getElementById("photoPreview").style.display = "none";
-      } catch (err) {
-        alertBox.className = "alert error";
-        alertBox.textContent = "حدث خطأ أثناء الإرسال. تأكد من الاتصال بالإنترنت وحاول مجدداً.";
-        alertBox.style.display = "block";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "إرسال للمراجعة";
-      }
-    });
-
-    // عرض تفاصيل شهيد
-    function showDetail(m) {
-      document.getElementById("dTitle").textContent = m.name;
-      const shareUrl = `${location.origin}${location.pathname}?id=${encodeURIComponent(m.id)}`;
-      document.getElementById("detailContent").innerHTML = `
-        <div class="detail-top">
-          <img class="detail-photo" src="${m.photo || DEFAULT_SVG}" alt="${escapeHtml(m.name)}" />
-          <div>
-            <h2 style="font-size:1.35rem; margin-bottom:4px;">${escapeHtml(m.name)}</h2>
-            ${m.nickname ? `<div style="color:var(--gold); margin-bottom:8px;">الملقب بـ: ${escapeHtml(m.nickname)}</div>` : ""}
-            <button class="btn btn-outline" id="copyLinkBtn" style="padding:7px 14px; font-size:0.85rem;">نسخ رابط صفحة الشهيد</button>
-          </div>
-        </div>
-        <div class="detail-grid">
-          <div class="detail-item"><span>تاريخ الميلاد</span>${escapeHtml(m.birthDate || "غير محدد")}</div>
-          <div class="detail-item"><span>تاريخ الاستشهاد</span>${escapeHtml(m.martyrdomDate || "غير محدد")}</div>
-          <div class="detail-item"><span>مكان الاستشهاد</span>${escapeHtml(m.place || "غير محدد")}</div>
-          <div class="detail-item"><span>المعركة</span>${escapeHtml(m.battle || "غير محدد")}</div>
-          <div class="detail-item"><span>الحي في الرحيبة</span>${escapeHtml(m.neighborhood || "غير محدد")}</div>
-          <div class="detail-item"><span>سبب الاستشهاد</span>${escapeHtml(m.method || "غير محدد")}</div>
-        </div>
-        ${m.story ? `<h4 style="color:var(--gold); margin-bottom:8px;">من سيرته وبطولاته</h4><div class="detail-story">${escapeHtml(m.story)}</div>` : ""}
-      `;
-      document.getElementById("copyLinkBtn").addEventListener("click", async () => {
-        await navigator.clipboard.writeText(shareUrl);
-        document.getElementById("copyLinkBtn").textContent = "تم نسخ الرابط";
-      });
-      openModal("detailModal");
-    }
-
-    // تحديث الفلاتر والإحصائيات
-    function updateFiltersAndStats() {
-      document.getElementById("statTotal").textContent = allMartyrs.length;
-      const battles = new Set(allMartyrs.map(m => m.battle).filter(Boolean));
-      const years = [...new Set(allMartyrs.map(m => (m.martyrdomDate || "").slice(0, 4)).filter(Boolean))].sort();
-      const neighborhoods = [...new Set(allMartyrs.map(m => m.neighborhood).filter(Boolean))].sort();
-
-      document.getElementById("statBattles").textContent = battles.size;
-      document.getElementById("statYears").textContent = years.length;
-
-      const yearSel = document.getElementById("yearFilter");
-      const currentYear = yearSel.value;
-      yearSel.innerHTML = `<option value="">كل السنوات</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("");
-      yearSel.value = currentYear;
-
-      const nSel = document.getElementById("neighborhoodFilter");
-      const currentN = nSel.value;
-      nSel.innerHTML = `<option value="">كل الأحياء</option>` + neighborhoods.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
-      nSel.value = currentN;
-
-      // في مثل هذا اليوم
-      const today = new Date();
-      const mmdd = `${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-      const otd = allMartyrs.filter(m => (m.martyrdomDate || "").slice(5, 10) === mmdd);
-      const otdBox = document.getElementById("onThisDayBox");
-      if (otd.length > 0) {
-        otdBox.style.display = "block";
-        const list = document.getElementById("onThisDayList");
-        list.innerHTML = "";
-        otd.forEach(m => {
-          const chip = document.createElement("button");
-          chip.className = "otd-chip";
-          chip.textContent = `${m.name} (${(m.martyrdomDate || "").slice(0, 4)})`;
-          chip.addEventListener("click", () => showDetail(m));
-          list.appendChild(chip);
+        const newRef = push(pendingRef);
+        await set(newRef, {
+          fullName,
+          nickname,
+          birthDate,
+          martyrdomDate,
+          martyrdomPlace,
+          battle,
+          cause,
+          story,
+          photo: compressedPhotoDataUrl || "",
+          status: "pending",
+          createdAt: Date.now()
         });
-      } else {
-        otdBox.style.display = "none";
-      }
-    }
 
-    // عرض البطاقات
-    function renderGrid() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const year = document.getElementById("yearFilter").value;
-      const hood = document.getElementById("neighborhoodFilter").value;
-
-      const filtered = allMartyrs.filter(m => {
-        const hay = `${m.name} ${m.nickname || ""} ${m.battle || ""} ${m.place || ""} ${m.neighborhood || ""}`.toLowerCase();
-        if (q && !hay.includes(q)) return false;
-        if (year && !(m.martyrdomDate || "").startsWith(year)) return false;
-        if (hood && m.neighborhood !== hood) return false;
-        return true;
-      });
-
-      const grid = document.getElementById("martyrsGrid");
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state">لا توجد سجلات مطابقة حالياً.</div>`;
-        return;
-      }
-
-      grid.innerHTML = "";
-      filtered.forEach(m => {
-        const card = document.createElement("article");
-        card.className = "card";
-        card.innerHTML = `
-          <div class="card-img-wrap">
-            <img src="${m.photo || DEFAULT_SVG}" alt="${escapeHtml(m.name)}" loading="lazy" />
-          </div>
-          <div class="card-body">
-            <div class="card-name">${escapeHtml(m.name)}</div>
-            ${m.nickname ? `<div class="card-nick">${escapeHtml(m.nickname)}</div>` : ""}
-            <div class="card-meta">الاستشهاد: ${escapeHtml(m.martyrdomDate || "غير محدد")}</div>
-            <div class="card-meta">${escapeHtml(m.battle || m.place || "")}</div>
-          </div>
-        `;
-        card.addEventListener("click", () => showDetail(m));
-        grid.appendChild(card);
-      });
-    }
-
-    document.getElementById("searchInput").addEventListener("input", renderGrid);
-    document.getElementById("yearFilter").addEventListener("change", renderGrid);
-    document.getElementById("neighborhoodFilter").addEventListener("change", renderGrid);
-
-    // جلب الشهداء المعتمدين من Firebase
-    onValue(ref(db, "martyrs"), (snapshot) => {
-      const data = snapshot.val() || {};
-      allMartyrs = Object.entries(data)
-        .map(([id, val]) => ({ id, ...val }))
-        .sort((a, b) => (b.martyrdomDate || "").localeCompare(a.martyrdomDate || ""));
-
-      updateFiltersAndStats();
-      renderGrid();
-
-      // فتح بطاقة شهيد مباشرة عبر الرابط ?id=...
-      const params = new URLSearchParams(location.search);
-      const targetId = params.get("id");
-      if (targetId) {
-        const found = allMartyrs.find(m => m.id === targetId);
-        if (found) showDetail(found);
+        submitFeedback.textContent = "تم استلام الطلب بنجاح وسيظهر بعد مراجعة الادارة واعتماده.";
+        submitFeedback.className = "feedback success";
+        submitMartyrForm.reset();
+        compressedPhotoDataUrl = "";
+      } catch (err) {
+        submitFeedback.textContent = "حدث خطا اثناء ارسال الطلب: " + (err.message || "");
+        submitFeedback.className = "feedback error";
       }
     });
+
+    searchInput.addEventListener("input", renderMartyrs);
+    yearFilter.addEventListener("change", renderMartyrs);
+
+    onValue(
+      martyrsRef,
+      (snapshot) => {
+        const data = snapshot.val() || {};
+        allMartyrs = Object.entries(data).map(([id, val]) => ({ id, ...val }));
+        allMartyrs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        updateStats(allMartyrs);
+        populateYearFilter(allMartyrs);
+        renderMartyrs();
+      },
+      (error) => {
+        martyrsContainer.innerHTML = `<div class="empty-box">تعذر تحميل السجلات: ${escapeHtml(error.message)}</div>`;
+      }
+    );
   </script>
 </body>
 </html>
