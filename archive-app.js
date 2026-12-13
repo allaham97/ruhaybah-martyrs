@@ -365,6 +365,14 @@ function escapeHtml(text) {
     .replace(/'/g, "&#39;");
 }
 
+function isFemale(item) {
+  return Boolean(item && item.gender === "female");
+}
+
+function martyrTitle(item) {
+  return isFemale(item) ? "الشهيدة" : "الشهيد";
+}
+
 function normalizeDigits(str) {
   return String(str || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
 }
@@ -658,14 +666,14 @@ function renderMemorySpotlight(approvedMartyrs, forceChange = false) {
     : `<div class="photo-placeholder-flag" aria-hidden="true"><svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg"><rect width="90" height="20" y="0" fill="#007a3d" /><rect width="90" height="20" y="20" fill="#f5f7f5" /><rect width="90" height="20" y="40" fill="#141414" /><g fill="#c9302c"><polygon points="22,23.5 23.53,27.9 28.18,27.99 24.47,30.8 25.82,35.26 22,32.6 18.18,35.26 19.53,30.8 15.82,27.99 20.47,27.9" /><polygon points="45,23.5 46.53,27.9 51.18,27.99 47.47,30.8 48.82,35.26 45,32.6 41.18,35.26 42.53,30.8 38.82,27.99 43.47,27.9" /><polygon points="68,23.5 69.53,27.9 74.18,27.99 70.47,30.8 71.82,35.26 68,32.6 64.18,35.26 65.53,30.8 61.82,27.99 66.47,27.9" /></g></svg></div>`;
 
   const metaParts = [
-    item.martyrdomDate ? `استُشهد في ${item.martyrdomDate}` : "",
+    item.martyrdomDate ? `${isFemale(item) ? "استُشهدت" : "استُشهد"} في ${item.martyrdomDate}` : "",
     item.martyrdomPlace || "",
     item.battle ? `معركة ${item.battle}` : ""
   ].filter(Boolean);
 
   const fallbackSummary = item.category === "guest"
-    ? `ارتقى على ثرى مدينة الرحيبة${item.originTown ? ` من أبناء ${item.originTown}` : ""}، سجلّ توثيقي يحفظ ذكراه العطرة.`
-    : `من أبناء مدينة الرحيبة الذين بذلوا أرواحهم دفاعاً عن أرضهم وأهلهم، نسأل الله أن يتقبله في عليين.`;
+    ? `${isFemale(item) ? "ارتقت" : "ارتقى"} على ثرى مدينة الرحيبة${item.originTown ? ` من أبناء ${item.originTown}` : ""}، سجلّ توثيقي يحفظ ${isFemale(item) ? "ذكراها" : "ذكراه"} العطرة.`
+    : `من أبناء مدينة الرحيبة الذين بذلوا أرواحهم دفاعاً عن أرضهم وأهلهم، نسأل الله أن ${isFemale(item) ? "يتقبلها" : "يتقبله"} في عليين.`;
 
   const excerptText = item.story && item.story.trim()
     ? `«${truncateText(item.story, 185)}»`
@@ -677,7 +685,7 @@ function renderMemorySpotlight(approvedMartyrs, forceChange = false) {
 
   memorySpotlight.classList.add("visible");
   memorySpotlight.innerHTML = `
-    <div id="memoryThumbBtn" class="memory-thumb" role="button" tabindex="0" aria-label="عرض سيرة الشهيد ${escapeHtml(item.fullName)}">
+    <div id="memoryThumbBtn" class="memory-thumb" role="button" tabindex="0" aria-label="عرض سيرة ${martyrTitle(item)} ${escapeHtml(item.fullName)}">
       ${thumbInner}
     </div>
     <div class="memory-body">
@@ -686,7 +694,7 @@ function renderMemorySpotlight(approvedMartyrs, forceChange = false) {
         ${shuffleHtml}
       </div>
       <div class="memory-name-line">
-        <span class="memory-name">الشهيد ${escapeHtml(item.fullName)}${item.nickname ? ` (${escapeHtml(item.nickname)})` : ""}</span>
+        <span class="memory-name">${martyrTitle(item)} ${escapeHtml(item.fullName)}${item.nickname ? ` (${escapeHtml(item.nickname)})` : ""}</span>
         ${metaParts.length ? `<span class="memory-meta">${escapeHtml(metaParts.join(" • "))}</span>` : ""}
       </div>
       <div class="memory-excerpt">${escapeHtml(excerptText)}</div>
@@ -1234,7 +1242,7 @@ function renderMartyrs() {
 
         const isGuest = item.category === "guest";
         const guestBadge = isGuest
-          ? `<span class="martyr-badge">ارتقى على ثرى الرحيبة${item.originTown ? ` — من أبناء ${escapeHtml(item.originTown)}` : ""}</span>`
+          ? `<span class="martyr-badge">${isFemale(item) ? "ارتقت" : "ارتقى"} على ثرى الرحيبة${item.originTown ? ` — من أبناء ${escapeHtml(item.originTown)}` : ""}</span>`
           : "";
 
         const verifyBadge = item.verificationSource
@@ -1296,7 +1304,7 @@ const EDIT_ICON_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 1
 
 function openDetailModal(item, updateUrl = true) {
   currentDetailItem = item;
-  detailName.textContent = item.fullName || "تفاصيل الشهيد";
+  detailName.textContent = item.fullName || `تفاصيل ${martyrTitle(item)}`;
 
   const initialPhoto = item.photoUrl || photoCache.get(item.id) || item.photo || item.thumbUrl || item.thumb || "";
   const photoBlock = initialPhoto
@@ -1319,7 +1327,7 @@ function openDetailModal(item, updateUrl = true) {
 
   const ageText = calculateAgeAtMartyrdom(item.birthDate, item.martyrdomDate);
   const directUrl = buildDirectUrl(item.id);
-  const waMessage = `الشهيد ${item.fullName}${item.nickname ? ` (${item.nickname})` : ""}\nتاريخ الاستشهاد: ${item.martyrdomDate || "-"}\nالمكان: ${item.martyrdomPlace || "-"}\nأرشيف شهداء مدينة الرحيبة:\n${directUrl}`;
+  const waMessage = `${martyrTitle(item)} ${item.fullName}${item.nickname ? ` (${item.nickname})` : ""}\nتاريخ الاستشهاد: ${item.martyrdomDate || "-"}\nالمكان: ${item.martyrdomPlace || "-"}\nأرشيف شهداء مدينة الرحيبة:\n${directUrl}`;
   const waHref = `https://wa.me/?text=${encodeURIComponent(waMessage)}`;
   const fbHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(directUrl)}`;
 
@@ -1369,7 +1377,7 @@ function openDetailModal(item, updateUrl = true) {
             <span>↗</span>
           </a>
           <button id="copyLinkBtn" class="action-popover-item" type="button" role="menuitem">
-            <span>نسخ رابط الشهيد</span>
+            <span>نسخ رابط ${martyrTitle(item)}</span>
             <span>⧉</span>
           </button>
         </div>
@@ -1567,7 +1575,7 @@ function closeDetailModal() {
 
 function openCorrectionModal(item) {
   correctionTargetItem = item;
-  correctionTargetBanner.innerHTML = `الشهيد المعني: <strong>${escapeHtml(item.fullName)}</strong> ${item.martyrdomDate ? `(${escapeHtml(item.martyrdomDate)})` : ""}`;
+  correctionTargetBanner.innerHTML = `${martyrTitle(item)}: <strong>${escapeHtml(item.fullName)}</strong> ${item.martyrdomDate ? `(${escapeHtml(item.martyrdomDate)})` : ""}`;
   correctionFeedback.textContent = "";
   correctionFeedback.className = "feedback";
   correctionForm.reset();
@@ -1641,7 +1649,7 @@ function renderTributesInDetail(martyrId, list) {
 
 function openTributeModal(item) {
   tributeTargetItem = item;
-  tributeTargetBanner.innerHTML = `الشهيد: <strong>${escapeHtml(item.fullName)}</strong> ${item.martyrdomDate ? `(${escapeHtml(item.martyrdomDate)})` : ""}`;
+  tributeTargetBanner.innerHTML = `${martyrTitle(item)}: <strong>${escapeHtml(item.fullName)}</strong> ${item.martyrdomDate ? `(${escapeHtml(item.martyrdomDate)})` : ""}`;
   tributeFeedback.textContent = "";
   tributeFeedback.className = "feedback";
   tributeForm.reset();
@@ -1949,6 +1957,7 @@ submitMartyrForm.addEventListener("submit", async (e) => {
   submitFeedback.className = "feedback";
 
   const category = martyrCategorySelect.value;
+  const gender = document.getElementById("martyrGender")?.value === "female" ? "female" : "male";
   const originTown = originTownInput.value.trim();
   const fullName = document.getElementById("fullName").value.trim();
   const nickname = document.getElementById("nickname").value.trim();
@@ -1989,6 +1998,7 @@ submitMartyrForm.addEventListener("submit", async (e) => {
   try {
     const meta = {
       category,
+      gender,
       originTown: category === "guest" ? originTown : "الرحيبة",
       fullName,
       nickname,
