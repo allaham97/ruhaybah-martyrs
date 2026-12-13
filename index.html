@@ -144,26 +144,101 @@
         <button class="cat-btn" type="button" data-category="guest">شهداء ارتقوا على ثرى الرحيبة</button>
       </nav>
 
-      <div class="toolbar-utilities">
-        <button id="needsHelpBtn" class="util-pill-btn" type="button" aria-pressed="false" title="عرض السجلات التي تنقصها صورة أو سيرة">
-          <span>تحتاج صورة أو سيرة</span>
-          <span id="needsHelpCount" class="pill-count">0</span>
-        </button>
-
-        <button id="openBattlesIndexBtn" class="util-pill-btn" type="button" title="تصفّح المعارك والجبهات مرتّبة">
-          <span>فهرس المعارك</span>
-          <span id="battlesIndexCount" class="pill-count">0</span>
-        </button>
-
-        <div class="view-toggle" role="group" aria-label="طريقة عرض الأرشيف">
-          <button id="viewCardsBtn" class="view-toggle-btn active" type="button" aria-pressed="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5zm10 0a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V5zM4 15a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4zm10 0a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-4z"/></svg>
-            <span>بطاقات</span>
+      <div class="toolbar-icon-actions">
+        <div class="toolbar-popover-wrap">
+          <button
+            id="filtersPopoverBtn"
+            class="toolbar-icon-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="filtersPopover"
+            aria-label="فلاتر وترتيب النتائج"
+            title="فلاتر وترتيب النتائج"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6h16v2H4V6zm3 5h10v2H7v-2zm3 5h4v2h-4v-2z" />
+            </svg>
+            <span>فلاتر وفرز</span>
+            <span id="activeFiltersBadge" class="toolbar-badge">0</span>
           </button>
-          <button id="viewWallBtn" class="view-toggle-btn" type="button" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4zm7 0a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V4zm7 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V4zM3 11a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4zm7 0a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4zm7 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-4zM3 18a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2zm7 0a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-2zm7 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2z"/></svg>
-            <span>جدار الشهداء</span>
+
+          <div id="filtersPopover" class="toolbar-popover" role="region" aria-label="خيارات الفلترة والترتيب">
+            <div class="popover-field">
+              <label for="yearFilter">السنة</label>
+              <select id="yearFilter" aria-label="فلتر السنة">
+                <option value="">كل السنوات</option>
+              </select>
+            </div>
+            <div class="popover-field">
+              <label for="battleFilter">المعركة أو الجبهة</label>
+              <select id="battleFilter" aria-label="فلتر المعركة">
+                <option value="">كل المعارك والجبهات</option>
+              </select>
+            </div>
+            <div class="popover-field">
+              <label for="sortFilter">الترتيب</label>
+              <select id="sortFilter" aria-label="ترتيب النتائج">
+                <option value="created_desc">الأحدث إضافة</option>
+                <option value="date_desc">الأحدث استشهاداً</option>
+                <option value="date_asc">الأقدم استشهاداً</option>
+                <option value="name_asc">الترتيب الأبجدي</option>
+              </select>
+            </div>
+            <div class="popover-footer-row">
+              <button id="resetFiltersBtn" class="reset-filters-btn" type="button">إعادة ضبط الفلاتر</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar-popover-wrap">
+          <button
+            id="archiveToolsPopoverBtn"
+            class="toolbar-icon-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="archiveToolsPopover"
+            aria-label="أدوات الأرشيف والعرض والتصدير"
+            title="أدوات الأرشيف والعرض والتصدير"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
+            </svg>
+            <span>أدوات</span>
           </button>
+
+          <div id="archiveToolsPopover" class="toolbar-popover" role="region" aria-label="أدوات الأرشيف">
+            <div class="popover-section-label">طريقة العرض</div>
+            <div class="view-toggle" role="group" aria-label="طريقة عرض الأرشيف">
+              <button id="viewCardsBtn" class="view-toggle-btn active" type="button" aria-pressed="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5zm10 0a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V5zM4 15a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4zm10 0a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-4z"/></svg>
+                <span>بطاقات</span>
+              </button>
+              <button id="viewWallBtn" class="view-toggle-btn" type="button" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4zm7 0a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V4zm7 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V4zM3 11a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4zm7 0a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4zm7 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-4zM3 18a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2zm7 0a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-2zm7 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2z"/></svg>
+                <span>جدار الشهداء</span>
+              </button>
+            </div>
+
+            <button id="openBattlesIndexBtn" class="popover-action-btn" type="button">
+              <span>فهرس المعارك</span>
+              <span id="battlesIndexCount" class="pill-count">0</span>
+            </button>
+
+            <button id="needsHelpBtn" class="popover-action-btn" type="button" aria-pressed="false">
+              <span>تحتاج صورة أو سيرة</span>
+              <span id="needsHelpCount" class="pill-count">0</span>
+            </button>
+
+            <button id="exportBookletBtn" class="popover-action-btn primary-pop-btn" type="button" title="تصدير السجلات المعروضة حالياً ككتيّب PDF منسّق للطباعة والمشاركة">
+              <span>تصدير كتيّب PDF</span>
+              <span>PDF</span>
+            </button>
+
+            <button id="groupCardBtn" class="popover-action-btn" type="button">
+              <span>توليد بطاقة جماعية</span>
+              <span>PNG</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -176,33 +251,16 @@
       <strong>ساهم معنا في استكمال الأرشيف:</strong> هذه السجلات تنقصها صورة أو نبذة عن سيرة الشهيد. إذا كنت تملك صورة أو معلومة موثّقة، اضغط على بطاقة الشهيد ثم اختر <strong>«تصحيح معلومة / إضافة صورة»</strong>.
     </div>
 
-    <section id="filtersAnchor" class="filters-bar" aria-label="البحث والفلترة والترتيب">
+    <section id="filtersAnchor" class="filters-bar" aria-label="البحث في الأرشيف">
       <input
         id="searchInput"
         type="search"
         placeholder="ابحث بالاسم، اللقب، المعركة، أو المكان..."
       />
-      <select id="yearFilter" aria-label="فلتر السنة">
-        <option value="">كل السنوات</option>
-      </select>
-      <select id="battleFilter" aria-label="فلتر المعركة">
-        <option value="">كل المعارك والجبهات</option>
-      </select>
-      <select id="sortFilter" aria-label="ترتيب النتائج">
-        <option value="created_desc">الأحدث إضافة</option>
-        <option value="date_desc">الأحدث استشهاداً</option>
-        <option value="date_asc">الأقدم استشهاداً</option>
-        <option value="name_asc">الترتيب الأبجدي</option>
-      </select>
     </section>
 
     <div class="results-meta">
       <span id="resultsCountText"></span>
-      <div class="results-meta-actions">
-        <button id="groupCardBtn" class="group-card-btn" type="button">توليد بطاقة جماعية</button>
-        <button id="exportBookletBtn" class="booklet-pdf-btn" type="button" title="تصدير السجلات المعروضة حالياً ككتيّب PDF منسّق للطباعة والمشاركة">تصدير كتيّب PDF</button>
-        <button id="resetFiltersBtn" class="reset-filters-btn" type="button">إعادة ضبط الفلاتر</button>
-      </div>
     </div>
 
     <main id="martyrsContainer" class="martyrs-grid" aria-busy="true">
