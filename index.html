@@ -1230,6 +1230,513 @@
       display: inline-block;
     }
 
+
+    /* === المرحلة الثانية: شريط شهيد من الذاكرة، جدار الشهداء، فهرس المعارك، كشف التكرار، ومشاركة فيسبوك === */
+    .btn-facebook {
+      background: rgba(24, 119, 242, 0.2);
+      color: #9ac6ff;
+      border: 1px solid rgba(66, 145, 255, 0.48);
+    }
+
+    .btn-facebook:hover:not(:disabled) {
+      background: rgba(24, 119, 242, 0.34);
+    }
+
+    .stat-card-clickable {
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease, background 0.2s ease;
+    }
+
+    .stat-card-clickable:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      background: #17231d;
+    }
+
+    .stat-subhint {
+      margin-top: 4px;
+      font-size: 0.76rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* شريط شهيد من الذاكرة */
+    .memory-spotlight {
+      display: none;
+      background: linear-gradient(135deg, rgba(19, 28, 23, 0.96), rgba(200, 157, 66, 0.08));
+      border: 1px solid rgba(200, 157, 66, 0.38);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .memory-spotlight.visible {
+      display: flex;
+    }
+
+    .memory-thumb {
+      width: 96px;
+      height: 96px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid rgba(200, 157, 66, 0.55);
+      background: radial-gradient(circle at center, #1b2a22 0%, #111a15 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .memory-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .memory-thumb .photo-placeholder-flag {
+      width: 54px;
+      height: 36px;
+      opacity: 0.72;
+    }
+
+    .memory-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .memory-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .memory-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(200, 157, 66, 0.14);
+      border: 1px solid rgba(200, 157, 66, 0.38);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .memory-shuffle-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+
+    .memory-shuffle-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(200, 157, 66, 0.08);
+    }
+
+    .memory-name-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .memory-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .memory-meta {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .memory-excerpt {
+      font-family: "Amiri", "IBM Plex Sans Arabic", serif;
+      font-size: 1.08rem;
+      line-height: 1.75;
+      color: #e4eee7;
+    }
+
+    .memory-cta-col {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    /* شريط التصنيفات والأدوات (فلتر الاستكمال + فهرس المعارك + تبديل العرض) */
+    .archive-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .archive-toolbar .category-tabs {
+      margin-bottom: 0;
+    }
+
+    .toolbar-utilities {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .util-pill-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .util-pill-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .util-pill-btn.active {
+      background: rgba(200, 157, 66, 0.2);
+      border-color: var(--accent);
+      color: #f4d68c;
+    }
+
+    .pill-count {
+      background: rgba(200, 157, 66, 0.16);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .util-pill-btn.active .pill-count {
+      background: var(--accent);
+      color: #111613;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .view-toggle-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .view-toggle-btn:hover {
+      color: var(--text-main);
+    }
+
+    .view-toggle-btn.active {
+      background: var(--accent);
+      color: #111613;
+    }
+
+    .view-toggle-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .incomplete-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(200, 157, 66, 0.14), rgba(25, 36, 30, 0.75));
+      border: 1px solid rgba(200, 157, 66, 0.45);
+      border-radius: 12px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .incomplete-banner.visible {
+      display: block;
+    }
+
+    .missing-tag {
+      display: inline-block;
+      background: rgba(217, 83, 79, 0.14);
+      border: 1px solid rgba(217, 83, 79, 0.42);
+      color: #f3a19e;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* وضع جدار الشهداء (عرض صوري متراص) */
+    .martyrs-grid.wall-view {
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    .wall-tile {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      background: radial-gradient(circle at center, #1b2a22 0%, #101914 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .wall-tile:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34);
+    }
+
+    .wall-tile img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .wall-tile-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding-bottom: 38px;
+    }
+
+    .wall-tile-placeholder .photo-placeholder-flag {
+      width: 58px;
+      height: 38px;
+      opacity: 0.55;
+    }
+
+    .wall-tile-overlay {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      padding: 28px 10px 10px;
+      background: linear-gradient(180deg, rgba(10, 16, 13, 0) 0%, rgba(10, 16, 13, 0.82) 52%, rgba(8, 13, 10, 0.96) 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .wall-tile-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #f4f8f5;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .wall-tile-year {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .wall-tile-guest-dot {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(12, 18, 15, 0.82);
+      border: 1px solid var(--guest-badge-border);
+      color: var(--guest-badge-text);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    /* فهرس المعارك والجبهات */
+    .battles-search-wrap {
+      margin-bottom: 14px;
+    }
+
+    .battles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .battle-item-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: right;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    }
+
+    .battle-item-btn:hover {
+      border-color: var(--accent);
+      background: #203028;
+      transform: translateY(-1px);
+    }
+
+    .battle-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .battle-item-name {
+      color: var(--text-main);
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .battle-item-count {
+      background: rgba(200, 157, 66, 0.16);
+      border: 1px solid rgba(200, 157, 66, 0.4);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .battle-item-meta {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    /* كشف التكرار التلقائي في نموذج إضافة شهيد */
+    .duplicate-warning {
+      display: none;
+      grid-column: 1 / -1;
+      background: rgba(200, 157, 66, 0.12);
+      border: 1px solid rgba(200, 157, 66, 0.55);
+      border-radius: 10px;
+      padding: 12px 14px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .duplicate-warning.visible {
+      display: flex;
+    }
+
+    .dup-head {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #f2cf7e;
+    }
+
+    .dup-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: -6px;
+    }
+
+    .dup-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dup-row {
+      background: rgba(19, 28, 23, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dup-info {
+      font-size: 0.88rem;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .dup-info span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .dup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     @media (max-width: 920px) {
       .stats-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -1259,6 +1766,24 @@
       .form-grid, .detail-rows, .private-box {
         grid-template-columns: 1fr;
       }
+      .memory-spotlight {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .memory-cta-col {
+        width: 100%;
+      }
+      .memory-cta-col .btn {
+        width: 100%;
+      }
+      .battles-grid {
+        grid-template-columns: 1fr;
+      }
+      .martyrs-grid.wall-view {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
     }
   </style>
 </head>
@@ -1318,9 +1843,10 @@
         <div id="statGuestMartyrs" class="stat-value"><span class="skeleton-box stat-skeleton" aria-hidden="true"></span></div>
         <div class="stat-label">شهداء ارتقوا على ثرى الرحيبة</div>
       </div>
-      <div class="stat-card">
+      <div id="statBattlesCard" class="stat-card stat-card-clickable" role="button" tabindex="0" title="اضغط لفتح فهرس المعارك والجبهات">
         <div id="statBattles" class="stat-value"><span class="skeleton-box stat-skeleton" aria-hidden="true"></span></div>
         <div class="stat-label">معارك وجبهات موثّقة</div>
+        <div class="stat-subhint">اضغط لعرض الفهرس</div>
       </div>
       <div class="stat-card">
         <div id="statYearRange" class="stat-value"><span class="skeleton-box stat-skeleton" aria-hidden="true"></span></div>
@@ -1341,14 +1867,45 @@
       <div id="onThisDayList" class="on-this-day-list"></div>
     </section>
 
-    <nav class="category-tabs" aria-label="تصنيف الشهداء">
-      <button class="cat-btn active" type="button" data-category="all">جميع الشهداء</button>
-      <button class="cat-btn" type="button" data-category="native">أبناء مدينة الرحيبة</button>
-      <button class="cat-btn" type="button" data-category="guest">شهداء ارتقوا على ثرى الرحيبة</button>
-    </nav>
+    <section id="memorySpotlight" class="memory-spotlight" aria-label="شهيد من الذاكرة"></section>
+
+    <div class="archive-toolbar">
+      <nav class="category-tabs" aria-label="تصنيف الشهداء">
+        <button class="cat-btn active" type="button" data-category="all">جميع الشهداء</button>
+        <button class="cat-btn" type="button" data-category="native">أبناء مدينة الرحيبة</button>
+        <button class="cat-btn" type="button" data-category="guest">شهداء ارتقوا على ثرى الرحيبة</button>
+      </nav>
+
+      <div class="toolbar-utilities">
+        <button id="needsHelpBtn" class="util-pill-btn" type="button" aria-pressed="false" title="عرض السجلات التي تنقصها صورة أو سيرة">
+          <span>تحتاج صورة أو سيرة</span>
+          <span id="needsHelpCount" class="pill-count">0</span>
+        </button>
+
+        <button id="openBattlesIndexBtn" class="util-pill-btn" type="button" title="تصفّح المعارك والجبهات مرتّبة">
+          <span>فهرس المعارك</span>
+          <span id="battlesIndexCount" class="pill-count">0</span>
+        </button>
+
+        <div class="view-toggle" role="group" aria-label="طريقة عرض الأرشيف">
+          <button id="viewCardsBtn" class="view-toggle-btn active" type="button" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5zm10 0a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V5zM4 15a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4zm10 0a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-4z"/></svg>
+            <span>بطاقات</span>
+          </button>
+          <button id="viewWallBtn" class="view-toggle-btn" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4zm7 0a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V4zm7 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V4zM3 11a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4zm7 0a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4zm7 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-4zM3 18a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2zm7 0a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-2zm7 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2z"/></svg>
+            <span>جدار الشهداء</span>
+          </button>
+        </div>
+      </div>
+    </div>
 
     <div id="guestBanner" class="guest-banner">
       وفاءً لمن امتزجت دماؤهم بتراب مدينة الرحيبة دفاعاً عنها ومؤازرةً لأهلها، يوثّق هذا القسم أسماء وسير الشهداء من أبناء المدن والبلدات السورية الذين ارتقوا على أرضها.
+    </div>
+
+    <div id="incompleteBanner" class="incomplete-banner">
+      <strong>ساهم معنا في استكمال الأرشيف:</strong> هذه السجلات تنقصها صورة أو نبذة عن سيرة الشهيد. إذا كنت تملك صورة أو معلومة موثّقة، اضغط على بطاقة الشهيد ثم اختر <strong>«تصحيح معلومة / إضافة صورة»</strong>.
     </div>
 
     <section id="filtersAnchor" class="filters-bar" aria-label="البحث والفلترة والترتيب">
@@ -1501,6 +2058,8 @@
             <label for="nickname">الكنية أو اللقب (اختياري)</label>
             <input id="nickname" name="nickname" type="text" placeholder="مثال: أبو ..." />
           </div>
+
+          <div id="duplicateWarningBox" class="duplicate-warning" role="status" aria-live="polite"></div>
 
           <div class="form-group">
             <label for="birthDate">تاريخ أو سنة الميلاد (اختياري)</label>
@@ -1672,6 +2231,20 @@
     </div>
   </div>
 
+  <!-- نافذة فهرس المعارك والجبهات التفاعلي -->
+  <div id="battlesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="battlesModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="battlesModalTitle">فهرس المعارك والجبهات</h2>
+        <button id="closeBattlesModalBtn" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="battles-search-wrap">
+        <input id="battlesSearchInput" type="search" placeholder="ابحث عن اسم معركة أو جبهة..." />
+      </div>
+      <div id="battlesIndexList" class="battles-grid"></div>
+    </div>
+  </div>
+
   <!-- نافذة منهجية التوثيق وسياسة الخصوصية -->
   <div id="methodologyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="methodologyTitle">
     <div class="modal-box">
@@ -1807,10 +2380,18 @@
 
     const TURNSTILE_SITE_KEY = String(window.TURNSTILE_SITE_KEY || "").trim();
     const PAGE_SIZE = 24;
+    const WALL_PAGE_SIZE = 48;
 
     let allMartyrs = [];
     let selectedCategory = "all";
-    let visibleLimit = PAGE_SIZE;
+    let needsCompletionOnly = false;
+    let viewMode = "cards";
+    try {
+      const savedView = localStorage.getItem("ruhaybah_view_mode");
+      if (savedView === "wall" || savedView === "cards") viewMode = savedView;
+    } catch {}
+    let currentSpotlightId = "";
+    let visibleLimit = viewMode === "wall" ? WALL_PAGE_SIZE : PAGE_SIZE;
     let deepLinkHandled = false;
     let isSubmitting = false;
     let isSubmittingCorrection = false;
@@ -1845,6 +2426,22 @@
     const loadMoreBtn = document.getElementById("loadMoreBtn");
     const filtersAnchor = document.getElementById("filtersAnchor");
     const categoryButtons = document.querySelectorAll(".cat-btn");
+
+    const memorySpotlight = document.getElementById("memorySpotlight");
+    const needsHelpBtn = document.getElementById("needsHelpBtn");
+    const needsHelpCount = document.getElementById("needsHelpCount");
+    const incompleteBanner = document.getElementById("incompleteBanner");
+    const openBattlesIndexBtn = document.getElementById("openBattlesIndexBtn");
+    const battlesIndexCount = document.getElementById("battlesIndexCount");
+    const statBattlesCard = document.getElementById("statBattlesCard");
+    const viewCardsBtn = document.getElementById("viewCardsBtn");
+    const viewWallBtn = document.getElementById("viewWallBtn");
+    const battlesModal = document.getElementById("battlesModal");
+    const closeBattlesModalBtn = document.getElementById("closeBattlesModalBtn");
+    const battlesSearchInput = document.getElementById("battlesSearchInput");
+    const battlesIndexList = document.getElementById("battlesIndexList");
+    const fullNameInput = document.getElementById("fullName");
+    const duplicateWarningBox = document.getElementById("duplicateWarningBox");
 
     const addModal = document.getElementById("addModal");
     const openAddModalBtn = document.getElementById("openAddModalBtn");
@@ -1895,7 +2492,8 @@
         detailModal.classList.contains("active") ||
         correctionModal.classList.contains("active") ||
         methodologyModal.classList.contains("active") ||
-        iosInstallModal.classList.contains("active");
+        iosInstallModal.classList.contains("active") ||
+        battlesModal.classList.contains("active");
       document.body.style.overflow = anyOpen ? "hidden" : "";
     }
 
@@ -2104,7 +2702,7 @@
         categoryButtons.forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         selectedCategory = btn.dataset.category;
-        visibleLimit = PAGE_SIZE;
+        visibleLimit = getDefaultPageSize();
         guestBanner.classList.toggle("visible", selectedCategory === "guest");
         renderMartyrs();
       });
@@ -2129,6 +2727,383 @@
       if (fallback) photoCache.set(item.id, fallback);
       return fallback;
     }
+
+
+    /* === وظائف المرحلة الثانية === */
+    function isMissingPhoto(item) {
+      return !(item.photoUrl || item.thumbUrl || item.thumb || item.photo || item.hasPhoto);
+    }
+
+    function isMissingStory(item) {
+      return !(item.story && String(item.story).trim().length >= 15);
+    }
+
+    function needsCompletion(item) {
+      return isMissingPhoto(item) || isMissingStory(item);
+    }
+
+    function formatMartyrsCountAr(n) {
+      if (n === 1) return "شهيد واحد";
+      if (n === 2) return "شهيدان";
+      if (n >= 3 && n <= 10) return `${n} شهداء`;
+      return `${n} شهيداً`;
+    }
+
+    function getDefaultPageSize() {
+      return viewMode === "wall" ? WALL_PAGE_SIZE : PAGE_SIZE;
+    }
+
+    function applyViewMode(mode, shouldRender = true) {
+      viewMode = mode === "wall" ? "wall" : "cards";
+      try {
+        localStorage.setItem("ruhaybah_view_mode", viewMode);
+      } catch {}
+      viewCardsBtn.classList.toggle("active", viewMode === "cards");
+      viewCardsBtn.setAttribute("aria-pressed", viewMode === "cards" ? "true" : "false");
+      viewWallBtn.classList.toggle("active", viewMode === "wall");
+      viewWallBtn.setAttribute("aria-pressed", viewMode === "wall" ? "true" : "false");
+      martyrsContainer.classList.toggle("wall-view", viewMode === "wall");
+      if (shouldRender && allMartyrs.length > 0) {
+        visibleLimit = Math.max(visibleLimit, getDefaultPageSize());
+        renderMartyrs();
+      }
+    }
+
+    viewCardsBtn.addEventListener("click", () => applyViewMode("cards", true));
+    viewWallBtn.addEventListener("click", () => applyViewMode("wall", true));
+    applyViewMode(viewMode, false);
+
+    function truncateText(text, maxLen = 185) {
+      const clean = String(text || "").replace(/\s+/g, " ").trim();
+      if (clean.length <= maxLen) return clean;
+      const cut = clean.slice(0, maxLen);
+      const lastSpace = cut.lastIndexOf(" ");
+      return (lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut) + "…";
+    }
+
+    function pickSpotlightMartyr(approvedMartyrs, forceChange = false) {
+      if (!approvedMartyrs.length) return null;
+      if (!forceChange && currentSpotlightId) {
+        const existing = approvedMartyrs.find((m) => m.id === currentSpotlightId);
+        if (existing) return existing;
+      }
+
+      const pool = approvedMartyrs.filter((m) => m.id !== currentSpotlightId);
+      const candidates = pool.length ? pool : approvedMartyrs;
+      if (!forceChange) {
+        const rich = candidates.filter((m) => !isMissingStory(m) || !isMissingPhoto(m));
+        if (rich.length) {
+          return rich[Math.floor(Math.random() * rich.length)];
+        }
+      }
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    function renderMemorySpotlight(approvedMartyrs, forceChange = false) {
+      const item = pickSpotlightMartyr(approvedMartyrs, forceChange);
+      if (!item) {
+        memorySpotlight.classList.remove("visible");
+        memorySpotlight.innerHTML = "";
+        return;
+      }
+
+      currentSpotlightId = item.id;
+      const thumbSrc = item.thumbUrl || item.photoUrl || item.thumb || item.photo || "";
+      const thumbInner = thumbSrc
+        ? `<img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(item.fullName)}" loading="lazy" />`
+        : `<div class="photo-placeholder-flag" aria-hidden="true"><svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg"><rect width="90" height="20" y="0" fill="#007a3d" /><rect width="90" height="20" y="20" fill="#f5f7f5" /><rect width="90" height="20" y="40" fill="#141414" /><g fill="#c9302c"><polygon points="22,23.5 23.53,27.9 28.18,27.99 24.47,30.8 25.82,35.26 22,32.6 18.18,35.26 19.53,30.8 15.82,27.99 20.47,27.9" /><polygon points="45,23.5 46.53,27.9 51.18,27.99 47.47,30.8 48.82,35.26 45,32.6 41.18,35.26 42.53,30.8 38.82,27.99 43.47,27.9" /><polygon points="68,23.5 69.53,27.9 74.18,27.99 70.47,30.8 71.82,35.26 68,32.6 64.18,35.26 65.53,30.8 61.82,27.99 66.47,27.9" /></g></svg></div>`;
+
+      const metaParts = [
+        item.martyrdomDate ? `استُشهد في ${item.martyrdomDate}` : "",
+        item.martyrdomPlace || "",
+        item.battle ? `معركة ${item.battle}` : ""
+      ].filter(Boolean);
+
+      const fallbackSummary = item.category === "guest"
+        ? `ارتقى على ثرى مدينة الرحيبة${item.originTown ? ` من أبناء ${item.originTown}` : ""}، سجلّ توثيقي يحفظ ذكراه العطرة.`
+        : `من أبناء مدينة الرحيبة الذين بذلوا أرواحهم دفاعاً عن أرضهم وأهلهم، نسأل الله أن يتقبله في عليين.`;
+
+      const excerptText = item.story && item.story.trim()
+        ? `«${truncateText(item.story, 185)}»`
+        : fallbackSummary;
+
+      const shuffleHtml = approvedMartyrs.length > 1
+        ? `<button id="shuffleMemoryBtn" class="memory-shuffle-btn" type="button" title="عرض شهيد آخر من الذاكرة">شهيد آخر ↻</button>`
+        : "";
+
+      memorySpotlight.classList.add("visible");
+      memorySpotlight.innerHTML = `
+        <div id="memoryThumbBtn" class="memory-thumb" role="button" tabindex="0" aria-label="عرض سيرة الشهيد ${escapeHtml(item.fullName)}">
+          ${thumbInner}
+        </div>
+        <div class="memory-body">
+          <div class="memory-top-row">
+            <span class="memory-kicker">شهيد من الذاكرة</span>
+            ${shuffleHtml}
+          </div>
+          <div class="memory-name-line">
+            <span class="memory-name">الشهيد ${escapeHtml(item.fullName)}${item.nickname ? ` (${escapeHtml(item.nickname)})` : ""}</span>
+            ${metaParts.length ? `<span class="memory-meta">${escapeHtml(metaParts.join(" • "))}</span>` : ""}
+          </div>
+          <div class="memory-excerpt">${escapeHtml(excerptText)}</div>
+        </div>
+        <div class="memory-cta-col">
+          <button id="openMemoryDetailBtn" class="btn btn-sm" type="button">اقرأ السيرة</button>
+        </div>
+      `;
+
+      const openSpotlight = () => openDetailModal(item, true);
+      document.getElementById("openMemoryDetailBtn").addEventListener("click", openSpotlight);
+      const thumbBtn = document.getElementById("memoryThumbBtn");
+      thumbBtn.addEventListener("click", openSpotlight);
+      thumbBtn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openSpotlight();
+        }
+      });
+
+      const shuffleBtn = document.getElementById("shuffleMemoryBtn");
+      if (shuffleBtn) {
+        shuffleBtn.addEventListener("click", () => renderMemorySpotlight(allMartyrs, true));
+      }
+    }
+
+    function updateToolbarCounts(approvedMartyrs) {
+      const incompleteTotal = approvedMartyrs.filter(needsCompletion).length;
+      needsHelpCount.textContent = incompleteTotal;
+
+      const battlesSet = new Set();
+      approvedMartyrs.forEach((item) => {
+        if (item.battle && item.battle.trim()) battlesSet.add(item.battle.trim());
+      });
+      battlesIndexCount.textContent = battlesSet.size;
+    }
+
+    function buildBattlesSummary(approvedMartyrs) {
+      const map = new Map();
+      approvedMartyrs.forEach((item) => {
+        const name = (item.battle || "").trim();
+        if (!name) return;
+        if (!map.has(name)) {
+          map.set(name, { name, count: 0, years: [] });
+        }
+        const entry = map.get(name);
+        entry.count += 1;
+        const yr = extractYear(item.martyrdomDate);
+        if (yr) entry.years.push(Number(yr));
+      });
+
+      return Array.from(map.values())
+        .map((b) => {
+          let span = "تاريخ غير محدد";
+          if (b.years.length > 0) {
+            const minY = Math.min(...b.years);
+            const maxY = Math.max(...b.years);
+            span = minY === maxY ? `سنة ${minY}` : `${minY} – ${maxY}`;
+          }
+          return { name: b.name, count: b.count, span };
+        })
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ar"));
+    }
+
+    function renderBattlesIndex() {
+      const qNorm = normalizeArabic(battlesSearchInput.value);
+      const summary = buildBattlesSummary(allMartyrs).filter((b) =>
+        !qNorm || normalizeArabic(b.name).includes(qNorm)
+      );
+
+      if (summary.length === 0) {
+        battlesIndexList.innerHTML =
+          '<div class="empty-box" style="grid-column:1 / -1;">لا توجد معارك أو جبهات مطابقة حالياً.</div>';
+        return;
+      }
+
+      battlesIndexList.innerHTML = summary
+        .map((b) => `
+          <button type="button" class="battle-item-btn" data-battle-pick="${escapeHtml(b.name)}">
+            <div class="battle-item-top">
+              <span class="battle-item-name">${escapeHtml(b.name)}</span>
+              <span class="battle-item-count">${escapeHtml(formatMartyrsCountAr(b.count))}</span>
+            </div>
+            <div class="battle-item-meta">المدى الزمني: ${escapeHtml(b.span)}</div>
+          </button>
+        `)
+        .join("");
+
+      battlesIndexList.querySelectorAll("[data-battle-pick]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const picked = btn.dataset.battlePick;
+          selectedCategory = "all";
+          needsCompletionOnly = false;
+          categoryButtons.forEach((b) => b.classList.toggle("active", b.dataset.category === "all"));
+          guestBanner.classList.remove("visible");
+          needsHelpBtn.classList.remove("active");
+          needsHelpBtn.setAttribute("aria-pressed", "false");
+          incompleteBanner.classList.remove("visible");
+
+          yearFilter.value = "";
+          battleFilter.value = picked;
+          sortFilter.value = "date_asc";
+          visibleLimit = getDefaultPageSize();
+
+          closeBattlesModal();
+          renderTimeline(allMartyrs);
+          renderMartyrs();
+          filtersAnchor.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+    }
+
+    function openBattlesModal() {
+      battlesSearchInput.value = "";
+      renderBattlesIndex();
+      battlesModal.classList.add("active");
+      updateBodyScrollLock();
+    }
+
+    function closeBattlesModal() {
+      battlesModal.classList.remove("active");
+      updateBodyScrollLock();
+    }
+
+    openBattlesIndexBtn.addEventListener("click", openBattlesModal);
+    statBattlesCard.addEventListener("click", openBattlesModal);
+    statBattlesCard.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openBattlesModal();
+      }
+    });
+    closeBattlesModalBtn.addEventListener("click", closeBattlesModal);
+    battlesModal.addEventListener("click", (e) => {
+      if (e.target === battlesModal) closeBattlesModal();
+    });
+    battlesSearchInput.addEventListener("input", renderBattlesIndex);
+
+    needsHelpBtn.addEventListener("click", () => {
+      needsCompletionOnly = !needsCompletionOnly;
+      needsHelpBtn.classList.toggle("active", needsCompletionOnly);
+      needsHelpBtn.setAttribute("aria-pressed", needsCompletionOnly ? "true" : "false");
+      incompleteBanner.classList.toggle("visible", needsCompletionOnly);
+      visibleLimit = getDefaultPageSize();
+      renderMartyrs();
+    });
+
+    /* كشف التكرار التلقائي أثناء كتابة اسم الشهيد */
+    const STOP_NAME_TOKENS = new Set(["الشهيد", "ابو", "ام", "ابن", "بن", "عبد"]);
+
+    function tokenizeNameForMatch(normStr) {
+      return normStr
+        .split(" ")
+        .filter((t) => t.length >= 2 && !STOP_NAME_TOKENS.has(t));
+    }
+
+    function findSimilarMartyrs(rawInput) {
+      const qNorm = normalizeArabic(rawInput);
+      if (qNorm.length < 4 || allMartyrs.length === 0) return [];
+
+      const qTokens = tokenizeNameForMatch(qNorm);
+      const scored = [];
+
+      allMartyrs.forEach((item) => {
+        const nameNorm = normalizeArabic(item.fullName || "");
+        const nickNorm = normalizeArabic(item.nickname || "");
+        if (!nameNorm) return;
+
+        let score = 0;
+        if (nameNorm === qNorm) {
+          score = 100;
+        } else if (qNorm.length >= 5 && (nameNorm.includes(qNorm) || qNorm.includes(nameNorm))) {
+          score = 78;
+        } else if (qTokens.length >= 2) {
+          const itemTokens = tokenizeNameForMatch(`${nameNorm} ${nickNorm}`);
+          let shared = 0;
+          qTokens.forEach((qt) => {
+            if (itemTokens.some((it) => it === qt || (qt.length >= 4 && it.startsWith(qt)))) {
+              shared += 1;
+            }
+          });
+          if (shared >= 2) {
+            score = 45 + shared * 14;
+          }
+        } else if (qTokens.length === 1 && qTokens[0].length >= 4 && nameNorm.startsWith(qTokens[0])) {
+          score = 30;
+        }
+
+        if (score >= 45) {
+          scored.push({ item, score });
+        }
+      });
+
+      scored.sort((a, b) => b.score - a.score);
+      return scored.slice(0, 4).map((s) => s.item);
+    }
+
+    function clearDuplicateWarning() {
+      duplicateWarningBox.classList.remove("visible");
+      duplicateWarningBox.innerHTML = "";
+    }
+
+    function renderDuplicateWarning(rawInput) {
+      const matches = findSimilarMartyrs(rawInput);
+      if (matches.length === 0) {
+        clearDuplicateWarning();
+        return;
+      }
+
+      duplicateWarningBox.classList.add("visible");
+      duplicateWarningBox.innerHTML = `
+        <div class="dup-head">⚠️ تنبيه: يوجد سجل منشور باسم مشابه في الأرشيف</div>
+        <div class="dup-sub">إذا كان هو نفس الشهيد، يمكنك فتح سجله وإرسال تصحيح أو صورة بدلاً من تكرار الإضافة:</div>
+        <div class="dup-list">
+          ${matches
+            .map(
+              (m) => `
+                <div class="dup-row">
+                  <div class="dup-info">
+                    ${escapeHtml(m.fullName)}${m.nickname ? ` (${escapeHtml(m.nickname)})` : ""}
+                    <span>الاستشهاد: ${escapeHtml(m.martyrdomDate || "-")} • ${escapeHtml(m.martyrdomPlace || "-")}</span>
+                  </div>
+                  <div class="dup-actions">
+                    <button type="button" class="btn btn-secondary btn-sm" data-dup-open="${escapeHtml(m.id)}">فتح السجل</button>
+                    <button type="button" class="btn btn-correction btn-sm" data-dup-corr="${escapeHtml(m.id)}">تصحيح / إضافة صورة</button>
+                  </div>
+                </div>
+              `
+            )
+            .join("")}
+        </div>
+      `;
+
+      duplicateWarningBox.querySelectorAll("[data-dup-open]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = allMartyrs.find((m) => m.id === btn.dataset.dupOpen);
+          if (target) {
+            closeAddModal();
+            openDetailModal(target, true);
+          }
+        });
+      });
+
+      duplicateWarningBox.querySelectorAll("[data-dup-corr]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = allMartyrs.find((m) => m.id === btn.dataset.dupCorr);
+          if (target) {
+            closeAddModal();
+            openCorrectionModal(target);
+          }
+        });
+      });
+    }
+
+    let dupTimer = null;
+    fullNameInput.addEventListener("input", () => {
+      clearTimeout(dupTimer);
+      dupTimer = setTimeout(() => {
+        renderDuplicateWarning(fullNameInput.value);
+      }, 180);
+    });
 
     function updateStats(approvedMartyrs) {
       const totalEl = document.getElementById("statTotalMartyrs");
@@ -2201,7 +3176,7 @@
         btn.addEventListener("click", () => {
           const yr = btn.dataset.timelineYear;
           yearFilter.value = yearFilter.value === yr ? "" : yr;
-          visibleLimit = PAGE_SIZE;
+          visibleLimit = getDefaultPageSize();
           renderTimeline(allMartyrs);
           renderMartyrs();
           filtersAnchor.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2278,12 +3253,15 @@
 
     function renderMartyrs() {
       martyrsContainer.setAttribute("aria-busy", "false");
+      martyrsContainer.classList.toggle("wall-view", viewMode === "wall");
       const qNorm = normalizeArabic(searchInput.value);
       const selectedYear = yearFilter.value;
       const selectedBattle = battleFilter.value;
       const sortBy = sortFilter.value;
 
-      const hasActiveFilters = Boolean(qNorm || selectedYear || selectedBattle || selectedCategory !== "all");
+      const hasActiveFilters = Boolean(
+        qNorm || selectedYear || selectedBattle || selectedCategory !== "all" || needsCompletionOnly
+      );
       resetFiltersBtn.classList.toggle("visible", hasActiveFilters);
 
       const filtered = allMartyrs.filter((item) => {
@@ -2291,8 +3269,9 @@
         const matchesCat = selectedCategory === "all" || cat === selectedCategory;
         const matchesYear = !selectedYear || extractYear(item.martyrdomDate) === selectedYear;
         const matchesBattle = !selectedBattle || (item.battle || "").trim() === selectedBattle;
+        const matchesIncomplete = !needsCompletionOnly || needsCompletion(item);
 
-        if (!matchesCat || !matchesYear || !matchesBattle) return false;
+        if (!matchesCat || !matchesYear || !matchesBattle || !matchesIncomplete) return false;
         if (!qNorm) return true;
 
         const searchable = normalizeArabic([
@@ -2333,37 +3312,69 @@
         return;
       }
 
-      martyrsContainer.innerHTML = sliced
-        .map((item) => {
-          const cardPhotoSrc = item.thumbUrl || item.photoUrl || item.thumb || item.photo || "";
-          const photoHtml = cardPhotoSrc
-            ? `<img src="${escapeHtml(cardPhotoSrc)}" alt="${escapeHtml(item.fullName)}" loading="lazy" />`
-            : placeholderFlagSvg;
+      if (viewMode === "wall") {
+        martyrsContainer.innerHTML = sliced
+          .map((item) => {
+            const tilePhotoSrc = item.thumbUrl || item.photoUrl || item.thumb || item.photo || "";
+            const yr = extractYear(item.martyrdomDate);
+            const mediaHtml = tilePhotoSrc
+              ? `<img src="${escapeHtml(tilePhotoSrc)}" alt="${escapeHtml(item.fullName)}" loading="lazy" />`
+              : `<div class="wall-tile-placeholder">${placeholderFlagSvg}</div>`;
+            const guestPill = item.category === "guest"
+              ? `<span class="wall-tile-guest-dot">على ثرى الرحيبة</span>`
+              : "";
+            return `
+              <article class="wall-tile" data-id="${escapeHtml(item.id)}" title="${escapeHtml(item.fullName)}">
+                ${guestPill}
+                ${mediaHtml}
+                <div class="wall-tile-overlay">
+                  <div class="wall-tile-name">${escapeHtml(item.fullName)}</div>
+                  ${yr ? `<div class="wall-tile-year">${escapeHtml(yr)}</div>` : ""}
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      } else {
+        martyrsContainer.innerHTML = sliced
+          .map((item) => {
+            const cardPhotoSrc = item.thumbUrl || item.photoUrl || item.thumb || item.photo || "";
+            const photoHtml = cardPhotoSrc
+              ? `<img src="${escapeHtml(cardPhotoSrc)}" alt="${escapeHtml(item.fullName)}" loading="lazy" />`
+              : placeholderFlagSvg;
 
-          const isGuest = item.category === "guest";
-          const guestBadge = isGuest
-            ? `<span class="martyr-badge">ارتقى على ثرى الرحيبة${item.originTown ? ` — من أبناء ${escapeHtml(item.originTown)}` : ""}</span>`
-            : "";
+            const isGuest = item.category === "guest";
+            const guestBadge = isGuest
+              ? `<span class="martyr-badge">ارتقى على ثرى الرحيبة${item.originTown ? ` — من أبناء ${escapeHtml(item.originTown)}` : ""}</span>`
+              : "";
 
-          const verifyBadge = item.verificationSource
-            ? `<span class="verify-badge">${escapeHtml(item.verificationSource)}</span>`
-            : "";
+            const verifyBadge = item.verificationSource
+              ? `<span class="verify-badge">${escapeHtml(item.verificationSource)}</span>`
+              : "";
 
-          return `
-            <article class="martyr-card" data-id="${escapeHtml(item.id)}">
-              <div class="martyr-photo">${photoHtml}</div>
-              <div class="martyr-body">
-                ${(guestBadge || verifyBadge) ? `<div class="martyr-badges-row">${guestBadge}${verifyBadge}</div>` : ""}
-                <div class="martyr-name">${escapeHtml(item.fullName)}</div>
-                ${item.nickname ? `<div class="martyr-nickname">${escapeHtml(item.nickname)}</div>` : ""}
-                <div class="martyr-meta">الاستشهاد: ${escapeHtml(item.martyrdomDate || "-")}</div>
-                <div class="martyr-meta">المكان: ${escapeHtml(item.martyrdomPlace || "-")}</div>
-                ${item.battle ? `<div class="martyr-meta">المعركة: ${escapeHtml(item.battle)}</div>` : ""}
-              </div>
-            </article>
-          `;
-        })
-        .join("");
+            const missingBadges = needsCompletionOnly
+              ? [
+                  isMissingPhoto(item) ? `<span class="missing-tag">بحاجة لصورة</span>` : "",
+                  isMissingStory(item) ? `<span class="missing-tag">بحاجة لسيرة</span>` : ""
+                ].join("")
+              : "";
+
+            return `
+              <article class="martyr-card" data-id="${escapeHtml(item.id)}">
+                <div class="martyr-photo">${photoHtml}</div>
+                <div class="martyr-body">
+                  ${(guestBadge || verifyBadge || missingBadges) ? `<div class="martyr-badges-row">${guestBadge}${verifyBadge}${missingBadges}</div>` : ""}
+                  <div class="martyr-name">${escapeHtml(item.fullName)}</div>
+                  ${item.nickname ? `<div class="martyr-nickname">${escapeHtml(item.nickname)}</div>` : ""}
+                  <div class="martyr-meta">الاستشهاد: ${escapeHtml(item.martyrdomDate || "-")}</div>
+                  <div class="martyr-meta">المكان: ${escapeHtml(item.martyrdomPlace || "-")}</div>
+                  ${item.battle ? `<div class="martyr-meta">المعركة: ${escapeHtml(item.battle)}</div>` : ""}
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
 
       if (remaining > 0) {
         loadMoreBtn.textContent = `عرض المزيد (متبقي ${remaining} سجل)`;
@@ -2372,7 +3383,7 @@
         loadMoreWrap.classList.remove("visible");
       }
 
-      martyrsContainer.querySelectorAll(".martyr-card").forEach((card) => {
+      martyrsContainer.querySelectorAll("[data-id]").forEach((card) => {
         card.addEventListener("click", () => {
           const record = allMartyrs.find((m) => m.id === card.dataset.id);
           if (record) openDetailModal(record, true);
@@ -2381,7 +3392,7 @@
     }
 
     loadMoreBtn.addEventListener("click", () => {
-      visibleLimit += PAGE_SIZE;
+      visibleLimit += getDefaultPageSize();
       renderMartyrs();
     });
 
@@ -2418,6 +3429,7 @@
       const directUrl = buildDirectUrl(item.id);
       const waMessage = `الشهيد ${item.fullName}${item.nickname ? ` (${item.nickname})` : ""}\nتاريخ الاستشهاد: ${item.martyrdomDate || "-"}\nالمكان: ${item.martyrdomPlace || "-"}\nأرشيف شهداء مدينة الرحيبة:\n${directUrl}`;
       const waHref = `https://wa.me/?text=${encodeURIComponent(waMessage)}`;
+      const fbHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(directUrl)}`;
 
       detailContent.innerHTML = `
         ${photoBlock}
@@ -2437,6 +3449,7 @@
           <button id="downloadCardBtn" class="btn btn-sm" type="button">تحميل بطاقة توثيق</button>
           <button id="copyLinkBtn" class="btn btn-secondary btn-sm" type="button">نسخ رابط الشهيد</button>
           <a class="btn btn-whatsapp btn-sm" href="${waHref}" target="_blank" rel="noopener noreferrer">مشاركة عبر واتساب</a>
+          <a class="btn btn-facebook btn-sm" href="${fbHref}" target="_blank" rel="noopener noreferrer">مشاركة عبر فيسبوك</a>
           <button id="openCorrectionBtn" class="btn btn-correction btn-sm" type="button">تصحيح معلومة / إضافة صورة</button>
           <div id="shareStatus" class="share-status"></div>
         </div>
@@ -2445,7 +3458,7 @@
       detailContent.querySelectorAll("[data-filter-year]").forEach((btn) => {
         btn.addEventListener("click", () => {
           yearFilter.value = btn.dataset.filterYear;
-          visibleLimit = PAGE_SIZE;
+          visibleLimit = getDefaultPageSize();
           closeDetailModal();
           renderTimeline(allMartyrs);
           renderMartyrs();
@@ -2456,7 +3469,7 @@
       detailContent.querySelectorAll("[data-filter-battle]").forEach((btn) => {
         btn.addEventListener("click", () => {
           battleFilter.value = btn.dataset.filterBattle;
-          visibleLimit = PAGE_SIZE;
+          visibleLimit = getDefaultPageSize();
           closeDetailModal();
           renderMartyrs();
           filtersAnchor.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2857,6 +3870,7 @@
       addModal.classList.remove("active");
       submitMartyrForm.reset();
       clearSelectedPhoto();
+      clearDuplicateWarning();
       syncCategoryFieldVisibility();
       resetTurnstileWidget("add");
       updateBodyScrollLock();
@@ -2898,6 +3912,7 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (iosInstallModal.classList.contains("active")) closeIosInstallModal();
+        else if (battlesModal.classList.contains("active")) closeBattlesModal();
         else if (correctionModal.classList.contains("active")) closeCorrectionModal();
         else if (methodologyModal.classList.contains("active")) closeMethodologyModal();
         else if (detailModal.classList.contains("active")) closeDetailModal();
@@ -2911,9 +3926,13 @@
       battleFilter.value = "";
       sortFilter.value = "created_desc";
       selectedCategory = "all";
-      visibleLimit = PAGE_SIZE;
+      needsCompletionOnly = false;
+      visibleLimit = getDefaultPageSize();
       categoryButtons.forEach((b) => b.classList.toggle("active", b.dataset.category === "all"));
       guestBanner.classList.remove("visible");
+      needsHelpBtn.classList.remove("active");
+      needsHelpBtn.setAttribute("aria-pressed", "false");
+      incompleteBanner.classList.remove("visible");
       renderTimeline(allMartyrs);
       renderMartyrs();
     });
@@ -3032,6 +4051,7 @@
         submitFeedback.className = "feedback success";
         submitMartyrForm.reset();
         clearSelectedPhoto();
+        clearDuplicateWarning();
         syncCategoryFieldVisibility();
         resetTurnstileWidget("add");
       } catch (err) {
@@ -3133,20 +4153,20 @@
     });
 
     searchInput.addEventListener("input", () => {
-      visibleLimit = PAGE_SIZE;
+      visibleLimit = getDefaultPageSize();
       renderMartyrs();
     });
     yearFilter.addEventListener("change", () => {
-      visibleLimit = PAGE_SIZE;
+      visibleLimit = getDefaultPageSize();
       renderTimeline(allMartyrs);
       renderMartyrs();
     });
     battleFilter.addEventListener("change", () => {
-      visibleLimit = PAGE_SIZE;
+      visibleLimit = getDefaultPageSize();
       renderMartyrs();
     });
     sortFilter.addEventListener("change", () => {
-      visibleLimit = PAGE_SIZE;
+      visibleLimit = getDefaultPageSize();
       renderMartyrs();
     });
 
@@ -3156,10 +4176,15 @@
         const data = snapshot.val() || {};
         allMartyrs = Object.entries(data).map(([id, val]) => ({ id, ...val }));
         updateStats(allMartyrs);
+        updateToolbarCounts(allMartyrs);
+        renderMemorySpotlight(allMartyrs, false);
         renderOnThisDay(allMartyrs);
         populateFilters(allMartyrs);
         renderTimeline(allMartyrs);
         renderMartyrs();
+        if (battlesModal.classList.contains("active")) {
+          renderBattlesIndex();
+        }
 
         if (!deepLinkHandled) {
           deepLinkHandled = true;
