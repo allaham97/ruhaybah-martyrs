@@ -100,6 +100,10 @@ const correctionsRef = ref(db, "correction_requests");
 const pendingTributesRef = ref(db, "pending_tributes");
 
 const TURNSTILE_SITE_KEY = String(window.TURNSTILE_SITE_KEY || "").trim();
+const TELEGRAM_BOT_USERNAME = String(window.TELEGRAM_BOT_USERNAME || "ruhaybah_martyrs_bot")
+  .trim()
+  .replace(/^@+/, "");
+
 const PAGE_SIZE = 24;
 const WALL_PAGE_SIZE = 48;
 
@@ -185,6 +189,14 @@ const cancelAddBtn = document.getElementById("cancelAddBtn");
 const submitMartyrForm = document.getElementById("submitMartyrForm");
 const submitMartyrBtn = document.getElementById("submitMartyrBtn");
 const submitFeedback = document.getElementById("submitFeedback");
+const addTelegramPrompt = document.getElementById("addTelegramPrompt");
+const addTelegramLinkBtn = document.getElementById("addTelegramLinkBtn");
+const addNotifyMethodSelect = document.getElementById("addNotifyMethod");
+const addContactGroup = document.getElementById("addContactGroup");
+const addContactLabel = document.getElementById("addContactLabel");
+const addTelegramOptBox = document.getElementById("addTelegramOptBox");
+const submitterContactInput = document.getElementById("submitterContact");
+
 const photoInput = document.getElementById("photoInput");
 const photoPreviewWrap = document.getElementById("photoPreviewWrap");
 const photoPreviewImg = document.getElementById("photoPreviewImg");
@@ -213,6 +225,13 @@ const correctionTargetBanner = document.getElementById("correctionTargetBanner")
 const correctionForm = document.getElementById("correctionForm");
 const submitCorrectionBtn = document.getElementById("submitCorrectionBtn");
 const correctionFeedback = document.getElementById("correctionFeedback");
+const corrTelegramPrompt = document.getElementById("corrTelegramPrompt");
+const corrTelegramLinkBtn = document.getElementById("corrTelegramLinkBtn");
+const corrNotifyMethodSelect = document.getElementById("corrNotifyMethod");
+const corrContactGroup = document.getElementById("corrContactGroup");
+const corrContactLabel = document.getElementById("corrContactLabel");
+const corrSubmitterContactInput = document.getElementById("corrSubmitterContact");
+
 const corrPhotoInput = document.getElementById("corrPhotoInput");
 const corrPhotoPreviewWrap = document.getElementById("corrPhotoPreviewWrap");
 const corrPhotoPreviewImg = document.getElementById("corrPhotoPreviewImg");
@@ -227,6 +246,12 @@ const tributeTargetBanner = document.getElementById("tributeTargetBanner");
 const tributeForm = document.getElementById("tributeForm");
 const submitTributeBtn = document.getElementById("submitTributeBtn");
 const tributeFeedback = document.getElementById("tributeFeedback");
+const tributeTelegramPrompt = document.getElementById("tributeTelegramPrompt");
+const tributeTelegramLinkBtn = document.getElementById("tributeTelegramLinkBtn");
+const tributeNotifyMethodSelect = document.getElementById("tributeNotifyMethod");
+const tributeContactGroup = document.getElementById("tributeContactGroup");
+const tributeContactLabel = document.getElementById("tributeContactLabel");
+const tributeSubmitterContactInput = document.getElementById("tributeSubmitterContact");
 const tributeTurnstileSlot = document.getElementById("tributeTurnstileSlot");
 const tributeTurnstileContainer = document.getElementById("tributeTurnstileContainer");
 
@@ -482,6 +507,90 @@ function calculateAgeAtMartyrdom(birthStr, martyrdomStr) {
   }
   if (age < 0 || age > 115) return "";
   return `نحو ${age} سنة`;
+}
+
+/* === دوال اختيار طريقة الإشعار ورابط تفعيل تيليجرام === */
+function buildTelegramStartUrl(kind, recordId) {
+  const prefixMap = {
+    new_martyr: "n",
+    correction: "c",
+    tribute: "t"
+  };
+  const prefix = prefixMap[kind] || "n";
+  const cleanId = String(recordId || "").trim().replace(/[^A-Za-z0-9_-]/g, "");
+  if (!TELEGRAM_BOT_USERNAME || !cleanId) return "";
+  return `https://t.me/${encodeURIComponent(TELEGRAM_BOT_USERNAME)}?start=${encodeURIComponent(`${prefix}_${cleanId}`)}`;
+}
+
+function syncNotifyFields({ method, contactGroup, contactLabel, contactInput, tgOptBox }) {
+  const val = method || "none";
+  if (val === "whatsapp") {
+    if (contactGroup) contactGroup.style.display = "flex";
+    if (contactLabel) contactLabel.textContent = "رقم الواتساب للإشعار *";
+    if (contactInput) {
+      contactInput.required = true;
+      contactInput.placeholder = "مثال: 0933116322 أو 963933116322";
+    }
+    if (tgOptBox) tgOptBox.style.display = "none";
+  } else if (val === "telegram") {
+    if (contactGroup) contactGroup.style.display = "none";
+    if (contactInput) contactInput.required = false;
+    if (tgOptBox) tgOptBox.style.display = "flex";
+  } else {
+    if (contactGroup) contactGroup.style.display = "flex";
+    if (contactLabel) contactLabel.textContent = "وسيلة تواصل (اختياري)";
+    if (contactInput) {
+      contactInput.required = false;
+      contactInput.placeholder = "اختياري — للتأكد من التفاصيل عند المراجعة";
+    }
+    if (tgOptBox) tgOptBox.style.display = "none";
+  }
+}
+
+function hideTelegramPrompt(promptEl, linkEl) {
+  if (promptEl) promptEl.style.display = "none";
+  if (linkEl) linkEl.href = "#";
+}
+
+function showTelegramPrompt(promptEl, linkEl, kind, recordId) {
+  const url = buildTelegramStartUrl(kind, recordId);
+  if (!promptEl || !linkEl || !url) return;
+  linkEl.href = url;
+  promptEl.style.display = "block";
+}
+
+if (addNotifyMethodSelect) {
+  addNotifyMethodSelect.addEventListener("change", () => {
+    syncNotifyFields({
+      method: addNotifyMethodSelect.value,
+      contactGroup: addContactGroup,
+      contactLabel: addContactLabel,
+      contactInput: submitterContactInput,
+      tgOptBox: addTelegramOptBox
+    });
+  });
+}
+
+if (corrNotifyMethodSelect) {
+  corrNotifyMethodSelect.addEventListener("change", () => {
+    syncNotifyFields({
+      method: corrNotifyMethodSelect.value,
+      contactGroup: corrContactGroup,
+      contactLabel: corrContactLabel,
+      contactInput: corrSubmitterContactInput
+    });
+  });
+}
+
+if (tributeNotifyMethodSelect) {
+  tributeNotifyMethodSelect.addEventListener("change", () => {
+    syncNotifyFields({
+      method: tributeNotifyMethodSelect.value,
+      contactGroup: tributeContactGroup,
+      contactLabel: tributeContactLabel,
+      contactInput: tributeSubmitterContactInput
+    });
+  });
 }
 
 function loadTurnstileApi() {
@@ -1666,8 +1775,15 @@ function openCorrectionModal(item) {
   correctionTargetBanner.innerHTML = `${martyrTitle(item)}: <strong>${escapeHtml(item.fullName)}</strong> ${item.martyrdomDate ? `(${escapeHtml(item.martyrdomDate)})` : ""}`;
   correctionFeedback.textContent = "";
   correctionFeedback.className = "feedback";
+  hideTelegramPrompt(corrTelegramPrompt, corrTelegramLinkBtn);
   correctionForm.reset();
   clearCorrPhoto();
+  syncNotifyFields({
+    method: corrNotifyMethodSelect ? corrNotifyMethodSelect.value : "none",
+    contactGroup: corrContactGroup,
+    contactLabel: corrContactLabel,
+    contactInput: corrSubmitterContactInput
+  });
   correctionModal.classList.add("active");
   updateBodyScrollLock();
   ensureTurnstileWidget("corr");
@@ -1678,6 +1794,7 @@ function closeCorrectionModal() {
   correctionTargetItem = null;
   correctionForm.reset();
   clearCorrPhoto();
+  hideTelegramPrompt(corrTelegramPrompt, corrTelegramLinkBtn);
   resetTurnstileWidget("corr");
   updateBodyScrollLock();
 }
@@ -1740,7 +1857,14 @@ function openTributeModal(item) {
   tributeTargetBanner.innerHTML = `${martyrTitle(item)}: <strong>${escapeHtml(item.fullName)}</strong> ${item.martyrdomDate ? `(${escapeHtml(item.martyrdomDate)})` : ""}`;
   tributeFeedback.textContent = "";
   tributeFeedback.className = "feedback";
+  hideTelegramPrompt(tributeTelegramPrompt, tributeTelegramLinkBtn);
   tributeForm.reset();
+  syncNotifyFields({
+    method: tributeNotifyMethodSelect ? tributeNotifyMethodSelect.value : "none",
+    contactGroup: tributeContactGroup,
+    contactLabel: tributeContactLabel,
+    contactInput: tributeSubmitterContactInput
+  });
   tributeModal.classList.add("active");
   updateBodyScrollLock();
   ensureTurnstileWidget("tribute");
@@ -1750,6 +1874,7 @@ function closeTributeModal() {
   tributeModal.classList.remove("active");
   tributeTargetItem = null;
   tributeForm.reset();
+  hideTelegramPrompt(tributeTelegramPrompt, tributeTelegramLinkBtn);
   resetTurnstileWidget("tribute");
   updateBodyScrollLock();
 }
@@ -1766,14 +1891,24 @@ tributeForm.addEventListener("submit", async (e) => {
 
   tributeFeedback.textContent = "";
   tributeFeedback.className = "feedback";
+  hideTelegramPrompt(tributeTelegramPrompt, tributeTelegramLinkBtn);
 
   const authorName = document.getElementById("tributeAuthorName").value.trim();
   const authorRelation = document.getElementById("tributeAuthorRelation").value.trim();
   const message = document.getElementById("tributeMessage").value.trim();
-  const submitterContact = document.getElementById("tributeSubmitterContact").value.trim();
+  const notifyMethod = tributeNotifyMethodSelect ? tributeNotifyMethodSelect.value : "none";
+  const submitterContact = notifyMethod === "telegram"
+    ? ""
+    : document.getElementById("tributeSubmitterContact").value.trim();
 
   if (!authorName || message.length < 5) {
     tributeFeedback.textContent = "يرجى كتابة الاسم ونص الكلمة أو الذكرى (5 أحرف على الأقل).";
+    tributeFeedback.className = "feedback error";
+    return;
+  }
+
+  if (notifyMethod === "whatsapp" && !submitterContact) {
+    tributeFeedback.textContent = "يرجى كتابة رقم الواتساب لاستلام إشعار اعتماد الكلمة.";
     tributeFeedback.className = "feedback error";
     return;
   }
@@ -1795,6 +1930,7 @@ tributeForm.addEventListener("submit", async (e) => {
       authorName,
       authorRelation,
       message,
+      notifyMethod,
       submitterContact
     };
 
@@ -1816,7 +1952,16 @@ tributeForm.addEventListener("submit", async (e) => {
 
     tributeFeedback.textContent = "تم استلام كلمتك بنجاح، وستظهر في صفحة الشهيد بعد مراجعة الإدارة واعتمادها.";
     tributeFeedback.className = "feedback success";
+    if (notifyMethod === "telegram") {
+      showTelegramPrompt(tributeTelegramPrompt, tributeTelegramLinkBtn, "tribute", tributeId);
+    }
     tributeForm.reset();
+    syncNotifyFields({
+      method: "none",
+      contactGroup: tributeContactGroup,
+      contactLabel: tributeContactLabel,
+      contactInput: tributeSubmitterContactInput
+    });
     resetTurnstileWidget("tribute");
   } catch (err) {
     tributeFeedback.textContent = "تعذّر إرسال الذكرى: " + (err.message || "");
@@ -1937,9 +2082,17 @@ corrPhotoInput.addEventListener("change", async () => {
 openAddModalBtn.addEventListener("click", () => {
   submitFeedback.textContent = "";
   submitFeedback.className = "feedback";
+  hideTelegramPrompt(addTelegramPrompt, addTelegramLinkBtn);
   martyrCategorySelect.value = selectedCategory === "guest" ? "guest" : "native";
   syncCategoryFieldVisibility();
   syncCauseFieldBehavior();
+  syncNotifyFields({
+    method: addNotifyMethodSelect ? addNotifyMethodSelect.value : "none",
+    contactGroup: addContactGroup,
+    contactLabel: addContactLabel,
+    contactInput: submitterContactInput,
+    tgOptBox: addTelegramOptBox
+  });
   addModal.classList.add("active");
   updateBodyScrollLock();
   ensureTurnstileWidget("add");
@@ -1950,8 +2103,16 @@ function closeAddModal() {
   submitMartyrForm.reset();
   clearSelectedPhoto();
   clearDuplicateWarning();
+  hideTelegramPrompt(addTelegramPrompt, addTelegramLinkBtn);
   syncCategoryFieldVisibility();
   syncCauseFieldBehavior();
+  syncNotifyFields({
+    method: "none",
+    contactGroup: addContactGroup,
+    contactLabel: addContactLabel,
+    contactInput: submitterContactInput,
+    tgOptBox: addTelegramOptBox
+  });
   resetTurnstileWidget("add");
   updateBodyScrollLock();
 }
@@ -2045,6 +2206,7 @@ submitMartyrForm.addEventListener("submit", async (e) => {
 
   submitFeedback.textContent = "";
   submitFeedback.className = "feedback";
+  hideTelegramPrompt(addTelegramPrompt, addTelegramLinkBtn);
 
   const category = martyrCategorySelect.value;
   const gender = document.getElementById("martyrGender")?.value === "female" ? "female" : "male";
@@ -2061,7 +2223,10 @@ submitMartyrForm.addEventListener("submit", async (e) => {
 
   const submitterName = document.getElementById("submitterName").value.trim();
   const submitterRelation = document.getElementById("submitterRelation").value.trim();
-  const submitterContact = document.getElementById("submitterContact").value.trim();
+  const notifyMethod = addNotifyMethodSelect ? addNotifyMethodSelect.value : "none";
+  const submitterContact = notifyMethod === "telegram"
+    ? ""
+    : document.getElementById("submitterContact").value.trim();
 
   if (!fullName || !martyrdomDate || !martyrdomPlace) {
     submitFeedback.textContent = "يرجى تعبئة الحقول المطلوبة: الاسم الثلاثي، تاريخ الاستشهاد، ومكان الاستشهاد.";
@@ -2071,6 +2236,12 @@ submitMartyrForm.addEventListener("submit", async (e) => {
 
   if (category === "guest" && !originTown) {
     submitFeedback.textContent = "يرجى كتابة المدينة أو البلدة الأصلية للشهيد.";
+    submitFeedback.className = "feedback error";
+    return;
+  }
+
+  if (notifyMethod === "whatsapp" && !submitterContact) {
+    submitFeedback.textContent = "يرجى كتابة رقم الواتساب لاستلام إشعار اعتماد الطلب.";
     submitFeedback.className = "feedback error";
     return;
   }
@@ -2101,6 +2272,7 @@ submitMartyrForm.addEventListener("submit", async (e) => {
       story,
       submitterName,
       submitterRelation,
+      notifyMethod,
       submitterContact
     };
 
@@ -2140,11 +2312,21 @@ submitMartyrForm.addEventListener("submit", async (e) => {
 
     submitFeedback.textContent = "تم استلام الطلب بنجاح وسيظهر في الأرشيف بعد مراجعة الإدارة واعتماده.";
     submitFeedback.className = "feedback success";
+    if (notifyMethod === "telegram") {
+      showTelegramPrompt(addTelegramPrompt, addTelegramLinkBtn, "new_martyr", newId);
+    }
     submitMartyrForm.reset();
     clearSelectedPhoto();
     clearDuplicateWarning();
     syncCategoryFieldVisibility();
     syncCauseFieldBehavior();
+    syncNotifyFields({
+      method: "none",
+      contactGroup: addContactGroup,
+      contactLabel: addContactLabel,
+      contactInput: submitterContactInput,
+      tgOptBox: addTelegramOptBox
+    });
     resetTurnstileWidget("add");
   } catch (err) {
     submitFeedback.textContent = "حدث خطأ أثناء إرسال الطلب: " + (err.message || "");
@@ -2163,15 +2345,25 @@ correctionForm.addEventListener("submit", async (e) => {
 
   correctionFeedback.textContent = "";
   correctionFeedback.className = "feedback";
+  hideTelegramPrompt(corrTelegramPrompt, corrTelegramLinkBtn);
 
   const correctionType = document.getElementById("correctionType").value.trim();
   const details = document.getElementById("correctionDetails").value.trim();
   const submitterName = document.getElementById("corrSubmitterName").value.trim();
   const submitterRelation = document.getElementById("corrSubmitterRelation").value.trim();
-  const submitterContact = document.getElementById("corrSubmitterContact").value.trim();
+  const notifyMethod = corrNotifyMethodSelect ? corrNotifyMethodSelect.value : "none";
+  const submitterContact = notifyMethod === "telegram"
+    ? ""
+    : document.getElementById("corrSubmitterContact").value.trim();
 
   if (!details) {
     correctionFeedback.textContent = "يرجى كتابة تفاصيل التصحيح أو الإضافة المطلوبة.";
+    correctionFeedback.className = "feedback error";
+    return;
+  }
+
+  if (notifyMethod === "whatsapp" && !submitterContact) {
+    correctionFeedback.textContent = "يرجى كتابة رقم الواتساب لاستلام إشعار معالجة الطلب.";
     correctionFeedback.className = "feedback error";
     return;
   }
@@ -2194,6 +2386,7 @@ correctionForm.addEventListener("submit", async (e) => {
       details,
       submitterName,
       submitterRelation,
+      notifyMethod,
       submitterContact
     };
 
@@ -2230,8 +2423,17 @@ correctionForm.addEventListener("submit", async (e) => {
 
     correctionFeedback.textContent = "تم استلام طلب التصحيح بنجاح، وستقوم الإدارة بمراجعته قريباً.";
     correctionFeedback.className = "feedback success";
+    if (notifyMethod === "telegram") {
+      showTelegramPrompt(corrTelegramPrompt, corrTelegramLinkBtn, "correction", corrId);
+    }
     correctionForm.reset();
     clearCorrPhoto();
+    syncNotifyFields({
+      method: "none",
+      contactGroup: corrContactGroup,
+      contactLabel: corrContactLabel,
+      contactInput: corrSubmitterContactInput
+    });
     resetTurnstileWidget("corr");
   } catch (err) {
     correctionFeedback.textContent = "تعذّر إرسال الطلب: " + (err.message || "");
