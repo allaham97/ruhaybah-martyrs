@@ -1058,10 +1058,11 @@ label {
   border-top: 1px solid var(--border);
 }
 
-/* قوائم المشاركة والتعديل المجمّعة داخل نافذة تفاصيل الشهيد */
+/* صف الأزرار المدمج: أيقونة مشاركة + أيقونة تعديل + زر إضافة ذكرى */
 .detail-action-groups {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 10px;
   padding-top: 14px;
   border-top: 1px solid var(--border);
@@ -1074,12 +1075,23 @@ label {
   flex-direction: column;
 }
 
+.action-group-wrap.icon-only-group {
+  flex: 0 0 auto;
+}
+
 .action-group-trigger {
   width: 100%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+}
+
+.action-group-trigger.icon-only-btn {
+  width: 42px;
+  height: 38px;
+  padding: 0;
+  border-radius: 8px;
 }
 
 .action-group-trigger svg {
@@ -1089,16 +1101,24 @@ label {
   flex-shrink: 0;
 }
 
+.detail-tribute-inline-btn {
+  flex: 1 1 auto;
+  min-width: 170px;
+  height: 38px;
+}
+
 .action-popover {
   display: none;
   flex-direction: column;
   gap: 6px;
   margin-top: 8px;
   padding: 10px;
+  min-width: 245px;
   background: var(--bg-input);
   border: 1px solid rgba(200, 157, 66, 0.42);
   border-radius: 10px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48);
+  z-index: 20;
 }
 
 .action-popover.open {
@@ -2906,8 +2926,8 @@ footer {
   .detail-actions .btn {
     flex: 1 1 auto;
   }
-  .detail-action-groups {
-    grid-template-columns: 1fr;
+  .action-popover {
+    min-width: 220px;
   }
   .studio-preview-pane {
     min-height: 300px;
