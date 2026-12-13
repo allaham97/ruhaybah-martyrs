@@ -474,6 +474,12 @@
       color: #93cef7;
     }
 
+    .badge-warn {
+      background: rgba(217, 83, 79, 0.18);
+      border-color: rgba(217, 83, 79, 0.48);
+      color: #f6a4a1;
+    }
+
     .record-actions {
       display: flex;
       flex-direction: column;
@@ -609,8 +615,108 @@
       border-top: 1px solid var(--border);
     }
 
+    /* === أداة توحيد المعارك والسجون === */
+    .bm-notice {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
 
-    /* === المرحلة الخامسة: تبويب الذكريات واستوديو بطاقة الإحصائيات === */
+    .bm-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .bm-toolbar input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .bm-stats-pill {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+    }
+
+    .bm-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .bm-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bm-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .bm-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .bm-samples {
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .bm-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .bm-drawer {
+      display: none;
+      margin-top: 4px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bm-drawer.open {
+      display: flex;
+    }
+
+    .bm-drawer-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .bm-drawer-row input[type="text"] {
+      flex: 1;
+      min-width: 210px;
+      background: var(--bg-card);
+    }
+
+    /* === تبويب الذكريات واستوديو بطاقة الإحصائيات === */
     .btn-infographic {
       background: rgba(0, 122, 61, 0.22);
       color: #93e8b8;
@@ -890,6 +996,7 @@
 
       <div class="top-actions">
         <button id="directAddBtn" class="btn" type="button">+ إضافة شهيد مباشرة</button>
+        <button id="openBattlesManagerBtn" class="btn btn-merge" type="button">توحيد المعارك والسجون</button>
         <button id="openStatsCardBtn" class="btn btn-infographic" type="button">📊 بطاقة إحصائيات الأرشيف</button>
         <button id="exportJsonBtn" class="btn btn-secondary" type="button">نسخة احتياطية JSON</button>
         <button id="importJsonBtn" class="btn btn-secondary" type="button">استعادة JSON</button>
@@ -955,6 +1062,28 @@
     <div id="recordsContainer" class="records-list"></div>
   </div>
 
+  <!-- قوائم الإكمال التلقائي المشتركة -->
+  <datalist id="adminKnownBattlesList"></datalist>
+  <datalist id="adminDetentionPlacesList">
+    <option value="سجن صيدنايا العسكري"></option>
+    <option value="فرع 215 (سرية المداهمة)"></option>
+    <option value="فرع المنطقة 227"></option>
+    <option value="فرع فلسطين 235"></option>
+    <option value="فرع التحقيق العسكري 248"></option>
+    <option value="فرع الخطيب 251 (أمن الدولة)"></option>
+    <option value="فرع التحقيق 285 (أمن الدولة)"></option>
+    <option value="فرع المخابرات الجوية (مطار المزة)"></option>
+    <option value="مطار الضمير العسكري"></option>
+    <option value="سجن عدرا المركزي"></option>
+    <option value="سجن تدمر العسكري"></option>
+    <option value="سجن البالونة (حمص)"></option>
+    <option value="مشفى تشرين العسكري"></option>
+    <option value="مشفى حرستا العسكري"></option>
+    <option value="مشفى 601 العسكري (المزة)"></option>
+    <option value="فرع سعسع 220"></option>
+    <option value="فرع الأمن السياسي (دمشق / ريف دمشق)"></option>
+  </datalist>
+
   <!-- نافذة الإضافة المباشرة والتعديل -->
   <div id="editorModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editorModalTitle">
     <div class="modal-box">
@@ -1010,13 +1139,13 @@
           </div>
 
           <div class="form-group">
-            <label for="edMartyrdomPlace">مكان الاستشهاد *</label>
+            <label id="edMartyrdomPlaceLabel" for="edMartyrdomPlace">مكان الاستشهاد *</label>
             <input id="edMartyrdomPlace" type="text" required />
           </div>
 
-          <div class="form-group">
+          <div id="edBattleGroup" class="form-group">
             <label for="edBattle">المعركة أو الواقعة</label>
-            <input id="edBattle" type="text" />
+            <input id="edBattle" type="text" list="adminKnownBattlesList" placeholder="اختر أو اكتب اسم المعركة" />
           </div>
 
           <div class="form-group">
@@ -1066,6 +1195,27 @@
           <button id="saveEditorBtn" class="btn" type="submit">حفظ</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- نافذة إدارة وتوحيد المعارك والسجون -->
+  <div id="battlesManagerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="battlesManagerTitle">
+    <div class="modal-box modal-studio">
+      <div class="modal-header">
+        <h3 id="battlesManagerTitle">إدارة وتوحيد المعارك والسجون</h3>
+        <button id="closeBattlesManagerBtn" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
+      </div>
+
+      <div class="bm-notice">
+        <strong>تنبيه تنظيمي:</strong> يُنصح بأخذ <strong>نسخة احتياطية JSON</strong> قبل إجراء تعديلات جماعية. كل إجراء أدناه يحدّث جميع السجلات المعتمدة المرتبطة بهذا الاسم في قاعدة البيانات فوراً.
+      </div>
+
+      <div class="bm-toolbar">
+        <input id="bmSearchInput" type="search" placeholder="ابحث عن اسم معركة أو وصف لتنظيفه..." />
+        <div id="bmStatsPill" class="bm-stats-pill">0 تسمية مسجّلة</div>
+      </div>
+
+      <div id="bmListContainer" class="bm-list"></div>
     </div>
   </div>
 
@@ -1189,6 +1339,13 @@
     const subPendingTributesCount = document.getElementById("subPendingTributesCount");
     const subApprovedTributesCount = document.getElementById("subApprovedTributesCount");
 
+    const openBattlesManagerBtn = document.getElementById("openBattlesManagerBtn");
+    const battlesManagerModal = document.getElementById("battlesManagerModal");
+    const closeBattlesManagerBtn = document.getElementById("closeBattlesManagerBtn");
+    const bmSearchInput = document.getElementById("bmSearchInput");
+    const bmStatsPill = document.getElementById("bmStatsPill");
+    const bmListContainer = document.getElementById("bmListContainer");
+
     const openStatsCardBtn = document.getElementById("openStatsCardBtn");
     const statsCardModal = document.getElementById("statsCardModal");
     const closeStatsCardBtn = document.getElementById("closeStatsCardBtn");
@@ -1234,7 +1391,9 @@
     const edNickname = document.getElementById("edNickname");
     const edBirthDate = document.getElementById("edBirthDate");
     const edMartyrdomDate = document.getElementById("edMartyrdomDate");
+    const edMartyrdomPlaceLabel = document.getElementById("edMartyrdomPlaceLabel");
     const edMartyrdomPlace = document.getElementById("edMartyrdomPlace");
+    const edBattleGroup = document.getElementById("edBattleGroup");
     const edBattle = document.getElementById("edBattle");
     const edCause = document.getElementById("edCause");
     const edVerificationSource = document.getElementById("edVerificationSource");
@@ -1244,6 +1403,7 @@
     const edPhotoPreviewImg = document.getElementById("edPhotoPreviewImg");
     const edPhotoStatusText = document.getElementById("edPhotoStatusText");
     const edRemovePhotoBtn = document.getElementById("edRemovePhotoBtn");
+    const adminKnownBattlesList = document.getElementById("adminKnownBattlesList");
 
     let activeTab = "pending";
     let tributesSubTab = "pending";
@@ -1266,6 +1426,21 @@
     let editorAdoptedInlinePhoto = null;
     let editorPhotoState = "unchanged";
     let toastTimer = null;
+
+    const CORE_BATTLES = [
+      "معركة الخضوع لله",
+      "معركة السبت الأبيض",
+      "معركة مهين",
+      "معركة المحسا",
+      "معركة القصاص العادل"
+    ];
+
+    const DETENTION_HINTS = [
+      "صيدنايا", "سجن", "معتقل", "اعتقل", "اعتقال", "تعذيب", "فرع",
+      "215", "227", "235", "248", "251", "285", "291", "220", "601",
+      "فلسطين", "الخطيب", "تدمر", "عدرا", "البالون", "مشفى تشرين",
+      "مشفى حرستا", "المزه", "المخابرات", "الامن العسكري", "الامن السياسي", "امن الدوله"
+    ];
 
     function escapeHtml(text) {
       return String(text || "")
@@ -1291,6 +1466,61 @@
         .replace(/\s+/g, " ")
         .trim()
         .toLowerCase();
+    }
+
+    function canonicalBattleKey(raw) {
+      let norm = normalizeArabic(raw || "");
+      if (!norm) return "";
+      norm = norm
+        .replace(/^(معركه|معارك|جبهه|غزوه|تحرير|اقتحام)\s+/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      return norm;
+    }
+
+    function looksLikeDetention(raw) {
+      const norm = normalizeArabic(raw || "");
+      if (!norm) return false;
+      return DETENTION_HINTS.some((kw) => norm.includes(normalizeArabic(kw)));
+    }
+
+    function looksLikeLongDescription(raw) {
+      const clean = String(raw || "").trim();
+      if (!clean) return false;
+      const norm = normalizeArabic(clean);
+      return (
+        clean.length > 34 ||
+        /^(استهداف|قصف|قنص|انفجار|طائره|غاره|برميل|كمين|رصاص)/.test(norm)
+      );
+    }
+
+    function suggestDetentionName(raw) {
+      const clean = String(raw || "")
+        .replace(/^(اعتقل|استشهد|توفي|مات)\s*(في|ب|تحت التعذيب في)?\s*/i, "")
+        .trim();
+      const norm = normalizeArabic(clean);
+      if (norm === "صيدنايا" || norm === "سجن صيدنايا") return "سجن صيدنايا العسكري";
+      if (norm.includes("215")) return "فرع 215 (سرية المداهمة)";
+      if (norm.includes("227")) return "فرع المنطقة 227";
+      if (norm.includes("235") || norm.includes("فلسطين")) return "فرع فلسطين 235";
+      if (norm.includes("251") || norm.includes("الخطيب")) return "فرع الخطيب 251 (أمن الدولة)";
+      if (norm.includes("عدرا")) return "سجن عدرا المركزي";
+      if (norm.includes("تدمر")) return "سجن تدمر العسكري";
+      return clean || String(raw || "").trim();
+    }
+
+    function updateAdminDatalists() {
+      const uniqueBattles = new Set(CORE_BATTLES);
+      approvedList.forEach((m) => {
+        const b = String(m.battle || "").trim();
+        if (b && !looksLikeDetention(b) && !looksLikeLongDescription(b)) {
+          uniqueBattles.add(b);
+        }
+      });
+      const sorted = Array.from(uniqueBattles).sort((a, b) => a.localeCompare(b, "ar"));
+      adminKnownBattlesList.innerHTML = sorted
+        .map((b) => `<option value="${escapeHtml(b)}"></option>`)
+        .join("");
     }
 
     function extractYear(dateStr) {
@@ -1385,7 +1615,28 @@
       }
     }
 
+    function syncAdminCauseBehavior() {
+      const isDetained = edCause.value === "تحت التعذيب في المعتقل";
+      if (isDetained) {
+        edMartyrdomPlaceLabel.textContent = "السجن أو الفرع الأمني *";
+        edMartyrdomPlace.placeholder = "اختر أو اكتب اسم السجن أو الفرع (مثل: صيدنايا، فرع 215...)";
+        edMartyrdomPlace.setAttribute("list", "adminDetentionPlacesList");
+        edBattleGroup.style.display = edBattle.value.trim() ? "flex" : "none";
+      } else {
+        edMartyrdomPlaceLabel.textContent = "مكان الاستشهاد *";
+        edMartyrdomPlace.placeholder = "مثال: الرحيبة، القلمون الشرقي...";
+        edMartyrdomPlace.removeAttribute("list");
+        edBattleGroup.style.display = "flex";
+      }
+    }
+
     edCategory.addEventListener("change", syncEditorOriginVisibility);
+    edCause.addEventListener("change", () => {
+      if (edCause.value === "تحت التعذيب في المعتقل" && !editingRecord) {
+        edBattle.value = "";
+      }
+      syncAdminCauseBehavior();
+    });
 
     function renderEditorPhotoPreview(src, label = "الصورة المعتمدة لهذا السجل") {
       if (src) {
@@ -1571,6 +1822,7 @@
       }
 
       syncEditorOriginVisibility();
+      syncAdminCauseBehavior();
       editorModal.classList.add("active");
       document.body.style.overflow = "hidden";
     }
@@ -1593,8 +1845,10 @@
       const birthDate = normalizeDigits(edBirthDate.value).trim();
       const martyrdomDate = normalizeDigits(edMartyrdomDate.value).trim();
       const martyrdomPlace = edMartyrdomPlace.value.trim();
-      const battle = edBattle.value.trim();
       const cause = edCause.value.trim();
+      const battle = (cause === "تحت التعذيب في المعتقل" && edBattleGroup.style.display === "none")
+        ? ""
+        : edBattle.value.trim();
       const verificationSource = edVerificationSource.value.trim();
       const story = edStory.value.trim();
 
@@ -1833,9 +2087,246 @@
       if (e.target === editorModal) closeEditor();
     });
 
+    /* === أداة إدارة وتوحيد المعارك والسجون === */
+    function buildRawBattleGroups() {
+      const rawMap = new Map();
+      const canonicalGroups = new Map();
+
+      approvedList.forEach((m) => {
+        const raw = String(m.battle || "").trim();
+        if (!raw) return;
+        if (!rawMap.has(raw)) {
+          rawMap.set(raw, { raw, records: [], key: canonicalBattleKey(raw) });
+        }
+        rawMap.get(raw).records.push(m);
+      });
+
+      rawMap.forEach((entry) => {
+        if (!entry.key) return;
+        if (!canonicalGroups.has(entry.key)) canonicalGroups.set(entry.key, []);
+        canonicalGroups.get(entry.key).push(entry.raw);
+      });
+
+      const list = Array.from(rawMap.values()).map((entry) => {
+        const siblings = (canonicalGroups.get(entry.key) || []).filter((x) => x !== entry.raw);
+        let suggestedMerge = entry.raw;
+        if (siblings.length > 0) {
+          const allVariants = [entry.raw, ...siblings].sort((a, b) => {
+            const aPref = a.startsWith("معركة ") ? 1 : 0;
+            const bPref = b.startsWith("معركة ") ? 1 : 0;
+            if (aPref !== bPref) return bPref - aPref;
+            return (rawMap.get(b)?.records.length || 0) - (rawMap.get(a)?.records.length || 0);
+          });
+          suggestedMerge = allVariants[0];
+        } else if (!entry.raw.startsWith("معركة ") && !looksLikeDetention(entry.raw) && !looksLikeLongDescription(entry.raw)) {
+          const coreMatch = CORE_BATTLES.find((cb) => canonicalBattleKey(cb) === entry.key);
+          if (coreMatch) suggestedMerge = coreMatch;
+        }
+
+        return {
+          ...entry,
+          hasDuplicate: siblings.length > 0,
+          siblings,
+          suggestedMerge,
+          isDetention: looksLikeDetention(entry.raw),
+          isLongDesc: looksLikeLongDescription(entry.raw)
+        };
+      });
+
+      list.sort((a, b) => {
+        const aIssue = (a.isDetention || a.hasDuplicate || a.isLongDesc) ? 1 : 0;
+        const bIssue = (b.isDetention || b.hasDuplicate || b.isLongDesc) ? 1 : 0;
+        if (aIssue !== bIssue) return bIssue - aIssue;
+        return b.records.length - a.records.length || a.raw.localeCompare(b.raw, "ar");
+      });
+
+      return { list, canonicalCount: canonicalGroups.size };
+    }
+
+    function renderBattlesManager() {
+      const { list, canonicalCount } = buildRawBattleGroups();
+      const qNorm = normalizeArabic(bmSearchInput.value);
+      const filtered = list.filter((g) => !qNorm || normalizeArabic(g.raw).includes(qNorm));
+
+      bmStatsPill.textContent = `${list.length} تسمية حالية (${canonicalCount} بعد التوحيد)`;
+
+      if (filtered.length === 0) {
+        bmListContainer.innerHTML = '<div class="empty-card">لا توجد معارك مسجّلة مطابقة للبحث حالياً.</div>';
+        return;
+      }
+
+      bmListContainer.innerHTML = filtered
+        .map((g, idx) => {
+          const sampleNames = g.records
+            .slice(0, 3)
+            .map((r) => r.fullName)
+            .filter(Boolean)
+            .join("، ");
+          const moreNote = g.records.length > 3 ? ` و${g.records.length - 3} آخرين` : "";
+
+          const tags = [];
+          tags.push(`<span class="badge-tag">${g.records.length} ${g.records.length === 1 ? "سجل" : "سجلات"}</span>`);
+          if (g.hasDuplicate) {
+            tags.push(`<span class="badge-tag badge-native">تكرار قابل للدمج مع: ${escapeHtml(g.siblings.join(" / "))}</span>`);
+          }
+          if (g.isDetention) {
+            tags.push(`<span class="badge-tag badge-warn">يبدو كمعتقل / فرع أمني</span>`);
+          }
+          if (g.isLongDesc && !g.isDetention) {
+            tags.push(`<span class="badge-tag badge-r2">وصف طويل</span>`);
+          }
+
+          return `
+            <div class="bm-card" data-bm-index="${idx}">
+              <div class="bm-card-head">
+                <div>
+                  <div class="badge-row">${tags.join("")}</div>
+                  <div class="bm-title">${escapeHtml(g.raw)}</div>
+                  <div class="bm-samples">الشهداء: ${escapeHtml(sampleNames + moreNote)}</div>
+                </div>
+                <div class="bm-actions-row">
+                  <button type="button" class="btn btn-edit btn-sm" data-bm-toggle="merge">دمج / تعديل الاسم</button>
+                  <button type="button" class="btn btn-merge btn-sm" data-bm-toggle="detention">تحويل إلى معتقل</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-bm-toggle="clear">تفريغ خانة المعركة</button>
+                </div>
+              </div>
+
+              <div class="bm-drawer" data-bm-drawer="merge">
+                <label style="font-size:0.83rem;">الاسم الرسمي الموحّد الجديد (سيُطبّق على ${g.records.length} سجل):</label>
+                <div class="bm-drawer-row">
+                  <input type="text" data-bm-input="merge" list="adminKnownBattlesList" value="${escapeHtml(g.suggestedMerge)}" />
+                  <button type="button" class="btn btn-approve btn-sm" data-bm-exec="merge">تأكيد الدمج</button>
+                </div>
+              </div>
+
+              <div class="bm-drawer" data-bm-drawer="detention">
+                <label style="font-size:0.83rem;">اسم السجن أو الفرع الأمني (سيُضبط السبب على «تحت التعذيب في المعتقل» وتُفرّغ المعركة):</label>
+                <div class="bm-drawer-row">
+                  <input type="text" data-bm-input="detention" list="adminDetentionPlacesList" value="${escapeHtml(suggestDetentionName(g.raw))}" />
+                  <button type="button" class="btn btn-approve btn-sm" data-bm-exec="detention">تأكيد التحويل</button>
+                </div>
+              </div>
+
+              <div class="bm-drawer" data-bm-drawer="clear">
+                <label class="studio-check-row" style="font-size:0.84rem;">
+                  <input type="checkbox" data-bm-check="keep_in_story" ${g.isLongDesc ? "checked" : ""} />
+                  <span>حفظ النص «${escapeHtml(g.raw)}» داخل سيرة الشهيد قبل مسحه من خانة المعركة</span>
+                </label>
+                <div class="bm-drawer-row">
+                  <button type="button" class="btn btn-delete btn-sm" data-bm-exec="clear">تأكيد تفريغ خانة المعركة</button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      bmListContainer.querySelectorAll(".bm-card").forEach((cardEl) => {
+        const g = filtered[Number(cardEl.dataset.bmIndex)];
+        if (!g) return;
+
+        cardEl.querySelectorAll("[data-bm-toggle]").forEach((toggleBtn) => {
+          toggleBtn.addEventListener("click", () => {
+            const targetName = toggleBtn.dataset.bmToggle;
+            cardEl.querySelectorAll(".bm-drawer").forEach((dr) => {
+              const isTarget = dr.dataset.bmDrawer === targetName;
+              dr.classList.toggle("open", isTarget ? !dr.classList.contains("open") : false);
+            });
+          });
+        });
+
+        cardEl.querySelectorAll("[data-bm-exec]").forEach((execBtn) => {
+          execBtn.addEventListener("click", async () => {
+            const action = execBtn.dataset.bmExec;
+            const now = Date.now();
+            const updates = {};
+
+            if (action === "merge") {
+              const newName = cardEl.querySelector('[data-bm-input="merge"]').value.trim();
+              if (!newName) {
+                showToast("يرجى كتابة الاسم الموحّد أولاً.", true);
+                return;
+              }
+              if (newName === g.raw) {
+                showToast("الاسم الجديد مطابق للاسم الحالي.", true);
+                return;
+              }
+              if (!window.confirm(`سيتم تغيير اسم المعركة من «${g.raw}» إلى «${newName}» في ${g.records.length} سجل. هل تريد المتابعة؟`)) {
+                return;
+              }
+              g.records.forEach((m) => {
+                updates[`martyrs/${m.id}/battle`] = newName;
+                updates[`martyrs/${m.id}/updatedAt`] = now;
+              });
+            } else if (action === "detention") {
+              const placeName = cardEl.querySelector('[data-bm-input="detention"]').value.trim().slice(0, 150);
+              if (!placeName) {
+                showToast("يرجى كتابة اسم السجن أو الفرع الأمني.", true);
+                return;
+              }
+              if (!window.confirm(`سيتم تحويل ${g.records.length} سجل إلى «تحت التعذيب في المعتقل» بمكان «${placeName}» وتفريغ خانة المعركة. هل تريد المتابعة؟`)) {
+                return;
+              }
+              g.records.forEach((m) => {
+                updates[`martyrs/${m.id}/martyrdomPlace`] = placeName;
+                updates[`martyrs/${m.id}/cause`] = "تحت التعذيب في المعتقل";
+                updates[`martyrs/${m.id}/battle`] = "";
+                updates[`martyrs/${m.id}/updatedAt`] = now;
+              });
+            } else if (action === "clear") {
+              const keepInStory = cardEl.querySelector('[data-bm-check="keep_in_story"]').checked;
+              if (!window.confirm(`سيتم تفريغ خانة المعركة لـ ${g.records.length} سجل${keepInStory ? " مع حفظ النص داخل السيرة" : ""}. هل تريد المتابعة؟`)) {
+                return;
+              }
+              g.records.forEach((m) => {
+                updates[`martyrs/${m.id}/battle`] = "";
+                updates[`martyrs/${m.id}/updatedAt`] = now;
+                if (keepInStory) {
+                  const prevStory = String(m.story || "").trim();
+                  if (!prevStory.includes(g.raw)) {
+                    const nextStory = prevStory ? `${prevStory}\n${g.raw}` : g.raw;
+                    updates[`martyrs/${m.id}/story`] = nextStory.slice(0, 8000);
+                  }
+                }
+              });
+            }
+
+            execBtn.disabled = true;
+            try {
+              await update(ref(db), updates);
+              showToast(`تم تحديث ${g.records.length} سجل بنجاح.`);
+            } catch (err) {
+              showToast("تعذّر تنفيذ التحديث الجماعي: " + (err.message || ""), true);
+              execBtn.disabled = false;
+            }
+          });
+        });
+      });
+    }
+
+    function openBattlesManager() {
+      bmSearchInput.value = "";
+      renderBattlesManager();
+      battlesManagerModal.classList.add("active");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeBattlesManager() {
+      battlesManagerModal.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+
+    openBattlesManagerBtn.addEventListener("click", openBattlesManager);
+    closeBattlesManagerBtn.addEventListener("click", closeBattlesManager);
+    battlesManagerModal.addEventListener("click", (e) => {
+      if (e.target === battlesManagerModal) closeBattlesManager();
+    });
+    bmSearchInput.addEventListener("input", renderBattlesManager);
+
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (statsCardModal.classList.contains("active")) closeStatsCardModal();
+        if (battlesManagerModal.classList.contains("active")) closeBattlesManager();
+        else if (statsCardModal.classList.contains("active")) closeStatsCardModal();
         else if (editorModal.classList.contains("active")) closeEditor();
       }
     });
@@ -1960,7 +2451,6 @@
         });
       });
     }
-
 
     function renderTributesTab() {
       const qNorm = normalizeArabic(adminSearchInput.value);
@@ -2424,7 +2914,6 @@
       const ctx = canvas.getContext("2d");
       ctx.direction = "rtl";
 
-      // الخلفية والإطار
       const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
       bgGrad.addColorStop(0, pal.bgTop);
       bgGrad.addColorStop(0.55, pal.bgMid);
@@ -2441,7 +2930,6 @@
       ctx.strokeStyle = pal.innerBorder; ctx.lineWidth = 1.5;
       drawRoundedRectPath(ctx, 48, 66, w - 96, h - 114, 18); ctx.stroke();
 
-      // علم الثورة والعنوان
       const flagW = isSquare ? 84 : 100;
       const flagH = Math.round(flagW * 0.66);
       const flagY = isSquare ? 80 : (isStory ? 118 : 92);
@@ -2471,7 +2959,6 @@
       ctx.fillStyle = pal.greenText;
       ctx.fillText(badgeStr, w / 2, curY - 4);
 
-      // حساب الإحصائيات الحية
       const total = approvedList.length;
       const guests = approvedList.filter((m) => m.category === "guest").length;
       const natives = total - guests;
@@ -2481,7 +2968,8 @@
       let needsHelp = 0;
 
       approvedList.forEach((m) => {
-        if (m.battle && m.battle.trim()) battlesSet.add(m.battle.trim());
+        const key = canonicalBattleKey(m.battle);
+        if (key) battlesSet.add(key);
         const yr = extractYear(m.martyrdomDate);
         if (yr) {
           years.push(Number(yr));
@@ -2496,7 +2984,6 @@
         ? (Math.min(...years) === Math.max(...years) ? `${Math.min(...years)}` : `${Math.min(...years)} – ${Math.max(...years)}`)
         : "-";
 
-      // شبكة البطاقات الإحصائية (6 بطاقات في صفين × 3 أو 3 صفوف × 2)
       const statCards = [
         { val: String(total), lbl: "إجمالي الشهداء الموثّقين" },
         { val: String(natives), lbl: "أبناء مدينة الرحيبة" },
@@ -2540,7 +3027,6 @@
 
       curY = gridTop + rows * cardH + (rows - 1) * gap + (isSquare ? 20 : 30);
 
-      // رسم بياني مصغّر لتوزيع السنوات
       const footerTop = h - 224;
       const chartAvailH = footerTop - curY - 22;
       if (showChart && chartAvailH >= 150) {
@@ -2589,7 +3075,6 @@
         });
       }
 
-      // التذييل مع QR وعبارة الدعوة للمساهمة
       ctx.strokeStyle = pal.innerBorder;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -2949,7 +3434,6 @@
                 await set(ref(db, `martyr_private/${id}`), { ...privateInfo, savedAt: now });
               }
 
-              // دعم ترحيل الصور التراثية إن وجدت
               if (!record.photoUrl && record.hasPhoto) {
                 const legacySnap = await get(ref(db, `pending_photos/${id}`));
                 if (legacySnap.val()) {
@@ -3298,7 +3782,9 @@
             .map(([id, data]) => ({ id, ...data }))
             .sort((a, b) => (b.approvedAt || b.createdAt || 0) - (a.approvedAt || a.createdAt || 0));
           updateSummaryStats();
+          updateAdminDatalists();
           if (activeTab === "approved" || activeTab === "pending") renderRecords();
+          if (battlesManagerModal.classList.contains("active")) renderBattlesManager();
         });
       } else {
         loginSection.style.display = "block";
