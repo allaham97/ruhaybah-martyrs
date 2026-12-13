@@ -12,3 +12,6 @@ window.FIREBASE_CONFIG = {
 
 // مفتاح موقع Cloudflare Turnstile الخاص بأرشيف شهداء مدينة الرحيبة
 window.TURNSTILE_SITE_KEY = "0x4AAAAAAGtAuTnn07q0EZmO";
+
+// معرّف بوت التيليجرام الخاص بإشعارات المساهمين (بدون @)
+window.TELEGRAM_BOT_USERNAME = "ruhaybah_martyrs_bot";
