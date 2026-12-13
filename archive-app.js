@@ -1219,6 +1219,9 @@ function buildDirectUrl(martyrId) {
   return url.toString();
 }
 
+const SHARE_ICON_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>`;
+const EDIT_ICON_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg>`;
+
 function openDetailModal(item, updateUrl = true) {
   currentDetailItem = item;
   detailName.textContent = item.fullName || "تفاصيل الشهيد";
@@ -1262,14 +1265,55 @@ function openDetailModal(item, updateUrl = true) {
       <div class="detail-row" style="grid-column:1 / -1;"><span>مصدر التوثيق:</span> ${escapeHtml(item.verificationSource || "توثيق مجتمعي")}</div>
     </div>
     ${item.story ? `<div class="detail-story">${escapeHtml(item.story)}</div>` : ""}
-    <div class="detail-actions">
-      <button id="downloadCardBtn" class="btn btn-sm" type="button">بطاقة مشاركة (واتساب / فيسبوك)</button>
-      <button id="printA4Btn" class="btn btn-print btn-sm" type="button">ورقة توثيق A4 (طباعة / PDF)</button>
-      <button id="copyLinkBtn" class="btn btn-secondary btn-sm" type="button">نسخ رابط الشهيد</button>
-      <a class="btn btn-whatsapp btn-sm" href="${waHref}" target="_blank" rel="noopener noreferrer">مشاركة عبر واتساب</a>
-      <a class="btn btn-facebook btn-sm" href="${fbHref}" target="_blank" rel="noopener noreferrer">مشاركة عبر فيسبوك</a>
-      <button id="openCorrectionBtn" class="btn btn-correction btn-sm" type="button">تصحيح معلومة / إضافة صورة</button>
-      <div id="shareStatus" class="share-status"></div>
+
+    <div class="detail-action-groups">
+      <div class="action-group-wrap">
+        <button id="shareMenuTriggerBtn" class="btn btn-sm action-group-trigger" type="button" aria-expanded="false" aria-controls="shareOptionsPopover">
+          ${SHARE_ICON_SVG}
+          <span>مشاركة وتصدير</span>
+        </button>
+        <div id="shareOptionsPopover" class="action-popover" role="menu">
+          <button id="downloadCardBtn" class="action-popover-item primary-item" type="button" role="menuitem">
+            <span>بطاقة مشاركة (واتساب / فيسبوك)</span>
+            <span>PNG</span>
+          </button>
+          <button id="printA4Btn" class="action-popover-item" type="button" role="menuitem">
+            <span>ورقة توثيق A4 (طباعة / PDF)</span>
+            <span>A4</span>
+          </button>
+          <a class="action-popover-item wa-item" href="${waHref}" target="_blank" rel="noopener noreferrer" role="menuitem">
+            <span>مشاركة عبر واتساب</span>
+            <span>↗</span>
+          </a>
+          <a class="action-popover-item fb-item" href="${fbHref}" target="_blank" rel="noopener noreferrer" role="menuitem">
+            <span>مشاركة عبر فيسبوك</span>
+            <span>↗</span>
+          </a>
+          <button id="copyLinkBtn" class="action-popover-item" type="button" role="menuitem">
+            <span>نسخ رابط الشهيد</span>
+            <span>⧉</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="action-group-wrap">
+        <button id="editMenuTriggerBtn" class="btn btn-secondary btn-sm action-group-trigger" type="button" aria-expanded="false" aria-controls="editOptionsPopover">
+          ${EDIT_ICON_SVG}
+          <span>تعديل / إضافة</span>
+        </button>
+        <div id="editOptionsPopover" class="action-popover" role="menu">
+          <button id="openCorrectionBtn" class="action-popover-item primary-item" type="button" role="menuitem">
+            <span>تصحيح معلومة أو إضافة صورة</span>
+            <span>✎</span>
+          </button>
+          <button id="openTributeBtn" class="action-popover-item" type="button" role="menuitem">
+            <span>إضافة كلمة أو ذكرى من رفيق أو أهل</span>
+            <span>+</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="shareStatus" class="share-status" style="grid-column:1 / -1;"></div>
     </div>
 
     <section class="tributes-section" aria-label="كلمات وذكريات الرفاق والأهل">
@@ -1278,7 +1322,6 @@ function openDetailModal(item, updateUrl = true) {
           <span>كلمات وذكريات الرفاق والأهل</span>
           <span id="detailTributesCount" class="tributes-count-pill">0</span>
         </div>
-        <button id="openTributeBtn" class="btn btn-tribute btn-sm" type="button">+ أضف كلمة أو ذكرى</button>
       </div>
       <div id="detailTributesList" class="tributes-list">
         <div class="tributes-empty">جاري تحميل الذكريات...</div>
@@ -1325,13 +1368,41 @@ function openDetailModal(item, updateUrl = true) {
     });
   }
 
+  const shareMenuTriggerBtn = document.getElementById("shareMenuTriggerBtn");
+  const shareOptionsPopover = document.getElementById("shareOptionsPopover");
+  const editMenuTriggerBtn = document.getElementById("editMenuTriggerBtn");
+  const editOptionsPopover = document.getElementById("editOptionsPopover");
+
+  function setPopoverState(which) {
+    const openShare = which === "share";
+    const openEdit = which === "edit";
+    shareOptionsPopover.classList.toggle("open", openShare);
+    shareMenuTriggerBtn.setAttribute("aria-expanded", openShare ? "true" : "false");
+    editOptionsPopover.classList.toggle("open", openEdit);
+    editMenuTriggerBtn.setAttribute("aria-expanded", openEdit ? "true" : "false");
+  }
+
+  shareMenuTriggerBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = shareOptionsPopover.classList.contains("open");
+    setPopoverState(isOpen ? "" : "share");
+  });
+
+  editMenuTriggerBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = editOptionsPopover.classList.contains("open");
+    setPopoverState(isOpen ? "" : "edit");
+  });
+
   const shareStatus = document.getElementById("shareStatus");
   const copyLinkBtn = document.getElementById("copyLinkBtn");
   const downloadCardBtn = document.getElementById("downloadCardBtn");
   const printA4Btn = document.getElementById("printA4Btn");
   const openCorrectionBtn = document.getElementById("openCorrectionBtn");
+  const openTributeBtn = document.getElementById("openTributeBtn");
 
   copyLinkBtn.addEventListener("click", async () => {
+    setPopoverState("");
     try {
       await navigator.clipboard.writeText(directUrl);
       shareStatus.textContent = "تم نسخ الرابط المباشر بنجاح.";
@@ -1341,6 +1412,7 @@ function openDetailModal(item, updateUrl = true) {
   });
 
   downloadCardBtn.addEventListener("click", () => {
+    setPopoverState("");
     studioApi.openCardStudio({
       mode: "single",
       item,
@@ -1349,8 +1421,10 @@ function openDetailModal(item, updateUrl = true) {
   });
 
   printA4Btn.addEventListener("click", async () => {
+    setPopoverState("");
     printA4Btn.disabled = true;
-    printA4Btn.textContent = "جاري تجهيز ورقة A4...";
+    const origText = printA4Btn.firstElementChild.textContent;
+    printA4Btn.firstElementChild.textContent = "جاري تجهيز ورقة A4...";
     shareStatus.textContent = "";
     try {
       await studioApi.printSingleMartyrA4(item, ageText);
@@ -1359,17 +1433,20 @@ function openDetailModal(item, updateUrl = true) {
       shareStatus.textContent = "تعذّر فتح نافذة الطباعة على هذا المتصفح.";
     } finally {
       printA4Btn.disabled = false;
-      printA4Btn.textContent = "ورقة توثيق A4 (طباعة / PDF)";
+      printA4Btn.firstElementChild.textContent = origText;
     }
   });
 
   openCorrectionBtn.addEventListener("click", () => {
+    setPopoverState("");
     openCorrectionModal(item);
   });
 
-  const openTributeBtn = document.getElementById("openTributeBtn");
   if (openTributeBtn) {
-    openTributeBtn.addEventListener("click", () => openTributeModal(item));
+    openTributeBtn.addEventListener("click", () => {
+      setPopoverState("");
+      openTributeModal(item);
+    });
   }
 
   if (tributesCache.has(item.id)) {
