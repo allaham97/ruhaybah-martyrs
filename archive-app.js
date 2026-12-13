@@ -153,6 +153,12 @@ const loadMoreBtn = document.getElementById("loadMoreBtn");
 const filtersAnchor = document.getElementById("filtersAnchor");
 const categoryButtons = document.querySelectorAll(".cat-btn");
 
+const filtersPopoverBtn = document.getElementById("filtersPopoverBtn");
+const filtersPopover = document.getElementById("filtersPopover");
+const activeFiltersBadge = document.getElementById("activeFiltersBadge");
+const archiveToolsPopoverBtn = document.getElementById("archiveToolsPopoverBtn");
+const archiveToolsPopover = document.getElementById("archiveToolsPopover");
+
 const memorySpotlight = document.getElementById("memorySpotlight");
 const needsHelpBtn = document.getElementById("needsHelpBtn");
 const needsHelpCount = document.getElementById("needsHelpCount");
@@ -232,6 +238,62 @@ let studioApi = {
   closeBookletModal: () => {},
   printSingleMartyrA4: async () => {}
 };
+
+function setToolbarPopover(targetName) {
+  const openFilters = targetName === "filters";
+  const openTools = targetName === "tools";
+  if (filtersPopover && filtersPopoverBtn) {
+    filtersPopover.classList.toggle("open", openFilters);
+    filtersPopoverBtn.setAttribute("aria-expanded", openFilters ? "true" : "false");
+  }
+  if (archiveToolsPopover && archiveToolsPopoverBtn) {
+    archiveToolsPopover.classList.toggle("open", openTools);
+    archiveToolsPopoverBtn.setAttribute("aria-expanded", openTools ? "true" : "false");
+  }
+}
+
+if (filtersPopoverBtn && filtersPopover) {
+  filtersPopoverBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = filtersPopover.classList.contains("open");
+    setToolbarPopover(isOpen ? "" : "filters");
+  });
+}
+
+if (archiveToolsPopoverBtn && archiveToolsPopover) {
+  archiveToolsPopoverBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = archiveToolsPopover.classList.contains("open");
+    setToolbarPopover(isOpen ? "" : "tools");
+  });
+}
+
+document.addEventListener("click", (e) => {
+  const inFilters = e.target.closest("#filtersPopover") || e.target.closest("#filtersPopoverBtn");
+  const inTools = e.target.closest("#archiveToolsPopover") || e.target.closest("#archiveToolsPopoverBtn");
+  if (!inFilters && !inTools) {
+    setToolbarPopover("");
+  }
+  const inDetailShare = e.target.closest("#shareOptionsPopover") || e.target.closest("#shareMenuTriggerBtn");
+  const inDetailEdit = e.target.closest("#editOptionsPopover") || e.target.closest("#editMenuTriggerBtn");
+  if (!inDetailShare && !inDetailEdit) {
+    document.getElementById("shareOptionsPopover")?.classList.remove("open");
+    document.getElementById("shareMenuTriggerBtn")?.setAttribute("aria-expanded", "false");
+    document.getElementById("editOptionsPopover")?.classList.remove("open");
+    document.getElementById("editMenuTriggerBtn")?.setAttribute("aria-expanded", "false");
+  }
+});
+
+function syncActiveFiltersBadge() {
+  if (!activeFiltersBadge) return;
+  let count = 0;
+  if (yearFilter && yearFilter.value) count += 1;
+  if (battleFilter && battleFilter.value) count += 1;
+  if (sortFilter && sortFilter.value !== "created_desc") count += 1;
+  if (needsCompletionOnly) count += 1;
+  activeFiltersBadge.textContent = count;
+  activeFiltersBadge.classList.toggle("visible", count > 0);
+}
 
 function updateBodyScrollLock() {
   const anyOpen =
@@ -545,8 +607,14 @@ function applyViewMode(mode, shouldRender = true) {
   }
 }
 
-viewCardsBtn.addEventListener("click", () => applyViewMode("cards", true));
-viewWallBtn.addEventListener("click", () => applyViewMode("wall", true));
+viewCardsBtn.addEventListener("click", () => {
+  applyViewMode("cards", true);
+  setToolbarPopover("");
+});
+viewWallBtn.addEventListener("click", () => {
+  applyViewMode("wall", true);
+  setToolbarPopover("");
+});
 applyViewMode(viewMode, false);
 
 function truncateText(text, maxLen = 185) {
@@ -724,6 +792,7 @@ function renderBattlesIndex() {
       visibleLimit = getDefaultPageSize();
 
       closeBattlesModal();
+      setToolbarPopover("");
       renderTimeline(allMartyrs);
       renderMartyrs();
       filtersAnchor.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -732,6 +801,7 @@ function renderBattlesIndex() {
 }
 
 function openBattlesModal() {
+  setToolbarPopover("");
   battlesSearchInput.value = "";
   renderBattlesIndex();
   battlesModal.classList.add("active");
@@ -763,6 +833,7 @@ needsHelpBtn.addEventListener("click", () => {
   needsHelpBtn.setAttribute("aria-pressed", needsCompletionOnly ? "true" : "false");
   incompleteBanner.classList.toggle("visible", needsCompletionOnly);
   visibleLimit = getDefaultPageSize();
+  setToolbarPopover("");
   renderMartyrs();
 });
 
@@ -1057,6 +1128,7 @@ function renderMartyrs() {
     qNorm || selectedYear || selectedBattle || selectedCategory !== "all" || needsCompletionOnly
   );
   resetFiltersBtn.classList.toggle("visible", hasActiveFilters);
+  syncActiveFiltersBadge();
 
   const filtered = allMartyrs.filter((item) => {
     const cat = item.category || "native";
@@ -1107,7 +1179,7 @@ function renderMartyrs() {
       } else {
         label += `شهداء سنة ${selectedYear}`;
       }
-      groupCardBtn.textContent = label;
+      groupCardBtn.firstElementChild.textContent = label;
       groupCardBtn.classList.add("visible");
     } else {
       groupCardBtn.classList.remove("visible");
@@ -1821,6 +1893,7 @@ methodologyModal.addEventListener("click", (e) => {
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    setToolbarPopover("");
     if (tributeModal.classList.contains("active")) closeTributeModal();
     else if (document.getElementById("bookletModal")?.classList.contains("active")) studioApi.closeBookletModal();
     else if (document.getElementById("cardStudioModal")?.classList.contains("active")) studioApi.closeCardStudio();
@@ -1846,6 +1919,7 @@ resetFiltersBtn.addEventListener("click", () => {
   needsHelpBtn.classList.remove("active");
   needsHelpBtn.setAttribute("aria-pressed", "false");
   incompleteBanner.classList.remove("visible");
+  setToolbarPopover("");
   renderTimeline(allMartyrs);
   renderMartyrs();
 });
