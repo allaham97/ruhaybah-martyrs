@@ -188,6 +188,16 @@
       background: var(--success-hover);
     }
 
+    .btn-merge {
+      background: rgba(230, 159, 43, 0.2);
+      color: #f7cb77;
+      border: 1px solid rgba(230, 159, 43, 0.55);
+    }
+
+    .btn-merge:hover:not(:disabled) {
+      background: rgba(230, 159, 43, 0.34);
+    }
+
     .btn-edit {
       background: rgba(58, 130, 181, 0.2);
       color: #93cef7;
@@ -957,11 +967,19 @@
 
       <form id="editorForm">
         <div class="form-grid">
-          <div class="form-group full">
+          <div class="form-group">
             <label for="edCategory">تصنيف الشهيد *</label>
             <select id="edCategory">
               <option value="native">من أبناء مدينة الرحيبة</option>
               <option value="guest">ارتقى على ثرى الرحيبة (من خارج المدينة)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="edGender">الجنس *</label>
+            <select id="edGender">
+              <option value="male">ذكر</option>
+              <option value="female">أنثى</option>
             </select>
           </div>
 
@@ -1209,6 +1227,7 @@
     const saveAndApproveBtn = document.getElementById("saveAndApproveBtn");
 
     const edCategory = document.getElementById("edCategory");
+    const edGender = document.getElementById("edGender");
     const edOriginGroup = document.getElementById("edOriginGroup");
     const edOriginTown = document.getElementById("edOriginTown");
     const edFullName = document.getElementById("edFullName");
@@ -1471,6 +1490,7 @@
         saveEditorBtn.textContent = "نشر في الأرشيف";
         saveAndApproveBtn.style.display = "none";
         edCategory.value = "native";
+        edGender.value = "male";
         edVerificationSource.value = "موثّق إدارياً";
         renderEditorPhotoPreview("");
       } else {
@@ -1480,6 +1500,7 @@
         saveAndApproveBtn.style.display = mode === "edit_pending" ? "inline-flex" : "none";
 
         edCategory.value = record.category === "guest" ? "guest" : "native";
+        edGender.value = record.gender === "female" ? "female" : "male";
         edOriginTown.value = record.category === "guest" ? record.originTown || "" : "";
         edFullName.value = record.fullName || "";
         edNickname.value = record.nickname || "";
@@ -1529,6 +1550,7 @@
 
     function collectEditorPayload() {
       const category = edCategory.value;
+      const gender = edGender.value === "female" ? "female" : "male";
       const originTown = edOriginTown.value.trim();
       const fullName = edFullName.value.trim();
       const nickname = edNickname.value.trim();
@@ -1552,6 +1574,7 @@
 
       return {
         category,
+        gender,
         originTown: category === "guest" ? originTown : "الرحيبة",
         fullName,
         nickname,
@@ -2436,7 +2459,6 @@
       statCards.forEach((sc, i) => {
         const r = Math.floor(i / cols);
         const c = i % cols;
-        // RTL: ابدأ من اليمين
         const cx = w - padX - (c + 1) * cardW - c * gap;
         const cy = gridTop + r * (cardH + gap);
 
@@ -2702,6 +2724,11 @@
               ? `<button class="btn btn-approve btn-sm" data-action="approve" data-id="${escapeHtml(item.id)}">قبول ونشر</button>`
               : "";
 
+          const mergeBtn =
+            activeTab === "pending" && dupMatch
+              ? `<button class="btn btn-merge btn-sm" data-action="merge" data-id="${escapeHtml(item.id)}" data-dup-id="${escapeHtml(dupMatch.id)}">دمج التكرار</button>`
+              : "";
+
           return `
             <article class="record-card">
               <div class="record-thumb">${thumbHtml}</div>
@@ -2711,6 +2738,7 @@
                 <div class="badge-row">${catTag}${r2Tag}</div>
                 <h3>${escapeHtml(item.fullName)} ${item.nickname ? `(${escapeHtml(item.nickname)})` : ""}</h3>
                 <div class="record-meta-grid">
+                  <span>الجنس: <strong>${item.gender === "female" ? "أنثى" : "ذكر"}</strong></span>
                   <span>الميلاد: <strong>${escapeHtml(item.birthDate || "-")}</strong></span>
                   <span>الاستشهاد: <strong>${escapeHtml(item.martyrdomDate || "-")}</strong></span>
                   <span>المكان: <strong>${escapeHtml(item.martyrdomPlace || "-")}</strong></span>
@@ -2724,6 +2752,7 @@
 
               <div class="record-actions">
                 ${approveBtn}
+                ${mergeBtn}
                 <button class="btn btn-edit btn-sm" data-action="edit" data-id="${escapeHtml(item.id)}">تعديل</button>
                 <button class="btn btn-delete btn-sm" data-action="delete" data-id="${escapeHtml(item.id)}">حذف</button>
               </div>
@@ -2745,6 +2774,97 @@
             return;
           }
 
+          if (action === "merge") {
+            const dupId = btn.dataset.dupId;
+            const existing = approvedList.find((r) => r.id === dupId);
+            if (!existing) {
+              showToast("لم يُعثر على السجل المعتمد المراد الدمج معه.", true);
+              return;
+            }
+
+            const confirmed = window.confirm(
+              `سيتم دمج بيانات الطلب الجديد «${record.fullName}» داخل السجل المعتمد «${existing.fullName}» وتحديثه، ثم حذف الطلب المعلّق.\nهل تريد المتابعة؟`
+            );
+            if (!confirmed) return;
+
+            btn.disabled = true;
+            try {
+              const now = Date.now();
+              const privateInfo = extractPrivateSubmitterFields(record);
+              const pick = (newVal, oldVal) => {
+                const n = String(newVal || "").trim();
+                return n ? n : String(oldVal || "").trim();
+              };
+
+              const newHasPhoto = Boolean(record.photoUrl || record.hasPhoto || record.photo || record.thumb);
+              const photoFields = newHasPhoto
+                ? {
+                    photoUrl: record.photoUrl || "",
+                    thumbUrl: record.thumbUrl || "",
+                    photoKey: record.photoKey || "",
+                    thumbKey: record.thumbKey || "",
+                    thumb: record.photoUrl ? "" : (record.thumb || ""),
+                    hasPhoto: true
+                  }
+                : {
+                    photoUrl: existing.photoUrl || "",
+                    thumbUrl: existing.thumbUrl || "",
+                    photoKey: existing.photoKey || "",
+                    thumbKey: existing.thumbKey || "",
+                    thumb: existing.photoUrl ? "" : (existing.thumb || ""),
+                    hasPhoto: Boolean(existing.photoUrl || existing.hasPhoto || existing.photo)
+                  };
+
+              const mergedRecord = {
+                category: record.category || existing.category || "native",
+                gender: record.gender || existing.gender || "male",
+                originTown: (record.category || existing.category) === "guest"
+                  ? pick(record.originTown, existing.originTown)
+                  : "الرحيبة",
+                fullName: pick(record.fullName, existing.fullName),
+                nickname: pick(record.nickname, existing.nickname),
+                birthDate: pick(record.birthDate, existing.birthDate),
+                martyrdomDate: pick(record.martyrdomDate, existing.martyrdomDate),
+                martyrdomPlace: pick(record.martyrdomPlace, existing.martyrdomPlace),
+                battle: pick(record.battle, existing.battle),
+                cause: pick(record.cause, existing.cause),
+                verificationSource: pick(record.verificationSource, existing.verificationSource),
+                story: pick(record.story, existing.story),
+                ...photoFields,
+                status: "approved",
+                createdAt: existing.createdAt || record.createdAt || now,
+                approvedAt: existing.approvedAt || now,
+                updatedAt: now
+              };
+
+              await set(ref(db, `martyrs/${dupId}`), mergedRecord);
+
+              if (privateInfo) {
+                await set(ref(db, `martyr_private/${dupId}`), { ...privateInfo, savedAt: now });
+              }
+
+              if (newHasPhoto && !record.photoUrl) {
+                const legacySnap = await get(ref(db, `pending_photos/${id}`));
+                if (legacySnap.val()) {
+                  await set(ref(db, `martyr_photos/${dupId}`), legacySnap.val());
+                }
+              } else if (newHasPhoto && record.photoUrl) {
+                await remove(ref(db, `martyr_photos/${dupId}`));
+                if (existing.photoKey || existing.thumbKey) {
+                  await deleteR2Keys([existing.photoKey, existing.thumbKey]);
+                }
+              }
+
+              await remove(ref(db, `pending_martyrs/${id}`));
+              await remove(ref(db, `pending_photos/${id}`));
+              showToast(`تم دمج وتحديث سجل الشهيد: ${mergedRecord.fullName}`);
+            } catch (err) {
+              showToast("تعذّر دمج السجل: " + (err.message || ""), true);
+              btn.disabled = false;
+            }
+            return;
+          }
+
           if (action === "approve") {
             btn.disabled = true;
             try {
@@ -2761,6 +2881,7 @@
 
               await set(ref(db, `martyrs/${id}`), {
                 ...cleanPublicData,
+                gender: cleanPublicData.gender === "female" ? "female" : "male",
                 status: "approved",
                 approvedAt: now
               });
@@ -2964,6 +3085,7 @@
       const headers = [
         "المعرّف",
         "التصنيف",
+        "الجنس",
         "البلدة الأصلية",
         "الاسم الثلاثي",
         "الكنية أو اللقب",
@@ -2980,6 +3102,7 @@
       const rows = approvedList.map((item) => [
         item.id || "",
         item.category === "guest" ? "ارتقى على ثرى الرحيبة" : "أبناء مدينة الرحيبة",
+        item.gender === "female" ? "أنثى" : "ذكر",
         item.originTown || "الرحيبة",
         item.fullName || "",
         item.nickname || "",
