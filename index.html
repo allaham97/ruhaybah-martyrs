@@ -411,14 +411,35 @@
           </div>
 
           <div class="form-group">
-            <label for="martyrdomPlace">مكان الاستشهاد *</label>
+            <label id="martyrdomPlaceLabel" for="martyrdomPlace">مكان الاستشهاد *</label>
             <input id="martyrdomPlace" name="martyrdomPlace" type="text" required placeholder="مثال: الرحيبة، القلمون الشرقي، الغوطة..." />
           </div>
 
-          <div class="form-group">
+          <div id="battleFormGroup" class="form-group">
             <label for="battle">المعركة أو الواقعة</label>
-            <input id="battle" name="battle" type="text" placeholder="اسم المعركة أو الجبهة" />
+            <input id="battle" name="battle" type="text" list="knownBattlesList" placeholder="اسم المعركة أو الجبهة" />
           </div>
+
+          <datalist id="knownBattlesList"></datalist>
+          <datalist id="detentionPlacesList">
+            <option value="سجن صيدنايا العسكري"></option>
+            <option value="فرع 215 (سرية المداهمة)"></option>
+            <option value="فرع المنطقة 227"></option>
+            <option value="فرع فلسطين 235"></option>
+            <option value="فرع التحقيق العسكري 248"></option>
+            <option value="فرع الخطيب 251 (أمن الدولة)"></option>
+            <option value="فرع التحقيق 285 (أمن الدولة)"></option>
+            <option value="فرع المخابرات الجوية (مطار المزة)"></option>
+            <option value="مطار الضمير العسكري"></option>
+            <option value="سجن عدرا المركزي"></option>
+            <option value="سجن تدمر العسكري"></option>
+            <option value="سجن البالونة (حمص)"></option>
+            <option value="مشفى تشرين العسكري"></option>
+            <option value="مشفى حرستا العسكري"></option>
+            <option value="مشفى 601 العسكري (المزة)"></option>
+            <option value="فرع سعسع 220"></option>
+            <option value="فرع الأمن السياسي (دمشق / ريف دمشق)"></option>
+          </datalist>
 
           <div class="form-group">
             <label for="cause">سبب الاستشهاد</label>
