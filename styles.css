@@ -2849,57 +2849,96 @@ footer {
     padding: 12px;
   }
 
-  /* الدفعة 2: ترتيب شريط الأدوات والفلاتر وبطاقة الذاكرة على الجوال */
+  /* تحسين ترتيب قسم الذاكرة والتصنيفات والأدوات والفلاتر على الجوال */
+  .memory-spotlight,
+  .on-this-day {
+    padding: 13px 14px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+  }
+  .memory-top-row {
+    gap: 6px;
+  }
+  .memory-thumb {
+    width: 72px;
+    height: 72px;
+    border-radius: 10px;
+  }
+  .memory-name {
+    font-size: 1.02rem;
+  }
+  .memory-excerpt {
+    font-size: 0.98rem;
+    line-height: 1.65;
+  }
+
   .archive-toolbar {
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
+    margin-bottom: 14px;
   }
   .category-tabs {
-    gap: 7px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 0;
+  }
+  .category-tabs .cat-btn:first-child {
+    grid-column: 1 / -1;
   }
   .cat-btn {
-    padding: 7px 12px;
+    padding: 8px 10px;
     font-size: 0.84rem;
-    flex: 1 1 auto;
     text-align: center;
   }
   .toolbar-utilities {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 8px;
   }
   .util-pill-btn {
     padding: 6px 10px;
     font-size: 0.8rem;
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .view-toggle {
+    flex: 0 0 auto;
   }
   .view-toggle-btn {
     padding: 5px 10px;
     font-size: 0.8rem;
+  }
+
+  .filters-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .filters-bar #searchInput,
+  .filters-bar #sortFilter {
+    grid-column: 1 / -1;
   }
   .filters-bar input,
   .filters-bar select {
     min-height: 42px;
     font-size: 0.92rem;
   }
-  .memory-spotlight,
-  .on-this-day {
-    padding: 13px 14px;
+
+  .results-meta {
     margin-bottom: 14px;
+    gap: 8px;
   }
-  .memory-thumb {
-    width: 76px;
-    height: 76px;
-    border-radius: 10px;
-  }
-  .memory-name {
-    font-size: 1.04rem;
-  }
-  .memory-excerpt {
-    font-size: 1rem;
-    line-height: 1.65;
+  .results-meta-actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 8px;
   }
 
-  /* الدفعة 3: تحسين النوافذ المنبثقة والاستوديو والتذييل على الجوال */
+  /* تحسين النوافذ المنبثقة والاستوديو والتذييل على الجوال */
   .modal-backdrop {
     padding: 10px;
   }
@@ -2950,9 +2989,6 @@ footer {
     font-size: 0.84rem;
   }
 
-  .filters-bar {
-    grid-template-columns: 1fr;
-  }
   .form-grid, .detail-rows, .private-box {
     grid-template-columns: 1fr;
   }
