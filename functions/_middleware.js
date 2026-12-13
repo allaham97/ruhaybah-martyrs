@@ -23,6 +23,9 @@ const SECURITY_HEADERS = {
     "img-src 'self' data: blob: https:",
     "connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.europe-west1.firebasedatabase.app wss://*.europe-west1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com https://challenges.cloudflare.com",
     "frame-src 'self' https://challenges.cloudflare.com https://*.firebaseapp.com https://*.firebasedatabase.app https://*.europe-west1.firebasedatabase.app https://*.firebaseio.com",
+    "manifest-src 'self'",
+    "worker-src 'self'",
+    "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'"
   ].join("; ")
@@ -37,10 +40,14 @@ function escapeAttr(text) {
     .replace(/>/g, "&gt;");
 }
 
-function applySecurityHeaders(response) {
+function applySecurityHeaders(response, lowerPath = "") {
   const headers = new Headers(response.headers);
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
     headers.set(key, value);
+  }
+  // منع أرشفة لوحة الإدارة ونقاط API في محركات البحث
+  if (lowerPath === "/admin" || lowerPath === "/admin.html" || lowerPath.startsWith("/api/")) {
+    headers.set("X-Robots-Tag", "noindex, nofollow");
   }
   return new Response(response.body, {
     status: response.status,
@@ -60,7 +67,10 @@ async function injectDynamicOg(response, env, url) {
     return response;
   }
 
-  const dbUrl = (env.FIREBASE_DB_URL || DEFAULT_FIREBASE_DB_URL).replace(/\/+$/, "");
+  const dbUrl = String(
+    env.FIREBASE_DATABASE_URL || env.FIREBASE_DB_URL || DEFAULT_FIREBASE_DB_URL
+  ).replace(/\/+$/, "");
+
   let martyr = null;
   try {
     const controller = new AbortController();
@@ -106,7 +116,7 @@ async function injectDynamicOg(response, env, url) {
 
   const pageUrl = `${url.origin}/?id=${encodeURIComponent(martyrId)}`;
 
-  return new HTMLRewriter()
+  let rewriter = new HTMLRewriter()
     .on("title", {
       element(el) {
         el.setInnerContent(pageTitle);
@@ -127,14 +137,36 @@ async function injectDynamicOg(response, env, url) {
         el.setAttribute("content", pageDesc);
       }
     })
+    .on('meta[name="twitter:title"]', {
+      element(el) {
+        el.setAttribute("content", pageTitle);
+      }
+    })
+    .on('meta[name="twitter:description"]', {
+      element(el) {
+        el.setAttribute("content", pageDesc);
+      }
+    });
+
+  if (ogImageUrl) {
+    rewriter = rewriter
+      .on('meta[property="og:image"]', {
+        element(el) {
+          el.setAttribute("content", ogImageUrl);
+        }
+      })
+      .on('meta[name="twitter:image"]', {
+        element(el) {
+          el.setAttribute("content", ogImageUrl);
+        }
+      });
+  }
+
+  return rewriter
     .on("head", {
       element(el) {
+        el.append(`<link rel="canonical" href="${escapeAttr(pageUrl)}" />`, { html: true });
         el.append(`<meta property="og:url" content="${escapeAttr(pageUrl)}" />`, { html: true });
-        if (ogImageUrl) {
-          el.append(`<meta property="og:image" content="${escapeAttr(ogImageUrl)}" />`, { html: true });
-          el.append(`<meta name="twitter:card" content="summary_large_image" />`, { html: true });
-          el.append(`<meta name="twitter:image" content="${escapeAttr(ogImageUrl)}" />`, { html: true });
-        }
       }
     })
     .transform(response);
@@ -146,11 +178,11 @@ export async function onRequest(context) {
   const lowerPath = url.pathname.toLowerCase();
 
   if (BLOCKED_PATHS.has(lowerPath) || lowerPath.startsWith("/.git")) {
-    return applySecurityHeaders(new Response("Not Found", { status: 404 }));
+    return applySecurityHeaders(new Response("Not Found", { status: 404 }), lowerPath);
   }
 
   const response = await next();
-  const securedResponse = applySecurityHeaders(response);
+  const securedResponse = applySecurityHeaders(response, lowerPath);
 
   if ((lowerPath === "/" || lowerPath === "/index.html") && url.searchParams.has("id")) {
     return injectDynamicOg(securedResponse, env, url);
