@@ -44,6 +44,14 @@ export function initStudioAndExport({
   const confirmBookletPrintBtn = document.getElementById("confirmBookletPrintBtn");
   const printSheetRoot = document.getElementById("printSheetRoot");
 
+  function isFemale(item) {
+    return Boolean(item && item.gender === "female");
+  }
+
+  function martyrTitle(item) {
+    return isFemale(item) ? "الشهيدة" : "الشهيد";
+  }
+
   function drawStar(ctx, cx, cy, spikes, outerR, innerR, color) {
     let rot = (Math.PI / 2) * 3;
     const step = Math.PI / spikes;
@@ -607,6 +615,8 @@ export function initStudioAndExport({
     const isStory = sizeKey === "story";
     const isSquare = sizeKey === "square";
     const hasStory = Boolean(includeExcerpt && item.story && item.story.trim());
+    const female = isFemale(item);
+    const titleLabel = martyrTitle(item);
 
     drawCardChrome(ctx, w, h, pal);
 
@@ -667,8 +677,8 @@ export function initStudioAndExport({
 
     if (item.category === "guest") {
       const badgeText = item.originTown
-        ? `ارتقى على ثرى الرحيبة — من أبناء ${item.originTown}`
-        : "ارتقى على ثرى الرحيبة";
+        ? `${female ? "ارتقت" : "ارتقى"} على ثرى الرحيبة — من أبناء ${item.originTown}`
+        : `${female ? "ارتقت" : "ارتقى"} على ثرى الرحيبة`;
       ctx.font = `700 ${isSquare ? 22 : 26}px "IBM Plex Sans Arabic", sans-serif`;
       const bw = Math.min(ctx.measureText(badgeText).width + 44, w - 160);
       const bh = isSquare ? 38 : 44;
@@ -686,7 +696,7 @@ export function initStudioAndExport({
 
     ctx.fillStyle = pal.textMain;
     ctx.font = `700 ${isSquare ? 42 : (isStory ? 54 : 46)}px "IBM Plex Sans Arabic", sans-serif`;
-    ctx.fillText(`الشهيد ${item.fullName || ""}`, w / 2, curY, w - 150);
+    ctx.fillText(`${titleLabel} ${item.fullName || ""}`, w / 2, curY, w - 150);
     curY += isSquare ? 36 : (isStory ? 50 : 42);
 
     if (item.nickname) {
@@ -753,6 +763,10 @@ export function initStudioAndExport({
       });
     }
 
+    const prayerText = female
+      ? "نسأل الله أن يتقبلها في عليين وأن يرحمها رحمة واسعة"
+      : "نسأل الله أن يتقبله في عليين وأن يرحمه رحمة واسعة";
+
     drawCardFooterWithQr(
       ctx,
       w,
@@ -761,7 +775,7 @@ export function initStudioAndExport({
       buildDirectUrl(item.id),
       includeQr,
       "امسح للسيرة الكاملة",
-      "نسأل الله أن يتقبله في عليين وأن يرحمه رحمة واسعة"
+      prayerText
     );
   }
 
@@ -885,7 +899,7 @@ export function initStudioAndExport({
       ctx.textAlign = "right";
       ctx.fillStyle = pal.textMain;
       ctx.font = `700 ${useTwoCols ? 24 : 29}px "IBM Plex Sans Arabic", sans-serif`;
-      ctx.fillText(`الشهيد ${m.fullName || ""}`, textRight, cardY + rowH * 0.44, textMaxW);
+      ctx.fillText(`${martyrTitle(m)} ${m.fullName || ""}`, textRight, cardY + rowH * 0.44, textMaxW);
 
       const subParts = [
         m.martyrdomDate || extractYear(m.martyrdomDate) || "",
@@ -945,6 +959,8 @@ export function initStudioAndExport({
 
       if (studioContext.mode === "single") {
         const item = studioContext.item;
+        const titleLabel = martyrTitle(item);
+        const filePrefix = isFemale(item) ? "شهيدة" : "شهيد";
         const highRes = await fetchFullPhoto(item);
         if (mySeq !== studioRenderSeq) return;
         await renderSingleMartyrCanvas(
@@ -959,8 +975,8 @@ export function initStudioAndExport({
           includeQr
         );
         const safeName = String(item.fullName || "martyr").replace(/\s+/g, "-");
-        studioLastFilename = `شهيد-${safeName}-${studioSize}.png`;
-        studioLastShareCaption = `الشهيد ${item.fullName}${item.nickname ? ` (${item.nickname})` : ""}\nتاريخ الاستشهاد: ${item.martyrdomDate || "-"}\nأرشيف شهداء مدينة الرحيبة:\n${buildDirectUrl(item.id)}`;
+        studioLastFilename = `${filePrefix}-${safeName}-${studioSize}.png`;
+        studioLastShareCaption = `${titleLabel} ${item.fullName}${item.nickname ? ` (${item.nickname})` : ""}\nتاريخ الاستشهاد: ${item.martyrdomDate || "-"}\nأرشيف شهداء مدينة الرحيبة:\n${buildDirectUrl(item.id)}`;
       } else {
         await renderCollectionCanvas(canvas, ctx, studioSize, pal, studioContext, includeQr);
         if (mySeq !== studioRenderSeq) return;
@@ -989,7 +1005,7 @@ export function initStudioAndExport({
     studioStatus.className = "studio-status";
 
     if (contextObj.mode === "single") {
-      cardStudioTitle.textContent = `بطاقة الشهيد ${contextObj.item.fullName || ""}`;
+      cardStudioTitle.textContent = `بطاقة ${martyrTitle(contextObj.item)} ${contextObj.item.fullName || ""}`;
       const hasStoryText = Boolean(contextObj.item.story && contextObj.item.story.trim());
       studioExcerptLabel.style.display = hasStoryText ? "flex" : "none";
     } else {
@@ -1216,6 +1232,8 @@ export function initStudioAndExport({
     const directUrl = buildDirectUrl(item.id);
     const qrDataUrl = buildQrDataUrl(directUrl, 240);
     const isGuest = item.category === "guest";
+    const female = isFemale(item);
+    const titleLabel = martyrTitle(item);
     const exportDate = formatExportDateAr();
 
     const photoInner = highRes
@@ -1223,7 +1241,7 @@ export function initStudioAndExport({
       : `<div class="print-photo-fallback">${PRINT_FLAG_SVG}</div>`;
 
     const categoryLabel = isGuest
-      ? `ارتقى على ثرى الرحيبة${item.originTown ? ` — من أبناء ${item.originTown}` : ""}`
+      ? `${female ? "ارتقت" : "ارتقى"} على ثرى الرحيبة${item.originTown ? ` — من أبناء ${item.originTown}` : ""}`
       : "من أبناء مدينة الرحيبة";
 
     const storyHtml = item.story && item.story.trim()
@@ -1234,6 +1252,10 @@ export function initStudioAndExport({
         </div>
       `
       : "";
+
+    const prayerText = female
+      ? "نسأل الله أن يتقبلها في عليين وأن يرحمها رحمة واسعة"
+      : "نسأل الله أن يتقبله في عليين وأن يرحمه رحمة واسعة";
 
     const markup = `
       <section class="print-a4-doc" dir="rtl">
@@ -1248,11 +1270,11 @@ export function initStudioAndExport({
             <div class="print-flag-box">${PRINT_FLAG_SVG}</div>
             <div>
               <div class="print-doc-title">أرشيف شهداء مدينة الرحيبة</div>
-              <div class="print-doc-subtitle">ورقة توثيق رسمية لحفظ سيرة شهيد — توثيق مجتمعي</div>
+              <div class="print-doc-subtitle">ورقة توثيق رسمية لحفظ سيرة ${female ? "شهيدة" : "شهيد"} — توثيق مجتمعي</div>
             </div>
           </div>
           <div class="print-header-qr">
-            <img src="${qrDataUrl}" alt="رمز QR لصفحة الشهيد" />
+            <img src="${qrDataUrl}" alt="رمز QR لصفحة ${titleLabel}" />
             <span>امسح للسجل الرقمي</span>
           </div>
         </div>
@@ -1260,7 +1282,7 @@ export function initStudioAndExport({
         <div class="print-hero-row">
           <div class="print-photo-frame">${photoInner}</div>
           <div class="print-hero-info">
-            <div class="print-martyr-name">الشهيد ${escapeHtml(item.fullName || "")}</div>
+            <div class="print-martyr-name">${titleLabel} ${escapeHtml(item.fullName || "")}</div>
             ${item.nickname ? `<div class="print-martyr-nick">«${escapeHtml(item.nickname)}»</div>` : ""}
             <div class="print-badges-line">
               <span class="print-pill${isGuest ? " guest" : ""}">${escapeHtml(categoryLabel)}</span>
@@ -1312,13 +1334,13 @@ export function initStudioAndExport({
         ` : ""}
 
         <div class="print-doc-footer">
-          <div class="print-prayer">نسأل الله أن يتقبله في عليين وأن يرحمه رحمة واسعة</div>
+          <div class="print-prayer">${prayerText}</div>
           <div>تاريخ التصدير: ${escapeHtml(exportDate)} • ruhaybah-martyrs.pages.dev</div>
         </div>
       </section>
     `;
 
-    await triggerPrintDocument(markup, `وثيقة-الشهيد-${item.fullName || "الرحيبة"}`);
+    await triggerPrintDocument(markup, `وثيقة-${titleLabel}-${item.fullName || "الرحيبة"}`);
   }
 
   let bookletMode = "detailed";
@@ -1502,7 +1524,7 @@ export function initStudioAndExport({
             <tr>
               <th style="text-align:center;">#</th>
               ${includePhotos ? '<th style="text-align:center;">صورة</th>' : ""}
-              <th>اسم الشهيد واللقب</th>
+              <th>اسم الشهيد / الشهيدة واللقب</th>
               <th>تاريخ الاستشهاد</th>
               <th>المكان والمعركة</th>
               <th>التصنيف / المصدر</th>
@@ -1516,9 +1538,10 @@ export function initStudioAndExport({
         .map((item, idx) => {
           const thumbSrc = item.thumbUrl || item.photoUrl || item.thumb || item.photo || "";
           const isGuest = item.category === "guest";
+          const female = isFemale(item);
           const ageText = calculateAgeAtMartyrdom(item.birthDate, item.martyrdomDate);
           const catText = isGuest
-            ? `ارتقى على ثرى الرحيبة${item.originTown ? ` — من أبناء ${item.originTown}` : ""}`
+            ? `${female ? "ارتقت" : "ارتقى"} على ثرى الرحيبة${item.originTown ? ` — من أبناء ${item.originTown}` : ""}`
             : "من أبناء مدينة الرحيبة";
 
           const thumbHtml = includePhotos
@@ -1535,7 +1558,7 @@ export function initStudioAndExport({
                 ${thumbHtml}
                 <div class="print-entry-body">
                   <div class="print-entry-head">
-                    <div class="print-entry-name">الشهيد ${escapeHtml(item.fullName || "")}${item.nickname ? ` <span style="color:#8c651c; font-size:11pt;">(${escapeHtml(item.nickname)})</span>` : ""}</div>
+                    <div class="print-entry-name">${martyrTitle(item)} ${escapeHtml(item.fullName || "")}${item.nickname ? ` <span style="color:#8c651c; font-size:11pt;">(${escapeHtml(item.nickname)})</span>` : ""}</div>
                     <span class="print-entry-num">#${idx + 1}</span>
                   </div>
                   <div class="print-entry-meta">
