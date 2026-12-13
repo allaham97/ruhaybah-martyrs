@@ -1058,6 +1058,94 @@ label {
   border-top: 1px solid var(--border);
 }
 
+/* قوائم المشاركة والتعديل المجمّعة داخل نافذة تفاصيل الشهيد */
+.detail-action-groups {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  position: relative;
+}
+
+.action-group-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.action-group-trigger {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.action-group-trigger svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+.action-popover {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 10px;
+  background: var(--bg-input);
+  border: 1px solid rgba(200, 157, 66, 0.42);
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+}
+
+.action-popover.open {
+  display: flex;
+}
+
+.action-popover-item {
+  width: 100%;
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
+}
+
+.action-popover-item:hover {
+  border-color: var(--accent);
+  background: #1d2b23;
+  transform: translateY(-1px);
+}
+
+.action-popover-item.primary-item {
+  background: rgba(200, 157, 66, 0.16);
+  border-color: rgba(200, 157, 66, 0.48);
+  color: #f4d68c;
+}
+
+.action-popover-item.wa-item {
+  border-color: rgba(60, 163, 107, 0.45);
+  color: #8ee5b4;
+}
+
+.action-popover-item.fb-item {
+  border-color: rgba(66, 145, 255, 0.45);
+  color: #9ac6ff;
+}
+
 .share-status {
   width: 100%;
   font-size: 0.88rem;
@@ -2817,6 +2905,9 @@ footer {
   }
   .detail-actions .btn {
     flex: 1 1 auto;
+  }
+  .detail-action-groups {
+    grid-template-columns: 1fr;
   }
   .studio-preview-pane {
     min-height: 300px;
