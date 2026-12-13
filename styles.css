@@ -1447,18 +1447,152 @@ footer {
   align-items: center;
 }
 
-/* شريط التصنيفات والأدوات (فلتر الاستكمال + فهرس المعارك + تبديل العرض) */
+/* شريط التصنيفات والأدوات المدمج ومربعات الخيارات المنبثقة */
 .archive-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 10px;
+  margin-bottom: 14px;
 }
 
 .archive-toolbar .category-tabs {
   margin-bottom: 0;
+}
+
+.toolbar-icon-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbar-popover-wrap {
+  position: relative;
+}
+
+.toolbar-icon-btn {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 13px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.toolbar-icon-btn:hover,
+.toolbar-icon-btn[aria-expanded="true"] {
+  border-color: var(--accent);
+  background: rgba(200, 157, 66, 0.14);
+  color: #f4d68c;
+}
+
+.toolbar-icon-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+.toolbar-badge {
+  display: none;
+  background: var(--accent);
+  color: #111613;
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.toolbar-badge.visible {
+  display: inline-block;
+}
+
+.toolbar-popover {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(295px, calc(100vw - 32px));
+  background: var(--bg-card);
+  border: 1px solid rgba(200, 157, 66, 0.45);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.58);
+  z-index: 60;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toolbar-popover.open {
+  display: flex;
+}
+
+.popover-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.popover-field label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.popover-section-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.popover-action-btn {
+  width: 100%;
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 11px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.popover-action-btn:hover,
+.popover-action-btn.active {
+  border-color: var(--accent);
+  background: rgba(200, 157, 66, 0.16);
+  color: #f4d68c;
+}
+
+.popover-action-btn.primary-pop-btn {
+  background: rgba(200, 157, 66, 0.18);
+  border-color: rgba(200, 157, 66, 0.5);
+  color: #f6dc9b;
+}
+
+.popover-footer-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 2px;
+}
+
+#filtersAnchor.filters-bar {
+  grid-template-columns: 1fr;
+  margin-bottom: 10px;
 }
 
 .toolbar-utilities {
@@ -2849,7 +2983,7 @@ footer {
     padding: 12px;
   }
 
-  /* تحسين ترتيب قسم الذاكرة والتصنيفات والأدوات والفلاتر على الجوال */
+  /* قسم الذاكرة والتصنيفات والأدوات والفلاتر على الجوال */
   .memory-spotlight,
   .on-this-day {
     padding: 13px 14px;
@@ -2875,52 +3009,39 @@ footer {
   .archive-toolbar {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
-    margin-bottom: 14px;
+    gap: 8px;
+    margin-bottom: 12px;
   }
   .category-tabs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-bottom: 0;
-  }
-  .category-tabs .cat-btn:first-child {
-    grid-column: 1 / -1;
-  }
-  .cat-btn {
-    padding: 8px 10px;
-    font-size: 0.84rem;
-    text-align: center;
-  }
-  .toolbar-utilities {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    gap: 6px;
+    margin-bottom: 0;
+  }
+  .cat-btn {
+    padding: 6px 11px;
+    font-size: 0.8rem;
+    flex: 1 1 auto;
+    text-align: center;
+  }
+  .toolbar-icon-actions {
+    justify-content: flex-end;
+  }
+  .toolbar-icon-btn {
+    padding: 6px 11px;
+    font-size: 0.8rem;
+  }
+  .toolbar-utilities {
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
   }
   .util-pill-btn {
     padding: 6px 10px;
     font-size: 0.8rem;
-    flex: 1 1 auto;
-    justify-content: center;
-  }
-  .view-toggle {
-    flex: 0 0 auto;
   }
   .view-toggle-btn {
     padding: 5px 10px;
     font-size: 0.8rem;
-  }
-
-  .filters-bar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  .filters-bar #searchInput,
-  .filters-bar #sortFilter {
-    grid-column: 1 / -1;
   }
   .filters-bar input,
   .filters-bar select {
@@ -2928,17 +3049,7 @@ footer {
     font-size: 0.92rem;
   }
 
-  .results-meta {
-    margin-bottom: 14px;
-    gap: 8px;
-  }
-  .results-meta-actions {
-    width: 100%;
-    justify-content: flex-start;
-    gap: 8px;
-  }
-
-  /* تحسين النوافذ المنبثقة والاستوديو والتذييل على الجوال */
+  /* النوافذ المنبثقة والاستوديو والتذييل على الجوال */
   .modal-backdrop {
     padding: 10px;
   }
@@ -2989,6 +3100,9 @@ footer {
     font-size: 0.84rem;
   }
 
+  .filters-bar {
+    grid-template-columns: 1fr;
+  }
   .form-grid, .detail-rows, .private-box {
     grid-template-columns: 1fr;
   }
