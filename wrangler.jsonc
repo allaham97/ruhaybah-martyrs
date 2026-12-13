@@ -1,5 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ruhaybah-martyrs",
-  "pages_build_output_dir": "."
+  "pages_build_output_dir": ".",
+  "kv_namespaces": [
+    {
+      "binding": "NOTIFY_KV",
+      "id": "447dea74df144b1282322f767ae38c08"
+    }
+  ]
 }
