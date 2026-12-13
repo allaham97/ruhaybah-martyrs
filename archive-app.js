@@ -196,6 +196,10 @@ const martyrCategorySelect = document.getElementById("martyrCategory");
 const originTownGroup = document.getElementById("originTownGroup");
 const originTownInput = document.getElementById("originTown");
 const martyrdomPlaceInput = document.getElementById("martyrdomPlace");
+const martyrdomPlaceLabel = document.getElementById("martyrdomPlaceLabel");
+const battleFormGroup = document.getElementById("battleFormGroup");
+const battleInputEl = document.getElementById("battle");
+const causeSelect = document.getElementById("cause");
 
 const detailModal = document.getElementById("detailModal");
 const closeDetailModalBtn = document.getElementById("closeDetailModalBtn");
@@ -390,6 +394,48 @@ function normalizeArabic(text) {
     .toLowerCase();
 }
 
+const CORE_BATTLES = [
+  "معركة الخضوع لله",
+  "معركة السبت الأبيض",
+  "معركة مهين",
+  "معركة المحسا",
+  "معركة القصاص العادل"
+];
+
+function canonicalBattleKey(raw) {
+  let norm = normalizeArabic(raw || "");
+  if (!norm) return "";
+  norm = norm
+    .replace(/^(معركه|معارك|جبهه|غزوه|تحرير|اقتحام)\s+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return norm;
+}
+
+function getBattleDisplayMap(approvedMartyrs) {
+  const groups = new Map();
+  approvedMartyrs.forEach((m) => {
+    const clean = String(m.battle || "").trim();
+    const key = canonicalBattleKey(clean);
+    if (!key) return;
+    if (!groups.has(key)) groups.set(key, new Map());
+    const variants = groups.get(key);
+    variants.set(clean, (variants.get(clean) || 0) + 1);
+  });
+
+  const displayMap = new Map();
+  groups.forEach((variants, key) => {
+    const sorted = Array.from(variants.entries()).sort((a, b) => {
+      const aPref = a[0].startsWith("معركة ") ? 1 : 0;
+      const bPref = b[0].startsWith("معركة ") ? 1 : 0;
+      if (aPref !== bPref) return bPref - aPref;
+      return b[1] - a[1];
+    });
+    displayMap.set(key, sorted[0][0]);
+  });
+  return displayMap;
+}
+
 function extractYear(dateStr) {
   const clean = normalizeDigits(dateStr).trim();
   const match = clean.match(/\b(19|20)\d{2}\b/);
@@ -542,7 +588,28 @@ function syncCategoryFieldVisibility() {
   }
 }
 
+function syncCauseFieldBehavior() {
+  if (!causeSelect || !battleFormGroup || !martyrdomPlaceLabel) return;
+  const isDetained = causeSelect.value === "تحت التعذيب في المعتقل";
+  battleFormGroup.style.display = isDetained ? "none" : "flex";
+  if (isDetained) {
+    if (battleInputEl) battleInputEl.value = "";
+    martyrdomPlaceLabel.textContent = "السجن أو الفرع الأمني *";
+    martyrdomPlaceInput.placeholder = "اختر أو اكتب اسم السجن أو الفرع (مثل: صيدنايا، فرع 215...)";
+    martyrdomPlaceInput.setAttribute("list", "detentionPlacesList");
+  } else {
+    martyrdomPlaceLabel.textContent = "مكان الاستشهاد *";
+    martyrdomPlaceInput.placeholder = "مثال: الرحيبة، القلمون الشرقي، الغوطة...";
+    martyrdomPlaceInput.removeAttribute("list");
+  }
+}
+
 martyrCategorySelect.addEventListener("change", syncCategoryFieldVisibility);
+
+if (causeSelect) {
+  causeSelect.addEventListener("change", syncCauseFieldBehavior);
+  syncCauseFieldBehavior();
+}
 
 categoryButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -680,7 +747,7 @@ function renderMemorySpotlight(approvedMartyrs, forceChange = false) {
     : fallbackSummary;
 
   const shuffleHtml = approvedMartyrs.length > 1
-    ? `<button id="shuffleMemoryBtn" class="memory-shuffle-btn" type="button" title="عرض شهيد آخر من الذاكرة">شهيد آخر ↻</button>`
+    ? `<button id="shuffleMemoryBtn" class="memory-shuffle-btn" type="button" title="عرض سجل آخر من الذاكرة">سجل آخر ↻</button>`
     : "";
 
   memorySpotlight.classList.add("visible");
@@ -690,7 +757,7 @@ function renderMemorySpotlight(approvedMartyrs, forceChange = false) {
     </div>
     <div class="memory-body">
       <div class="memory-top-row">
-        <span class="memory-kicker">شهيد من الذاكرة</span>
+        <span class="memory-kicker">${isFemale(item) ? "شهيدة من الذاكرة" : "شهيد من الذاكرة"}</span>
         ${shuffleHtml}
       </div>
       <div class="memory-name-line">
@@ -727,20 +794,24 @@ function updateToolbarCounts(approvedMartyrs) {
 
   const battlesSet = new Set();
   approvedMartyrs.forEach((item) => {
-    if (item.battle && item.battle.trim()) battlesSet.add(item.battle.trim());
+    const key = canonicalBattleKey(item.battle);
+    if (key) battlesSet.add(key);
   });
   battlesIndexCount.textContent = battlesSet.size;
 }
 
 function buildBattlesSummary(approvedMartyrs) {
+  const displayMap = getBattleDisplayMap(approvedMartyrs);
   const map = new Map();
+
   approvedMartyrs.forEach((item) => {
-    const name = (item.battle || "").trim();
-    if (!name) return;
-    if (!map.has(name)) {
-      map.set(name, { name, count: 0, years: [] });
+    const key = canonicalBattleKey(item.battle);
+    if (!key) return;
+    const displayName = displayMap.get(key) || item.battle.trim();
+    if (!map.has(key)) {
+      map.set(key, { key, name: displayName, count: 0, years: [] });
     }
-    const entry = map.get(name);
+    const entry = map.get(key);
     entry.count += 1;
     const yr = extractYear(item.martyrdomDate);
     if (yr) entry.years.push(Number(yr));
@@ -975,8 +1046,9 @@ function updateStats(approvedMartyrs) {
   const years = [];
 
   approvedMartyrs.forEach((item) => {
-    if (item.battle && item.battle.trim()) {
-      battlesSet.add(item.battle.trim());
+    const key = canonicalBattleKey(item.battle);
+    if (key) {
+      battlesSet.add(key);
     }
     const yr = extractYear(item.martyrdomDate);
     if (yr) years.push(Number(yr));
@@ -1093,14 +1165,10 @@ function populateFilters(approvedMartyrs) {
   const currentYear = yearFilter.value;
   const currentBattle = battleFilter.value;
   const yearsSet = new Set();
-  const battlesSet = new Set();
 
   approvedMartyrs.forEach((item) => {
     const yr = extractYear(item.martyrdomDate);
     if (yr) yearsSet.add(yr);
-    if (item.battle && item.battle.trim()) {
-      battlesSet.add(item.battle.trim());
-    }
   });
 
   const sortedYears = Array.from(yearsSet).sort((a, b) => Number(b) - Number(a));
@@ -1113,7 +1181,8 @@ function populateFilters(approvedMartyrs) {
   });
   if (sortedYears.includes(currentYear)) yearFilter.value = currentYear;
 
-  const sortedBattles = Array.from(battlesSet).sort((a, b) => a.localeCompare(b, "ar"));
+  const displayMap = getBattleDisplayMap(approvedMartyrs);
+  const sortedBattles = Array.from(displayMap.values()).sort((a, b) => a.localeCompare(b, "ar"));
   battleFilter.innerHTML = '<option value="">كل المعارك والجبهات</option>';
   sortedBattles.forEach((b) => {
     const opt = document.createElement("option");
@@ -1121,7 +1190,23 @@ function populateFilters(approvedMartyrs) {
     opt.textContent = b;
     battleFilter.appendChild(opt);
   });
-  if (sortedBattles.includes(currentBattle)) battleFilter.value = currentBattle;
+
+  if (currentBattle) {
+    const matchedDisplay = displayMap.get(canonicalBattleKey(currentBattle));
+    if (matchedDisplay) {
+      battleFilter.value = matchedDisplay;
+    } else if (sortedBattles.includes(currentBattle)) {
+      battleFilter.value = currentBattle;
+    }
+  }
+
+  const knownBattlesList = document.getElementById("knownBattlesList");
+  if (knownBattlesList) {
+    const suggestions = Array.from(new Set([...CORE_BATTLES, ...sortedBattles]));
+    knownBattlesList.innerHTML = suggestions
+      .map((b) => `<option value="${escapeHtml(b)}"></option>`)
+      .join("");
+  }
 }
 
 function renderMartyrs() {
@@ -1130,6 +1215,7 @@ function renderMartyrs() {
   const qNorm = normalizeArabic(searchInput.value);
   const selectedYear = yearFilter.value;
   const selectedBattle = battleFilter.value;
+  const selectedBattleKey = canonicalBattleKey(selectedBattle);
   const sortBy = sortFilter.value;
 
   const hasActiveFilters = Boolean(
@@ -1142,7 +1228,7 @@ function renderMartyrs() {
     const cat = item.category || "native";
     const matchesCat = selectedCategory === "all" || cat === selectedCategory;
     const matchesYear = !selectedYear || extractYear(item.martyrdomDate) === selectedYear;
-    const matchesBattle = !selectedBattle || (item.battle || "").trim() === selectedBattle;
+    const matchesBattle = !selectedBattleKey || canonicalBattleKey(item.battle) === selectedBattleKey;
     const matchesIncomplete = !needsCompletionOnly || needsCompletion(item);
 
     if (!matchesCat || !matchesYear || !matchesBattle || !matchesIncomplete) return false;
@@ -1436,7 +1522,9 @@ function openDetailModal(item, updateUrl = true) {
 
   detailContent.querySelectorAll("[data-filter-battle]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      battleFilter.value = btn.dataset.filterBattle;
+      const rawBattle = btn.dataset.filterBattle;
+      const displayMap = getBattleDisplayMap(allMartyrs);
+      battleFilter.value = displayMap.get(canonicalBattleKey(rawBattle)) || rawBattle;
       visibleLimit = getDefaultPageSize();
       closeDetailModal();
       renderMartyrs();
@@ -1851,6 +1939,7 @@ openAddModalBtn.addEventListener("click", () => {
   submitFeedback.className = "feedback";
   martyrCategorySelect.value = selectedCategory === "guest" ? "guest" : "native";
   syncCategoryFieldVisibility();
+  syncCauseFieldBehavior();
   addModal.classList.add("active");
   updateBodyScrollLock();
   ensureTurnstileWidget("add");
@@ -1862,6 +1951,7 @@ function closeAddModal() {
   clearSelectedPhoto();
   clearDuplicateWarning();
   syncCategoryFieldVisibility();
+  syncCauseFieldBehavior();
   resetTurnstileWidget("add");
   updateBodyScrollLock();
 }
@@ -1964,8 +2054,8 @@ submitMartyrForm.addEventListener("submit", async (e) => {
   const birthDate = normalizeDigits(document.getElementById("birthDate").value).trim();
   const martyrdomDate = normalizeDigits(document.getElementById("martyrdomDate").value).trim();
   const martyrdomPlace = document.getElementById("martyrdomPlace").value.trim();
-  const battle = document.getElementById("battle").value.trim();
   const cause = document.getElementById("cause").value.trim();
+  const battle = cause === "تحت التعذيب في المعتقل" ? "" : document.getElementById("battle").value.trim();
   const verificationSource = document.getElementById("verificationSource").value.trim();
   const story = document.getElementById("story").value.trim();
 
@@ -2054,6 +2144,7 @@ submitMartyrForm.addEventListener("submit", async (e) => {
     clearSelectedPhoto();
     clearDuplicateWarning();
     syncCategoryFieldVisibility();
+    syncCauseFieldBehavior();
     resetTurnstileWidget("add");
   } catch (err) {
     submitFeedback.textContent = "حدث خطأ أثناء إرسال الطلب: " + (err.message || "");
