@@ -1,4 +1,4 @@
-const CACHE_NAME = "ruhaybah-martyrs-v7";
+const CACHE_NAME = "ruhaybah-martyrs-v8";
 const PRECACHE_URLS = [
   "/",
   "/index.html",
