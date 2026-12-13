@@ -7,19 +7,47 @@
   <meta name="description" content="سجل توثيقي مجتمعي لحفظ أسماء وسير شهداء مدينة الرحيبة ومن ارتقى على ثراها." />
   <meta name="theme-color" content="#0c120f" />
 
+  <!-- إعدادات تطبيق الجوال PWA للآيفون والأندرويد -->
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="شهداء الرحيبة" />
+
   <!-- وسوم المشاركة على مواقع التواصل -->
+  <meta property="og:site_name" content="أرشيف شهداء مدينة الرحيبة" />
   <meta property="og:title" content="أرشيف شهداء مدينة الرحيبة" />
   <meta property="og:description" content="سجل توثيقي مجتمعي لحفظ أسماء وسير شهداء مدينة الرحيبة ومن ارتقى على ثراها." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="ar_SY" />
+  <meta property="og:image" content="https://ruhaybah-martyrs.pages.dev/assets/og-default.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="أرشيف شهداء مدينة الرحيبة" />
+  <meta name="twitter:description" content="سجل توثيقي مجتمعي لحفظ أسماء وسير شهداء مدينة الرحيبة ومن ارتقى على ثراها." />
+  <meta name="twitter:image" content="https://ruhaybah-martyrs.pages.dev/assets/og-default.jpg" />
 
   <!-- أيقونة المتصفح بعلم الثورة السورية -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60'%3E%3Crect width='90' height='20' fill='%23007a3d'/%3E%3Crect y='20' width='90' height='20' fill='%23f5f7f5'/%3E%3Crect y='40' width='90' height='20' fill='%23141414'/%3E%3Cg fill='%23c9302c'%3E%3Cpolygon points='22,23.5 23.5,27.9 28.2,28 24.5,30.8 25.8,35.3 22,32.6 18.2,35.3 19.5,30.8 15.8,28 20.5,27.9'/%3E%3Cpolygon points='45,23.5 46.5,27.9 51.2,28 47.5,30.8 48.8,35.3 45,32.6 41.2,35.3 42.5,30.8 38.8,28 43.5,27.9'/%3E%3Cpolygon points='68,23.5 69.5,27.9 74.2,28 70.5,30.8 71.8,35.3 68,32.6 64.2,35.3 65.5,30.8 61.8,28 66.5,27.9'/%3E%3C/g%3E%3C/svg%3E" />
 
-  <!-- الخطوط العربية -->
+  <!-- الخطوط العربية (وزن أعرض قليلاً للقراءة المريحة مع Amiri 400 و700 للسيرة والعنوان) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- تطبيق حجم الخط المحفوظ قبل رسم الصفحة لمنع أي اهتزاز بصري -->
+  <script>
+    (function () {
+      try {
+        var savedScale = localStorage.getItem("ruhaybah_font_scale");
+        if (savedScale === "md" || savedScale === "lg") {
+          document.documentElement.setAttribute("data-font-scale", savedScale);
+        }
+      } catch (e) {}
+    })();
+  </script>
 
   <style>
     :root {
@@ -27,8 +55,8 @@
       --bg-card: #131c17;
       --bg-input: #19241e;
       --border: #25362c;
-      --text-main: #eef3ef;
-      --text-muted: #9eb0a5;
+      --text-main: #f2f7f3;
+      --text-muted: #adc0b6;
       --accent: #c89d42;
       --accent-hover: #d8af56;
       --flag-green: #007a3d;
@@ -48,12 +76,28 @@
       padding: 0;
     }
 
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    html[data-font-scale="md"] {
+      font-size: 18px;
+    }
+
+    html[data-font-scale="lg"] {
+      font-size: 20px;
+    }
+
     body {
       font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+      font-weight: 500;
       background: var(--bg-main);
       color: var(--text-main);
-      line-height: 1.7;
+      line-height: 1.72;
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
 
     .flag-top-bar {
@@ -115,7 +159,8 @@
 
     .brand-text h1 {
       font-family: "Amiri", "IBM Plex Sans Arabic", serif;
-      font-size: 2rem;
+      font-weight: 700;
+      font-size: 2.08rem;
       line-height: 1.25;
       color: var(--accent);
       margin-bottom: 4px;
@@ -123,7 +168,8 @@
 
     .brand-text p {
       color: var(--text-muted);
-      font-size: 0.94rem;
+      font-size: 0.95rem;
+      font-weight: 500;
     }
 
     .header-actions {
@@ -131,6 +177,50 @@
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
+    }
+
+    /* أداة تكبير وتصغير الخط (أ+ / أ-) */
+    .font-size-control {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .font-size-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 6px;
+      min-width: 34px;
+      height: 36px;
+      padding: 0 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .font-size-btn:hover:not(:disabled) {
+      background: rgba(200, 157, 66, 0.14);
+      color: var(--text-main);
+    }
+
+    .font-size-btn.active {
+      background: rgba(200, 157, 66, 0.22);
+      color: var(--accent);
+    }
+
+    .font-size-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
     }
 
     .btn {
@@ -165,10 +255,34 @@
       background: var(--bg-input);
       color: var(--text-main);
       border: 1px solid var(--border);
+      font-weight: 600;
     }
 
     .btn-secondary:hover:not(:disabled) {
       background: #223129;
+    }
+
+    .btn-install {
+      display: none;
+      background: rgba(0, 122, 61, 0.22);
+      color: #93e8b8;
+      border: 1px solid rgba(60, 163, 107, 0.55);
+      font-weight: 700;
+    }
+
+    .btn-install.visible {
+      display: inline-flex;
+    }
+
+    .btn-install:hover:not(:disabled) {
+      background: rgba(0, 122, 61, 0.36);
+    }
+
+    .btn-install svg {
+      width: 17px;
+      height: 17px;
+      fill: currentColor;
+      flex-shrink: 0;
     }
 
     .btn-whatsapp {
@@ -212,15 +326,20 @@
     }
 
     .stat-value {
-      font-size: 1.6rem;
+      font-size: 1.65rem;
       font-weight: 700;
       color: var(--accent);
       margin-bottom: 4px;
+      min-height: 2.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .stat-label {
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: 0.92rem;
+      font-weight: 600;
     }
 
     /* الشريط الزمني البصري */
@@ -247,13 +366,14 @@
     }
 
     .timeline-title {
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       font-weight: 700;
       color: var(--accent);
     }
 
     .timeline-hint {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
+      font-weight: 500;
       color: var(--text-muted);
     }
 
@@ -295,7 +415,7 @@
     }
 
     .t-bar-count {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--accent);
     }
@@ -324,8 +444,8 @@
     }
 
     .t-bar-year {
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.82rem;
+      font-weight: 700;
     }
 
     .on-this-day {
@@ -342,7 +462,7 @@
     }
 
     .on-this-day-title {
-      font-size: 0.98rem;
+      font-size: 1rem;
       font-weight: 700;
       color: var(--accent);
       margin-bottom: 8px;
@@ -360,7 +480,8 @@
       color: var(--text-main);
       border-radius: 999px;
       padding: 6px 14px;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
+      font-weight: 600;
       font-family: inherit;
       cursor: pointer;
       transition: border-color 0.2s ease, background 0.2s ease;
@@ -373,7 +494,7 @@
 
     .otd-chip span {
       color: var(--accent);
-      font-weight: 600;
+      font-weight: 700;
       margin-right: 4px;
     }
 
@@ -390,8 +511,8 @@
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 8px 16px;
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.92rem;
+      font-weight: 700;
       font-family: inherit;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -416,7 +537,8 @@
       padding: 15px 18px;
       margin-bottom: 18px;
       color: var(--text-main);
-      font-size: 0.95rem;
+      font-size: 0.96rem;
+      font-weight: 500;
     }
 
     .guest-banner.visible {
@@ -438,7 +560,8 @@
       gap: 8px;
       margin-bottom: 16px;
       color: var(--text-muted);
-      font-size: 0.86rem;
+      font-size: 0.88rem;
+      font-weight: 600;
     }
 
     .reset-filters-btn {
@@ -446,8 +569,8 @@
       border: none;
       color: var(--accent);
       font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 600;
+      font-size: 0.88rem;
+      font-weight: 700;
       cursor: pointer;
       display: none;
     }
@@ -463,7 +586,8 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px 12px;
-      font-size: 0.94rem;
+      font-size: 0.95rem;
+      font-weight: 500;
       font-family: inherit;
     }
 
@@ -473,8 +597,9 @@
     }
 
     .field-hint {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
+      font-weight: 500;
     }
 
     .martyrs-grid {
@@ -510,7 +635,8 @@
       justify-content: center;
       gap: 10px;
       color: var(--text-muted);
-      font-size: 0.86rem;
+      font-size: 0.88rem;
+      font-weight: 600;
       overflow: hidden;
     }
 
@@ -550,8 +676,8 @@
       background: var(--guest-badge-bg);
       border: 1px solid var(--guest-badge-border);
       color: var(--guest-badge-text);
-      font-size: 0.78rem;
-      font-weight: 600;
+      font-size: 0.8rem;
+      font-weight: 700;
       padding: 2px 9px;
       border-radius: 999px;
     }
@@ -561,27 +687,114 @@
       background: rgba(200, 157, 66, 0.12);
       border: 1px solid rgba(200, 157, 66, 0.35);
       color: #e4c173;
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: 0.77rem;
+      font-weight: 700;
       padding: 2px 9px;
       border-radius: 999px;
     }
 
     .martyr-name {
-      font-size: 1.15rem;
+      font-size: 1.18rem;
       font-weight: 700;
       color: var(--text-main);
     }
 
     .martyr-nickname {
       color: var(--accent);
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.92rem;
+      font-weight: 700;
     }
 
     .martyr-meta {
       color: var(--text-muted);
-      font-size: 0.88rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    /* بطاقات التحميل الهيكلية (Skeleton Cards) بتحريك transform سلس دون اهتزاز */
+    .skeleton-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      pointer-events: none;
+    }
+
+    .skeleton-box {
+      position: relative;
+      overflow: hidden;
+      background: #1a2720;
+    }
+
+    .skeleton-box::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(200, 157, 66, 0.09) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: translateX(-100%);
+      animation: skeletonShimmer 1.45s ease-in-out infinite;
+    }
+
+    @keyframes skeletonShimmer {
+      100% {
+        transform: translateX(100%);
+      }
+    }
+
+    .skeleton-photo {
+      width: 100%;
+      height: 230px;
+    }
+
+    .skeleton-body {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .skeleton-line {
+      height: 14px;
+      border-radius: 6px;
+    }
+
+    .skeleton-line.badge {
+      width: 42%;
+      height: 20px;
+      border-radius: 999px;
+    }
+
+    .skeleton-line.title {
+      width: 78%;
+      height: 22px;
+    }
+
+    .skeleton-line.short {
+      width: 58%;
+    }
+
+    .skeleton-line.medium {
+      width: 68%;
+    }
+
+    .stat-skeleton {
+      width: 64px;
+      height: 24px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .skeleton-box::after {
+        animation: none;
+      }
     }
 
     .load-more-wrap {
@@ -601,6 +814,7 @@
       padding: 36px 20px;
       text-align: center;
       color: var(--text-muted);
+      font-weight: 600;
       grid-column: 1 / -1;
     }
 
@@ -632,6 +846,10 @@
       position: relative;
     }
 
+    .modal-box.modal-compact {
+      max-width: 520px;
+    }
+
     .modal-header {
       display: flex;
       justify-content: space-between;
@@ -643,7 +861,8 @@
     }
 
     .modal-header h2 {
-      font-size: 1.25rem;
+      font-size: 1.28rem;
+      font-weight: 700;
       color: var(--accent);
     }
 
@@ -655,8 +874,58 @@
       width: 34px;
       height: 34px;
       font-size: 1.1rem;
+      font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
+    }
+
+    /* خطوات التثبيت على الآيفون */
+    .ios-steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+
+    .ios-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      font-weight: 500;
+    }
+
+    .ios-step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(200, 157, 66, 0.18);
+      border: 1px solid rgba(200, 157, 66, 0.5);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .ios-share-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(200, 157, 66, 0.16);
+      border: 1px solid rgba(200, 157, 66, 0.4);
+      color: var(--accent);
+      border-radius: 6px;
+      padding: 1px 6px;
+      margin: 0 3px;
+      vertical-align: middle;
     }
 
     .form-grid {
@@ -676,9 +945,9 @@
     }
 
     label {
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       color: var(--text-main);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .private-box {
@@ -694,14 +963,15 @@
 
     .private-box-title {
       grid-column: 1 / -1;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 700;
       color: var(--accent);
     }
 
     .private-box-note {
       grid-column: 1 / -1;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
+      font-weight: 500;
       color: var(--text-muted);
       margin-top: -6px;
     }
@@ -749,7 +1019,8 @@
 
     .feedback {
       margin-top: 12px;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
+      font-weight: 600;
       min-height: 22px;
     }
 
@@ -781,11 +1052,13 @@
     }
 
     .detail-row {
-      font-size: 0.92rem;
+      font-size: 0.94rem;
+      font-weight: 600;
     }
 
     .detail-row span {
       color: var(--text-muted);
+      font-weight: 500;
     }
 
     .filter-link-chip {
@@ -796,7 +1069,7 @@
       padding: 1px 10px;
       font-family: inherit;
       font-size: 0.85rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       transition: background 0.2s ease, border-color 0.2s ease;
     }
@@ -806,12 +1079,19 @@
       border-color: var(--accent);
     }
 
+    /* نص السيرة بخط Amiri الكلاسيكي الوقور بحجم مريح وواضح */
     .detail-story {
       white-space: pre-line;
-      color: var(--text-main);
-      font-size: 0.96rem;
-      line-height: 1.85;
+      font-family: "Amiri", "IBM Plex Sans Arabic", serif;
+      font-weight: 400;
+      color: #f5f9f6;
+      font-size: 1.24rem;
+      line-height: 2.05;
       margin-bottom: 18px;
+      padding: 14px 16px;
+      background: rgba(25, 36, 30, 0.45);
+      border-right: 3px solid var(--accent);
+      border-radius: 8px;
     }
 
     .detail-actions {
@@ -824,7 +1104,8 @@
 
     .share-status {
       width: 100%;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
+      font-weight: 600;
       color: var(--success);
       min-height: 18px;
     }
@@ -835,7 +1116,8 @@
       border-radius: 10px;
       padding: 10px 14px;
       margin-bottom: 14px;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
+      font-weight: 600;
     }
 
     .correction-target-banner strong {
@@ -846,8 +1128,9 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      font-size: 0.94rem;
-      color: #dce6df;
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: #e4ede6;
     }
 
     .methodology-section {
@@ -859,7 +1142,8 @@
 
     .methodology-section h3 {
       color: var(--accent);
-      font-size: 1rem;
+      font-size: 1.04rem;
+      font-weight: 700;
       margin-bottom: 6px;
     }
 
@@ -874,7 +1158,8 @@
       margin-top: 48px;
       text-align: center;
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: 0.92rem;
+      font-weight: 500;
       padding: 22px 16px 12px;
       border-top: 1px solid var(--border);
       display: flex;
@@ -895,8 +1180,8 @@
       border: none;
       color: var(--accent);
       font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.9rem;
+      font-weight: 700;
       cursor: pointer;
       text-decoration: underline;
       text-underline-offset: 4px;
@@ -904,8 +1189,8 @@
 
     .footer-credit {
       color: var(--text-main);
-      font-weight: 600;
-      font-size: 0.93rem;
+      font-weight: 700;
+      font-size: 0.95rem;
     }
 
     .footer-credit span {
@@ -922,8 +1207,8 @@
       text-decoration: none;
       padding: 7px 14px;
       border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.9rem;
+      font-weight: 700;
       transition: background 0.2s ease, transform 0.15s ease;
     }
 
@@ -956,11 +1241,14 @@
 
     @media (max-width: 600px) {
       .brand-text h1 {
-        font-size: 1.65rem;
+        font-size: 1.7rem;
       }
       .brand-flag {
         width: 52px;
         height: 36px;
+      }
+      .header-actions {
+        width: 100%;
       }
       .stats-grid {
         grid-template-columns: 1fr;
@@ -1003,6 +1291,19 @@
       </div>
 
       <div class="header-actions">
+        <div class="font-size-control" role="group" aria-label="التحكم بحجم الخط">
+          <button id="fontDecBtn" class="font-size-btn" type="button" title="تصغير الخط" aria-label="تصغير الخط">أ-</button>
+          <button id="fontResetBtn" class="font-size-btn active" type="button" title="الحجم الافتراضي" aria-label="حجم الخط العادي">أ</button>
+          <button id="fontIncBtn" class="font-size-btn" type="button" title="تكبير الخط" aria-label="تكبير الخط">أ+</button>
+        </div>
+
+        <button id="installAppBtn" class="btn btn-install" type="button" aria-label="تثبيت التطبيق على الجوال">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3a1 1 0 0 1 1 1v9.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 1.4-1.42L11 13.59V4a1 1 0 0 1 1-1zm-7 15a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z" />
+          </svg>
+          <span>تثبيت التطبيق</span>
+        </button>
+
         <button id="openMethodologyBtn" class="btn btn-secondary" type="button">منهجية التوثيق</button>
         <button id="openAddModalBtn" class="btn" type="button">+ إضافة شهيد</button>
       </div>
@@ -1010,19 +1311,19 @@
 
     <section class="stats-grid" aria-label="الإحصائيات">
       <div class="stat-card">
-        <div id="statTotalMartyrs" class="stat-value">0</div>
+        <div id="statTotalMartyrs" class="stat-value"><span class="skeleton-box stat-skeleton" aria-hidden="true"></span></div>
         <div class="stat-label">إجمالي الشهداء الموثّقين</div>
       </div>
       <div class="stat-card">
-        <div id="statGuestMartyrs" class="stat-value">0</div>
+        <div id="statGuestMartyrs" class="stat-value"><span class="skeleton-box stat-skeleton" aria-hidden="true"></span></div>
         <div class="stat-label">شهداء ارتقوا على ثرى الرحيبة</div>
       </div>
       <div class="stat-card">
-        <div id="statBattles" class="stat-value">0</div>
+        <div id="statBattles" class="stat-value"><span class="skeleton-box stat-skeleton" aria-hidden="true"></span></div>
         <div class="stat-label">معارك وجبهات موثّقة</div>
       </div>
       <div class="stat-card">
-        <div id="statYearRange" class="stat-value">-</div>
+        <div id="statYearRange" class="stat-value"><span class="skeleton-box stat-skeleton" aria-hidden="true"></span></div>
         <div class="stat-label">المدى الزمني للتوثيق</div>
       </div>
     </section>
@@ -1075,8 +1376,34 @@
       <button id="resetFiltersBtn" class="reset-filters-btn" type="button">إعادة ضبط الفلاتر</button>
     </div>
 
-    <main id="martyrsContainer" class="martyrs-grid">
-      <div class="empty-box">جاري تحميل السجلات...</div>
+    <main id="martyrsContainer" class="martyrs-grid" aria-busy="true">
+      <div class="skeleton-card" aria-hidden="true">
+        <div class="skeleton-box skeleton-photo"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-box skeleton-line badge"></div>
+          <div class="skeleton-box skeleton-line title"></div>
+          <div class="skeleton-box skeleton-line short"></div>
+          <div class="skeleton-box skeleton-line medium"></div>
+        </div>
+      </div>
+      <div class="skeleton-card" aria-hidden="true">
+        <div class="skeleton-box skeleton-photo"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-box skeleton-line badge"></div>
+          <div class="skeleton-box skeleton-line title"></div>
+          <div class="skeleton-box skeleton-line short"></div>
+          <div class="skeleton-box skeleton-line medium"></div>
+        </div>
+      </div>
+      <div class="skeleton-card" aria-hidden="true">
+        <div class="skeleton-box skeleton-photo"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-box skeleton-line badge"></div>
+          <div class="skeleton-box skeleton-line title"></div>
+          <div class="skeleton-box skeleton-line short"></div>
+          <div class="skeleton-box skeleton-line medium"></div>
+        </div>
+      </div>
     </main>
 
     <div id="loadMoreWrap" class="load-more-wrap">
@@ -1102,6 +1429,44 @@
         <span class="phone-ltr">+963 933 116 322</span>
       </a>
     </footer>
+  </div>
+
+  <!-- نافذة إرشاد التثبيت على الآيفون (iOS Safari) -->
+  <div id="iosInstallModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
+    <div class="modal-box modal-compact">
+      <div class="modal-header">
+        <h2 id="iosInstallTitle">تثبيت الأرشيف على شاشة الآيفون</h2>
+        <button id="closeIosInstallBtn" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
+      </div>
+      <p style="font-size:0.94rem; color:var(--text-muted);">
+        يمكنك إضافة أيقونة <strong>«شهداء الرحيبة»</strong> إلى الشاشة الرئيسية في الآيفون ليفتح معك كتطبيق مستقل بملء الشاشة:
+      </p>
+      <div class="ios-steps-list">
+        <div class="ios-step">
+          <span class="ios-step-num">١</span>
+          <div>
+            اضغط على زر <strong>المشاركة</strong>
+            <span class="ios-share-icon" aria-hidden="true">⬆️</span>
+            الموجود في أسفل متصفح <strong>Safari</strong>.
+          </div>
+        </div>
+        <div class="ios-step">
+          <span class="ios-step-num">٢</span>
+          <div>
+            مرّر القائمة للأسفل واختر <strong>«إضافة إلى الشاشة الرئيسية»</strong> (Add to Home Screen).
+          </div>
+        </div>
+        <div class="ios-step">
+          <span class="ios-step-num">٣</span>
+          <div>
+            اضغط <strong>«إضافة»</strong> في أعلى الشاشة، وستظهر أيقونة الأرشيف بين تطبيقاتك مباشرة.
+          </div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button id="okIosInstallBtn" class="btn btn-sm" type="button">حسناً، فهمت</button>
+      </div>
+    </div>
   </div>
 
   <!-- نافذة إضافة شهيد -->
@@ -1346,7 +1711,89 @@
 
     const martyrsContainer = document.getElementById("martyrsContainer");
 
+    /* === 1. أداة التحكم بحجم الخط (أ- / أ / أ+) === */
+    const FONT_SCALES = ["sm", "md", "lg"];
+    const fontDecBtn = document.getElementById("fontDecBtn");
+    const fontResetBtn = document.getElementById("fontResetBtn");
+    const fontIncBtn = document.getElementById("fontIncBtn");
+
+    function getCurrentFontScale() {
+      const attr = document.documentElement.getAttribute("data-font-scale");
+      return FONT_SCALES.includes(attr) ? attr : "sm";
+    }
+
+    function applyFontScale(scale) {
+      const valid = FONT_SCALES.includes(scale) ? scale : "sm";
+      if (valid === "sm") {
+        document.documentElement.removeAttribute("data-font-scale");
+      } else {
+        document.documentElement.setAttribute("data-font-scale", valid);
+      }
+      try {
+        localStorage.setItem("ruhaybah_font_scale", valid);
+      } catch {}
+
+      const idx = FONT_SCALES.indexOf(valid);
+      fontDecBtn.disabled = idx === 0;
+      fontIncBtn.disabled = idx === FONT_SCALES.length - 1;
+      fontResetBtn.classList.toggle("active", valid === "sm");
+      fontIncBtn.classList.toggle("active", valid === "md" || valid === "lg");
+    }
+
+    fontDecBtn.addEventListener("click", () => {
+      const idx = FONT_SCALES.indexOf(getCurrentFontScale());
+      if (idx > 0) applyFontScale(FONT_SCALES[idx - 1]);
+    });
+
+    fontResetBtn.addEventListener("click", () => applyFontScale("sm"));
+
+    fontIncBtn.addEventListener("click", () => {
+      const idx = FONT_SCALES.indexOf(getCurrentFontScale());
+      if (idx < FONT_SCALES.length - 1) applyFontScale(FONT_SCALES[idx + 1]);
+    });
+
+    applyFontScale(getCurrentFontScale());
+
+    /* === 2. تثبيت التطبيق (PWA) وتسجيل Service Worker === */
+    const installAppBtn = document.getElementById("installAppBtn");
+    const iosInstallModal = document.getElementById("iosInstallModal");
+    const closeIosInstallBtn = document.getElementById("closeIosInstallBtn");
+    const okIosInstallBtn = document.getElementById("okIosInstallBtn");
+
+    let deferredInstallPrompt = null;
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+
+    const isIosDevice =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    if (!isStandalone && isIosDevice) {
+      installAppBtn.classList.add("visible");
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!isStandalone) {
+        installAppBtn.classList.add("visible");
+      }
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      installAppBtn.classList.remove("visible");
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+
     if (!window.FIREBASE_CONFIG || !window.FIREBASE_CONFIG.databaseURL) {
+      martyrsContainer.setAttribute("aria-busy", "false");
       martyrsContainer.innerHTML =
         '<div class="empty-box">تعذّر قراءة إعدادات Firebase من ملف firebase-config.js، يرجى التحقق من الملف.</div>';
       throw new Error("Missing window.FIREBASE_CONFIG");
@@ -1442,6 +1889,47 @@
     const footerMethodologyBtn = document.getElementById("footerMethodologyBtn");
     const closeMethodologyBtn = document.getElementById("closeMethodologyBtn");
 
+    function updateBodyScrollLock() {
+      const anyOpen =
+        addModal.classList.contains("active") ||
+        detailModal.classList.contains("active") ||
+        correctionModal.classList.contains("active") ||
+        methodologyModal.classList.contains("active") ||
+        iosInstallModal.classList.contains("active");
+      document.body.style.overflow = anyOpen ? "hidden" : "";
+    }
+
+    function openIosInstallModal() {
+      iosInstallModal.classList.add("active");
+      updateBodyScrollLock();
+    }
+
+    function closeIosInstallModal() {
+      iosInstallModal.classList.remove("active");
+      updateBodyScrollLock();
+    }
+
+    installAppBtn.addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice.catch(() => null);
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === "accepted") {
+          installAppBtn.classList.remove("visible");
+        }
+        return;
+      }
+      if (isIosDevice) {
+        openIosInstallModal();
+      }
+    });
+
+    closeIosInstallBtn.addEventListener("click", closeIosInstallModal);
+    okIosInstallBtn.addEventListener("click", closeIosInstallModal);
+    iosInstallModal.addEventListener("click", (e) => {
+      if (e.target === iosInstallModal) closeIosInstallModal();
+    });
+
     const placeholderFlagSvg = `
       <div class="photo-placeholder-flag" aria-hidden="true">
         <svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg">
@@ -1530,15 +2018,6 @@
       }
       if (age < 0 || age > 115) return "";
       return `نحو ${age} سنة`;
-    }
-
-    function updateBodyScrollLock() {
-      const anyOpen =
-        addModal.classList.contains("active") ||
-        detailModal.classList.contains("active") ||
-        correctionModal.classList.contains("active") ||
-        methodologyModal.classList.contains("active");
-      document.body.style.overflow = anyOpen ? "hidden" : "";
     }
 
     function loadTurnstileApi() {
@@ -1798,6 +2277,7 @@
     }
 
     function renderMartyrs() {
+      martyrsContainer.setAttribute("aria-busy", "false");
       const qNorm = normalizeArabic(searchInput.value);
       const selectedYear = yearFilter.value;
       const selectedBattle = battleFilter.value;
@@ -1962,7 +2442,6 @@
         </div>
       `;
 
-      // روابط التنقل التفاعلي بالسنة والمعركة
       detailContent.querySelectorAll("[data-filter-year]").forEach((btn) => {
         btn.addEventListener("click", () => {
           yearFilter.value = btn.dataset.filterYear;
@@ -1984,7 +2463,6 @@
         });
       });
 
-      // جلب الصورة الكاملة التراثية إن لم تكن على R2
       if (!item.photoUrl && item.hasPhoto && !photoCache.has(item.id)) {
         fetchFullPhoto(item).then((fullSrc) => {
           if (fullSrc && currentDetailItem && currentDetailItem.id === item.id) {
@@ -2262,7 +2740,7 @@
       ];
 
       ctx.fillStyle = "#dce6df";
-      ctx.font = '500 30px "IBM Plex Sans Arabic", sans-serif';
+      ctx.font = '600 30px "IBM Plex Sans Arabic", sans-serif';
       infoLines.forEach((line, idx) => {
         ctx.fillText(line, 540, boxY + 66 + idx * 62, 820);
       });
@@ -2272,7 +2750,7 @@
       ctx.fillText("نسأل الله أن يتقبله في عليين وأن يرحمه رحمة واسعة", 540, 1184, 920);
 
       ctx.fillStyle = "#9eb0a5";
-      ctx.font = '400 24px "IBM Plex Sans Arabic", sans-serif';
+      ctx.font = '500 24px "IBM Plex Sans Arabic", sans-serif';
       ctx.fillText("سجل توثيقي مجتمعي — أرشيف شهداء مدينة الرحيبة", 540, 1254);
 
       const link = document.createElement("a");
@@ -2419,7 +2897,8 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (correctionModal.classList.contains("active")) closeCorrectionModal();
+        if (iosInstallModal.classList.contains("active")) closeIosInstallModal();
+        else if (correctionModal.classList.contains("active")) closeCorrectionModal();
         else if (methodologyModal.classList.contains("active")) closeMethodologyModal();
         else if (detailModal.classList.contains("active")) closeDetailModal();
         else if (addModal.classList.contains("active")) closeAddModal();
@@ -2692,6 +3171,7 @@
         }
       },
       (error) => {
+        martyrsContainer.setAttribute("aria-busy", "false");
         martyrsContainer.innerHTML = `<div class="empty-box">تعذّر تحميل السجلات: ${escapeHtml(error.message)}</div>`;
       }
     );
