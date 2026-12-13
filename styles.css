@@ -2791,6 +2791,54 @@ footer {
     line-height: 1.65;
   }
 
+  /* الدفعة 3: تحسين النوافذ المنبثقة والاستوديو والتذييل على الجوال */
+  .modal-backdrop {
+    padding: 10px;
+  }
+  .modal-box {
+    padding: 16px;
+    max-height: 92vh;
+    border-radius: 12px;
+  }
+  .modal-header {
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+  }
+  .modal-header h2 {
+    font-size: 1.12rem;
+  }
+  .detail-photo {
+    max-height: 270px;
+  }
+  .detail-story {
+    font-size: 1.12rem;
+    line-height: 1.9;
+    padding: 12px 13px;
+  }
+  .detail-actions .btn {
+    flex: 1 1 auto;
+  }
+  .studio-preview-pane {
+    min-height: 300px;
+    padding: 12px;
+  }
+  .studio-preview-frame {
+    min-height: 240px;
+  }
+  .studio-preview-img {
+    max-height: 340px;
+  }
+  footer {
+    margin-top: 34px;
+    padding: 18px 12px 10px;
+    gap: 8px;
+    font-size: 0.86rem;
+  }
+  .footer-whatsapp {
+    padding: 6px 12px;
+    font-size: 0.84rem;
+  }
+
   .filters-bar {
     grid-template-columns: 1fr;
   }
