@@ -1868,8 +1868,12 @@ function closeMethodologyModal() {
   updateBodyScrollLock();
 }
 
-openMethodologyBtn.addEventListener("click", openMethodologyModal);
-footerMethodologyBtn.addEventListener("click", openMethodologyModal);
+if (openMethodologyBtn) {
+  openMethodologyBtn.addEventListener("click", openMethodologyModal);
+}
+if (footerMethodologyBtn) {
+  footerMethodologyBtn.addEventListener("click", openMethodologyModal);
+}
 closeMethodologyBtn.addEventListener("click", closeMethodologyModal);
 
 closeAddModalBtn.addEventListener("click", closeAddModal);
