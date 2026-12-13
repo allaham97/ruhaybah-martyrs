@@ -129,6 +129,12 @@
       color: var(--text-main);
     }
 
+    .field-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
     input, select, textarea {
       width: 100%;
       background: var(--bg-input);
@@ -980,8 +986,9 @@
           </div>
 
           <div class="form-group">
-            <label for="edMartyrdomDate">تاريخ الاستشهاد *</label>
-            <input id="edMartyrdomDate" type="date" required />
+            <label for="edMartyrdomDate">تاريخ أو سنة الاستشهاد (اختياري)</label>
+            <input id="edMartyrdomDate" type="text" placeholder="مثال: 2013-06-08 أو 2013 (اتركه فارغاً إذا غير محدد)" />
+            <span class="field-hint">يمكن كتابة التاريخ الكامل، أو السنة فقط، أو تركه فارغاً</span>
           </div>
 
           <div class="form-group">
@@ -1526,15 +1533,15 @@
       const fullName = edFullName.value.trim();
       const nickname = edNickname.value.trim();
       const birthDate = normalizeDigits(edBirthDate.value).trim();
-      const martyrdomDate = edMartyrdomDate.value.trim();
+      const martyrdomDate = normalizeDigits(edMartyrdomDate.value).trim();
       const martyrdomPlace = edMartyrdomPlace.value.trim();
       const battle = edBattle.value.trim();
       const cause = edCause.value.trim();
       const verificationSource = edVerificationSource.value.trim();
       const story = edStory.value.trim();
 
-      if (!fullName || !martyrdomDate || !martyrdomPlace) {
-        editorError.textContent = "يرجى تعبئة الحقول المطلوبة: الاسم الثلاثي، تاريخ الاستشهاد، ومكان الاستشهاد.";
+      if (!fullName || !martyrdomPlace) {
+        editorError.textContent = "يرجى تعبئة الحقول المطلوبة: الاسم الثلاثي ومكان الاستشهاد.";
         return null;
       }
 
