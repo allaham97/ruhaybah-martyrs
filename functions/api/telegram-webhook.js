@@ -277,6 +277,60 @@ async function rejectCorrection(env, id) {
   return { ok: true, martyrName: corr.martyrName || "" };
 }
 
+
+async function approvePendingTribute(env, id) {
+  const pending = await fbRequest(env, `pending_tributes/${id}`, "GET");
+  if (!pending) {
+    return { ok: false, notFound: true };
+  }
+
+  const martyrId = String(pending.martyrId || "").trim();
+  if (!martyrId) {
+    return { ok: false, notFound: true };
+  }
+
+  const now = Date.now();
+  const publicTribute = {
+    martyrId,
+    martyrName: pending.martyrName || "",
+    authorName: pending.authorName || "",
+    authorRelation: pending.authorRelation || "",
+    message: pending.message || "",
+    createdAt: pending.createdAt || now,
+    approvedAt: now
+  };
+
+  const updates = {
+    [`martyr_tributes/${martyrId}/${id}`]: publicTribute,
+    [`pending_tributes/${id}`]: null
+  };
+
+  if (pending.submitterContact) {
+    updates[`tribute_private/${id}`] = {
+      martyrId,
+      authorName: pending.authorName || "",
+      submitterContact: pending.submitterContact || "",
+      submittedAt: pending.createdAt || now
+    };
+  }
+
+  await fbRequest(env, "", "PATCH", updates);
+  return { ok: true, martyrId, martyrName: pending.martyrName || "" };
+}
+
+async function rejectPendingTribute(env, id) {
+  const pending = await fbRequest(env, `pending_tributes/${id}`, "GET");
+  if (!pending) {
+    return { ok: false, notFound: true };
+  }
+
+  await fbRequest(env, "", "PATCH", {
+    [`pending_tributes/${id}`]: null
+  });
+
+  return { ok: true, martyrName: pending.martyrName || "" };
+}
+
 function buildMainMenuKeyboard(originUrl) {
   return {
     inline_keyboard: [
@@ -285,6 +339,7 @@ function buildMainMenuKeyboard(originUrl) {
         { text: "✏️ طلبات التصحيح", callback_data: "cmd:corrections" }
       ],
       [
+        { text: "💬 ذكريات معلّقة", callback_data: "cmd:tributes" },
         { text: "📊 إحصائيات الأرشيف", callback_data: "cmd:stats" }
       ],
       [
@@ -296,10 +351,12 @@ function buildMainMenuKeyboard(originUrl) {
 }
 
 async function sendStats(env, chatId, originUrl) {
-  const [martyrs, pending, corrections] = await Promise.all([
+  const [martyrs, pending, corrections, pendingTributes, approvedTributes] = await Promise.all([
     fbRequest(env, "martyrs", "GET"),
     fbRequest(env, "pending_martyrs", "GET"),
-    fbRequest(env, "correction_requests", "GET")
+    fbRequest(env, "correction_requests", "GET"),
+    fbRequest(env, "pending_tributes", "GET"),
+    fbRequest(env, "martyr_tributes", "GET")
   ]);
 
   const martyrsList = Object.values(martyrs || {});
@@ -308,6 +365,14 @@ async function sendStats(env, chatId, originUrl) {
   const natives = total - guests;
   const pendingCount = Object.keys(pending || {}).length;
   const openCorrections = Object.values(corrections || {}).filter((c) => c && c.status !== "resolved").length;
+  const pendingTributesCount = Object.keys(pendingTributes || {}).length;
+
+  let publishedTributesCount = 0;
+  Object.values(approvedTributes || {}).forEach((group) => {
+    if (group && typeof group === "object") {
+      publishedTributesCount += Object.keys(group).length;
+    }
+  });
 
   const text = [
     "<b>📊 إحصائيات أرشيف شهداء مدينة الرحيبة</b>",
@@ -315,9 +380,11 @@ async function sendStats(env, chatId, originUrl) {
     `• إجمالي الشهداء الموثّقين: <b>${total}</b>`,
     `• أبناء مدينة الرحيبة: <b>${natives}</b>`,
     `• ارتقوا على ثرى الرحيبة: <b>${guests}</b>`,
+    `• ذكريات وشهادات منشورة: <b>${publishedTributesCount}</b>`,
     "",
     `• طلبات توثيق معلّقة: <b>${pendingCount}</b>`,
-    `• طلبات تصحيح مفتوحة: <b>${openCorrections}</b>`
+    `• طلبات تصحيح مفتوحة: <b>${openCorrections}</b>`,
+    `• ذكريات بانتظار المراجعة: <b>${pendingTributesCount}</b>`
   ].join("\n");
 
   await tgApi(env, "sendMessage", {
@@ -421,6 +488,66 @@ async function sendCorrectionsList(env, chatId, originUrl) {
   }
 }
 
+
+async function sendPendingTributesList(env, chatId, originUrl) {
+  const tributes = (await fbRequest(env, "pending_tributes", "GET")) || {};
+  const entries = Object.entries(tributes).sort((a, b) => (b[1]?.createdAt || 0) - (a[1]?.createdAt || 0));
+
+  if (entries.length === 0) {
+    await tgApi(env, "sendMessage", {
+      chat_id: chatId,
+      text: "✅ لا توجد كلمات أو ذكريات معلّقة حالياً.",
+      reply_markup: buildMainMenuKeyboard(originUrl)
+    });
+    return;
+  }
+
+  for (const [id, item] of entries.slice(0, 5)) {
+    const martyrPageUrl = item.martyrId
+      ? `${originUrl}/?id=${encodeURIComponent(String(item.martyrId))}`
+      : originUrl;
+
+    const lines = [
+      "<b>💬 ذكرى بانتظار المراجعة</b>",
+      `<b>الشهيد:</b> ${escapeHtml(item.martyrName || "-")}`,
+      `<b>الكاتب:</b> ${escapeHtml(item.authorName || "-")}`,
+      item.authorRelation ? `<b>الصفة:</b> ${escapeHtml(item.authorRelation)}` : "",
+      `
+<b>النص:</b>
+${escapeHtml(String(item.message || "").slice(0, 500))}`
+    ].filter(Boolean);
+
+    await tgApi(env, "sendMessage", {
+      chat_id: chatId,
+      text: lines.join("\n"),
+      parse_mode: "HTML",
+      reply_markup: {
+        inline_keyboard: [
+          [
+            { text: "✅ اعتماد ونشر الذكرى", callback_data: `ap_t:${id}` },
+            { text: "❌ رفض وحذف", callback_data: `rj_t:${id}` }
+          ],
+          [
+            { text: "🌐 صفحة الشهيد", url: martyrPageUrl },
+            { text: "🛡️ لوحة الإدارة", url: `${originUrl}/admin` }
+          ]
+        ]
+      }
+    });
+  }
+
+  if (entries.length > 5) {
+    await tgApi(env, "sendMessage", {
+      chat_id: chatId,
+      text: `يوجد <b>${entries.length - 5}</b> ذكريات معلّقة أخرى في لوحة الإدارة.`,
+      parse_mode: "HTML",
+      reply_markup: {
+        inline_keyboard: [[{ text: "🛡️ فتح لوحة الإدارة", url: `${originUrl}/admin` }]]
+      }
+    });
+  }
+}
+
 async function handleCallbackQuery(env, cb, originUrl) {
   const allowedChatId = String(env.TELEGRAM_CHAT_ID || "");
   const senderId = String(cb.from?.id || "");
@@ -449,6 +576,7 @@ async function handleCallbackQuery(env, cb, originUrl) {
       if (targetId === "stats") await sendStats(env, chatId, originUrl);
       else if (targetId === "pending") await sendPendingList(env, chatId, originUrl);
       else if (targetId === "corrections") await sendCorrectionsList(env, chatId, originUrl);
+      else if (targetId === "tributes") await sendPendingTributesList(env, chatId, originUrl);
       return;
     }
 
@@ -617,6 +745,92 @@ async function handleCallbackQuery(env, cb, originUrl) {
       return;
     }
 
+
+    if (action === "ap_t") {
+      const res = await approvePendingTribute(env, targetId);
+      if (res.notFound) {
+        await answerCallback(env, cb.id, "هذه الذكرى تمت مراجعتها أو حذفها مسبقاً.", true);
+        await tgApi(env, "editMessageReplyMarkup", {
+          chat_id: chatId,
+          message_id: messageId,
+          reply_markup: { inline_keyboard: [[{ text: "🛡️ فتح لوحة الإدارة", url: `${originUrl}/admin` }]] }
+        });
+        return;
+      }
+
+      await answerCallback(env, cb.id, "✅ تم اعتماد ونشر الذكرى في صفحة الشهيد!");
+      await tgApi(env, "editMessageText", {
+        chat_id: chatId,
+        message_id: messageId,
+        text: `${safeOriginalText}\n\n━━━━━━━━━━\n<b>✅ تم اعتماد ونشر الذكرى في صفحة الشهيد</b>`,
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: "🌐 عرض صفحة الشهيد في الموقع", url: `${originUrl}/?id=${encodeURIComponent(res.martyrId)}` }],
+            [{ text: "🛡️ لوحة الإدارة", url: `${originUrl}/admin` }]
+          ]
+        }
+      });
+      return;
+    }
+
+    if (action === "rj_t") {
+      await answerCallback(env, cb.id, "اضغط تأكيد لرفض وحذف الذكرى.");
+      await tgApi(env, "editMessageReplyMarkup", {
+        chat_id: chatId,
+        message_id: messageId,
+        reply_markup: {
+          inline_keyboard: [
+            [
+              { text: "⚠️ تأكيد الرفض والحذف", callback_data: `crj_t:${targetId}` },
+              { text: "↩️ تراجع", callback_data: `can_t:${targetId}` }
+            ]
+          ]
+        }
+      });
+      return;
+    }
+
+    if (action === "can_t") {
+      await answerCallback(env, cb.id, "تم التراجع.");
+      await tgApi(env, "editMessageReplyMarkup", {
+        chat_id: chatId,
+        message_id: messageId,
+        reply_markup: {
+          inline_keyboard: [
+            [
+              { text: "✅ اعتماد ونشر الذكرى", callback_data: `ap_t:${targetId}` },
+              { text: "❌ رفض وحذف", callback_data: `rj_t:${targetId}` }
+            ],
+            [{ text: "🛡️ لوحة الإدارة", url: `${originUrl}/admin` }]
+          ]
+        }
+      });
+      return;
+    }
+
+    if (action === "crj_t") {
+      const res = await rejectPendingTribute(env, targetId);
+      if (res.notFound) {
+        await answerCallback(env, cb.id, "الذكرى محذوفة أو مُراجعة مسبقاً.", true);
+      } else {
+        await answerCallback(env, cb.id, "❌ تم رفض الذكرى وحذفها.");
+      }
+
+      await tgApi(env, "editMessageText", {
+        chat_id: chatId,
+        message_id: messageId,
+        text: `${safeOriginalText}\n\n━━━━━━━━━━\n<b>❌ تم رفض الذكرى وحذفها</b>`,
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+        reply_markup: {
+          inline_keyboard: [[{ text: "🛡️ لوحة الإدارة", url: `${originUrl}/admin` }]]
+        }
+      });
+      return;
+    }
+
     await answerCallback(env, cb.id, "أمر غير مدعوم.");
   } catch (err) {
     await answerCallback(env, cb.id, `تعذّر التنفيذ: ${err.message || "خطأ غير متوقع"}`, true);
@@ -645,6 +859,8 @@ async function handleMessage(env, msg, originUrl) {
       await sendPendingList(env, chatId, originUrl);
     } else if (text === "/corrections" || text === "التصحيحات") {
       await sendCorrectionsList(env, chatId, originUrl);
+    } else if (text === "/tributes" || text === "الذكريات" || text === "ذكريات") {
+      await sendPendingTributesList(env, chatId, originUrl);
     }
   } catch (err) {
     await tgApi(env, "sendMessage", {

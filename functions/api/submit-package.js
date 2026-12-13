@@ -210,6 +210,11 @@ function buildTelegramKeyboard(type, meta, originUrl, photoResult, recordId) {
         { text: "✅ تم التنفيذ", callback_data: `ok_c:${cleanId}` },
         { text: "❌ رفض وحذف", callback_data: `rj_c:${cleanId}` }
       ]);
+    } else if (type === "tribute") {
+      rows.push([
+        { text: "✅ اعتماد ونشر الذكرى", callback_data: `ap_t:${cleanId}` },
+        { text: "❌ رفض وحذف", callback_data: `rj_t:${cleanId}` }
+      ]);
     } else {
       rows.push([
         { text: "✅ اعتماد ونشر", callback_data: `ap_m:${cleanId}` },
@@ -219,9 +224,13 @@ function buildTelegramKeyboard(type, meta, originUrl, photoResult, recordId) {
   }
 
   if (isValidTelegramUrl(originUrl)) {
+    const martyrPageUrl =
+      type === "tribute" && isSafeRecordId(meta.martyrId)
+        ? `${originUrl}/?id=${encodeURIComponent(String(meta.martyrId).trim())}`
+        : originUrl;
     rows.push([
       { text: "🛡️ لوحة الإدارة", url: `${originUrl}/admin` },
-      { text: "🌐 الأرشيف", url: originUrl }
+      { text: type === "tribute" ? "🌐 صفحة الشهيد" : "🌐 الأرشيف", url: martyrPageUrl }
     ]);
 
     if (photoResult && photoResult.photoUrl) {
@@ -322,6 +331,27 @@ function buildCorrectionTelegramLines(meta, hasPhoto) {
   ];
 }
 
+
+function buildTributeTelegramLines(meta) {
+  const authorParts = [
+    `<b>الكاتب:</b> ${escapeHtml(meta.authorName || "-")}`,
+    meta.authorRelation ? `<b>الصفة / القرابة:</b> ${escapeHtml(meta.authorRelation)}` : ""
+  ].filter(Boolean);
+
+  return [
+    "<b>💬 كلمة أو ذكرى جديدة عن شهيد</b>",
+    "أرشيف شهداء مدينة الرحيبة",
+    "",
+    `<b>الشهيد:</b> ${escapeHtml(meta.martyrName || "-")}`,
+    ...authorParts,
+    `
+<b>نص الذكرى:</b>
+${escapeHtml(truncateText(meta.message || "", 650))}`,
+    meta.submitterContact ? `
+<b>تواصل الكاتب (سري):</b> ${escapeHtml(meta.submitterContact)}` : ""
+  ];
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
 
@@ -344,7 +374,12 @@ export async function onRequest(context) {
     return jsonResponse({ ok: false, error: tsCheck.error }, 403);
   }
 
-  const type = body.type === "correction" ? "correction" : "new_martyr";
+  const type =
+    body.type === "correction"
+      ? "correction"
+      : body.type === "tribute"
+        ? "tribute"
+        : "new_martyr";
   const meta = body.meta || {};
   const recordId = String(body.recordId || "").trim();
 
@@ -352,14 +387,22 @@ export async function onRequest(context) {
     if (!String(meta.fullName || "").trim() || !String(meta.martyrdomDate || "").trim() || !String(meta.martyrdomPlace || "").trim()) {
       return jsonResponse({ ok: false, error: "الحقول الأساسية للشهيد ناقصة." }, 400);
     }
-  } else {
+  } else if (type === "correction") {
     if (!String(meta.martyrId || "").trim() || !String(meta.details || "").trim()) {
       return jsonResponse({ ok: false, error: "يرجى كتابة تفاصيل التصحيح المطلوب." }, 400);
+    }
+  } else {
+    const cleanMsg = String(meta.message || "").trim();
+    if (!String(meta.martyrId || "").trim() || !String(meta.authorName || "").trim() || cleanMsg.length < 5) {
+      return jsonResponse({ ok: false, error: "يرجى كتابة الاسم ونص الكلمة أو الذكرى بشكل واضح." }, 400);
+    }
+    if (cleanMsg.length > 1200) {
+      return jsonResponse({ ok: false, error: "نص الذكرى طويل جداً (الحد الأقصى 1200 حرف)." }, 400);
     }
   }
 
   let photoResult = { photoUrl: "", thumbUrl: "", photoKey: "", thumbKey: "", inlineFull: "", inlineThumb: "" };
-  const hasIncomingPhoto = Boolean(body.fullDataUrl);
+  const hasIncomingPhoto = type !== "tribute" && Boolean(body.fullDataUrl);
 
   if (hasIncomingPhoto) {
     try {
@@ -374,7 +417,9 @@ export async function onRequest(context) {
   const tgLines =
     type === "correction"
       ? buildCorrectionTelegramLines(meta, hasIncomingPhoto)
-      : buildNewMartyrTelegramLines(meta, hasIncomingPhoto);
+      : type === "tribute"
+        ? buildTributeTelegramLines(meta)
+        : buildNewMartyrTelegramLines(meta, hasIncomingPhoto);
 
   const replyMarkup = buildTelegramKeyboard(type, meta, originUrl, photoResult, recordId);
   const tgRes = await sendTelegramMessage(env, tgLines, replyMarkup);

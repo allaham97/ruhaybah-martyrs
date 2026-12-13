@@ -2026,6 +2026,112 @@
       display: none;
     }
 
+
+    /* === المرحلة الخامسة: ركن كلمات وذكريات الرفاق والأهل === */
+    .tributes-section {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .tributes-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .tributes-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tributes-count-pill {
+      background: rgba(200, 157, 66, 0.16);
+      border: 1px solid rgba(200, 157, 66, 0.4);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 1px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .tributes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tribute-card {
+      background: rgba(25, 36, 30, 0.72);
+      border: 1px solid var(--border);
+      border-right: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .tribute-message {
+      font-family: "Amiri", "IBM Plex Sans Arabic", serif;
+      font-size: 1.14rem;
+      line-height: 1.9;
+      color: #f3f8f4;
+      white-space: pre-line;
+      margin-bottom: 8px;
+    }
+
+    .tribute-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .tribute-author {
+      font-weight: 700;
+      color: #e4c67d;
+    }
+
+    .tribute-relation {
+      display: inline-block;
+      background: rgba(60, 163, 107, 0.14);
+      border: 1px solid rgba(60, 163, 107, 0.35);
+      color: #8ee5b4;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    .tributes-empty {
+      background: rgba(25, 36, 30, 0.45);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .btn-tribute {
+      background: rgba(200, 157, 66, 0.16);
+      color: #f3d58a;
+      border: 1px solid rgba(200, 157, 66, 0.45);
+    }
+
+    .btn-tribute:hover:not(:disabled) {
+      background: rgba(200, 157, 66, 0.28);
+    }
+
     @media print {
       @page {
         size: A4 portrait;
@@ -2584,6 +2690,37 @@
         border: 0.6pt solid #b5944d;
         display: block;
         margin: 0 auto;
+      }
+
+
+      .print-tributes-section {
+        margin-bottom: 5.5mm;
+      }
+
+      .print-tribute-item {
+        border: 0.7pt solid #dfd7c4;
+        border-right: 2.2pt solid #9a7122;
+        border-radius: 4px;
+        background: #fcfaf5;
+        padding: 3mm 4mm;
+        margin-bottom: 2.5mm;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .print-tribute-msg {
+        font-family: "Amiri", serif;
+        font-size: 11.5pt;
+        line-height: 1.75;
+        color: #1c2721;
+        white-space: pre-line;
+        margin-bottom: 2px;
+      }
+
+      .print-tribute-author {
+        font-size: 8.5pt;
+        color: #5e4b23;
+        font-weight: 700;
       }
 
       .print-booklet-colophon {
@@ -3193,6 +3330,58 @@
     </div>
   </div>
 
+  <!-- نافذة إضافة كلمة أو ذكرى عن الشهيد -->
+  <div id="tributeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tributeModalTitle">
+    <div class="modal-box modal-compact">
+      <div class="modal-header">
+        <h2 id="tributeModalTitle">إضافة كلمة أو ذكرى عن الشهيد</h2>
+        <button id="closeTributeModalBtn" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
+      </div>
+
+      <div id="tributeTargetBanner" class="correction-target-banner"></div>
+
+      <form id="tributeForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="tributeAuthorName">الاسم أو الكنية *</label>
+            <input id="tributeAuthorName" type="text" required maxlength="80" placeholder="مثال: أحمد، أبو سامر..." />
+          </div>
+
+          <div class="form-group">
+            <label for="tributeAuthorRelation">صلة القرابة أو الصفة (اختياري)</label>
+            <input id="tributeAuthorRelation" type="text" maxlength="60" placeholder="مثال: رفيق سلاح، أخوه، صديقه، جاره..." />
+          </div>
+
+          <div class="form-group full">
+            <label for="tributeMessage">الكلمة أو الموقف الذي تذكره عنه *</label>
+            <textarea id="tributeMessage" rows="4" required maxlength="1000" placeholder="اكتب شهادة صادقة، موقفاً عشته معه، أو كلمة وفاء لذكراه..."></textarea>
+            <span class="field-hint">تُراجع جميع الكلمات إدارياً قبل نشرها في صفحة الشهيد (الحد الأقصى 1000 حرف).</span>
+          </div>
+
+          <div class="private-box">
+            <div class="private-box-title">وسيلة تواصل (اختياري — سرية للإدارة فقط)</div>
+            <div class="private-box-note">لا تُنشر للعامة مطلقاً، وتُستخدم فقط إذا احتاجت الإدارة للتأكد من الشهادة.</div>
+            <div class="form-group full">
+              <label for="tributeSubmitterContact">واتساب أو تيليجرام</label>
+              <input id="tributeSubmitterContact" type="text" maxlength="80" placeholder="اختياري" />
+            </div>
+          </div>
+
+          <div id="tributeTurnstileSlot" class="turnstile-slot">
+            <div id="tributeTurnstileContainer"></div>
+          </div>
+        </div>
+
+        <div id="tributeFeedback" class="feedback"></div>
+
+        <div class="form-actions">
+          <button id="cancelTributeBtn" class="btn btn-secondary" type="button">إلغاء</button>
+          <button id="submitTributeBtn" class="btn" type="submit">إرسال الذكرى للمراجعة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- نافذة منهجية التوثيق وسياسة الخصوصية -->
   <div id="methodologyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="methodologyTitle">
     <div class="modal-box">
@@ -3377,6 +3566,7 @@
     const martyrsRef = ref(db, "martyrs");
     const pendingRef = ref(db, "pending_martyrs");
     const correctionsRef = ref(db, "correction_requests");
+    const pendingTributesRef = ref(db, "pending_tributes");
 
     const TURNSTILE_SITE_KEY = String(window.TURNSTILE_SITE_KEY || "").trim();
     const PAGE_SIZE = 24;
@@ -3395,8 +3585,10 @@
     let deepLinkHandled = false;
     let isSubmitting = false;
     let isSubmittingCorrection = false;
+    let isSubmittingTribute = false;
     let currentDetailItem = null;
     let correctionTargetItem = null;
+    let tributeTargetItem = null;
 
     let compressedThumbDataUrl = "";
     let compressedFullDataUrl = "";
@@ -3406,10 +3598,13 @@
     let turnstileLoadedPromise = null;
     let addTurnstileWidgetId = null;
     let corrTurnstileWidgetId = null;
+    let tributeTurnstileWidgetId = null;
     let addTurnstileToken = "";
     let corrTurnstileToken = "";
+    let tributeTurnstileToken = "";
 
     const photoCache = new Map();
+    const tributesCache = new Map();
 
     const searchInput = document.getElementById("searchInput");
     const yearFilter = document.getElementById("yearFilter");
@@ -3512,6 +3707,16 @@
     const corrTurnstileSlot = document.getElementById("corrTurnstileSlot");
     const corrTurnstileContainer = document.getElementById("corrTurnstileContainer");
 
+    const tributeModal = document.getElementById("tributeModal");
+    const closeTributeModalBtn = document.getElementById("closeTributeModalBtn");
+    const cancelTributeBtn = document.getElementById("cancelTributeBtn");
+    const tributeTargetBanner = document.getElementById("tributeTargetBanner");
+    const tributeForm = document.getElementById("tributeForm");
+    const submitTributeBtn = document.getElementById("submitTributeBtn");
+    const tributeFeedback = document.getElementById("tributeFeedback");
+    const tributeTurnstileSlot = document.getElementById("tributeTurnstileSlot");
+    const tributeTurnstileContainer = document.getElementById("tributeTurnstileContainer");
+
     const methodologyModal = document.getElementById("methodologyModal");
     const openMethodologyBtn = document.getElementById("openMethodologyBtn");
     const footerMethodologyBtn = document.getElementById("footerMethodologyBtn");
@@ -3526,7 +3731,8 @@
         iosInstallModal.classList.contains("active") ||
         battlesModal.classList.contains("active") ||
         cardStudioModal.classList.contains("active") ||
-        bookletModal.classList.contains("active");
+        bookletModal.classList.contains("active") ||
+        tributeModal.classList.contains("active");
       document.body.style.overflow = anyOpen ? "hidden" : "";
     }
 
@@ -3670,8 +3876,18 @@
 
     async function ensureTurnstileWidget(kind) {
       if (!TURNSTILE_SITE_KEY) return;
-      const slot = kind === "corr" ? corrTurnstileSlot : addTurnstileSlot;
-      const container = kind === "corr" ? corrTurnstileContainer : addTurnstileContainer;
+      const slot =
+        kind === "corr"
+          ? corrTurnstileSlot
+          : kind === "tribute"
+            ? tributeTurnstileSlot
+            : addTurnstileSlot;
+      const container =
+        kind === "corr"
+          ? corrTurnstileContainer
+          : kind === "tribute"
+            ? tributeTurnstileContainer
+            : addTurnstileContainer;
       slot.classList.add("visible");
 
       const ok = await loadTurnstileApi();
@@ -3690,6 +3906,20 @@
           callback: (token) => { addTurnstileToken = token; },
           "expired-callback": () => { addTurnstileToken = ""; },
           "error-callback": () => { addTurnstileToken = ""; }
+        });
+      } else if (kind === "tribute") {
+        if (tributeTurnstileWidgetId !== null) {
+          tributeTurnstileToken = "";
+          window.turnstile.reset(tributeTurnstileWidgetId);
+          return;
+        }
+        tributeTurnstileWidgetId = window.turnstile.render(container, {
+          sitekey: TURNSTILE_SITE_KEY,
+          theme: "dark",
+          language: "ar",
+          callback: (token) => { tributeTurnstileToken = token; },
+          "expired-callback": () => { tributeTurnstileToken = ""; },
+          "error-callback": () => { tributeTurnstileToken = ""; }
         });
       } else {
         if (corrTurnstileWidgetId !== null) {
@@ -3713,6 +3943,9 @@
       if (kind === "add" && addTurnstileWidgetId !== null) {
         addTurnstileToken = "";
         window.turnstile.reset(addTurnstileWidgetId);
+      } else if (kind === "tribute" && tributeTurnstileWidgetId !== null) {
+        tributeTurnstileToken = "";
+        window.turnstile.reset(tributeTurnstileWidgetId);
       } else if (kind === "corr" && corrTurnstileWidgetId !== null) {
         corrTurnstileToken = "";
         window.turnstile.reset(corrTurnstileWidgetId);
@@ -4525,6 +4758,19 @@
           <button id="openCorrectionBtn" class="btn btn-correction btn-sm" type="button">تصحيح معلومة / إضافة صورة</button>
           <div id="shareStatus" class="share-status"></div>
         </div>
+
+        <section class="tributes-section" aria-label="كلمات وذكريات الرفاق والأهل">
+          <div class="tributes-head">
+            <div class="tributes-title">
+              <span>كلمات وذكريات الرفاق والأهل</span>
+              <span id="detailTributesCount" class="tributes-count-pill">0</span>
+            </div>
+            <button id="openTributeBtn" class="btn btn-tribute btn-sm" type="button">+ أضف كلمة أو ذكرى</button>
+          </div>
+          <div id="detailTributesList" class="tributes-list">
+            <div class="tributes-empty">جاري تحميل الذكريات...</div>
+          </div>
+        </section>
       `;
 
       detailContent.querySelectorAll("[data-filter-year]").forEach((btn) => {
@@ -4608,6 +4854,20 @@
         openCorrectionModal(item);
       });
 
+      const openTributeBtn = document.getElementById("openTributeBtn");
+      if (openTributeBtn) {
+        openTributeBtn.addEventListener("click", () => openTributeModal(item));
+      }
+
+      if (tributesCache.has(item.id)) {
+        renderTributesInDetail(item.id, tributesCache.get(item.id));
+      }
+      fetchMartyrTributes(item.id).then((list) => {
+        if (currentDetailItem && currentDetailItem.id === item.id) {
+          renderTributesInDetail(item.id, list);
+        }
+      });
+
       if (updateUrl) {
         const cleanUrl = new URL(window.location.href);
         cleanUrl.searchParams.set("id", item.id);
@@ -4649,6 +4909,154 @@
       resetTurnstileWidget("corr");
       updateBodyScrollLock();
     }
+
+
+    /* === ركن كلمات وذكريات الرفاق والأهل === */
+    function formatTributeDate(ts) {
+      if (!ts) return "";
+      const d = new Date(Number(ts));
+      if (Number.isNaN(d.getTime())) return "";
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    async function fetchMartyrTributes(martyrId) {
+      try {
+        const snap = await get(ref(db, `martyr_tributes/${martyrId}`));
+        const val = snap.val() || {};
+        const list = Object.entries(val)
+          .map(([id, data]) => ({ id, ...data }))
+          .sort((a, b) => (b.approvedAt || b.createdAt || 0) - (a.approvedAt || a.createdAt || 0));
+        tributesCache.set(martyrId, list);
+        return list;
+      } catch {
+        return tributesCache.get(martyrId) || [];
+      }
+    }
+
+    function renderTributesInDetail(martyrId, list) {
+      const listEl = document.getElementById("detailTributesList");
+      const countEl = document.getElementById("detailTributesCount");
+      if (!listEl || !countEl) return;
+
+      countEl.textContent = list.length;
+      if (!list.length) {
+        listEl.innerHTML =
+          '<div class="tributes-empty">لا توجد كلمات أو ذكريات منشورة بعد — كن أول من يوثّق موقفاً أو كلمة وفاء عن الشهيد.</div>';
+        return;
+      }
+
+      listEl.innerHTML = list
+        .map((t) => {
+          const dateStr = formatTributeDate(t.approvedAt || t.createdAt);
+          return `
+            <article class="tribute-card">
+              <div class="tribute-message">«${escapeHtml(t.message || "")}»</div>
+              <div class="tribute-meta">
+                <div>
+                  <span class="tribute-author">${escapeHtml(t.authorName || "محبّ للشهيد")}</span>
+                  ${t.authorRelation ? `<span class="tribute-relation">${escapeHtml(t.authorRelation)}</span>` : ""}
+                </div>
+                ${dateStr ? `<span>${escapeHtml(dateStr)}</span>` : ""}
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function openTributeModal(item) {
+      tributeTargetItem = item;
+      tributeTargetBanner.innerHTML = `الشهيد: <strong>${escapeHtml(item.fullName)}</strong> ${item.martyrdomDate ? `(${escapeHtml(item.martyrdomDate)})` : ""}`;
+      tributeFeedback.textContent = "";
+      tributeFeedback.className = "feedback";
+      tributeForm.reset();
+      tributeModal.classList.add("active");
+      updateBodyScrollLock();
+      ensureTurnstileWidget("tribute");
+    }
+
+    function closeTributeModal() {
+      tributeModal.classList.remove("active");
+      tributeTargetItem = null;
+      tributeForm.reset();
+      resetTurnstileWidget("tribute");
+      updateBodyScrollLock();
+    }
+
+    closeTributeModalBtn.addEventListener("click", closeTributeModal);
+    cancelTributeBtn.addEventListener("click", closeTributeModal);
+    tributeModal.addEventListener("click", (e) => {
+      if (e.target === tributeModal) closeTributeModal();
+    });
+
+    tributeForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isSubmittingTribute || !tributeTargetItem) return;
+
+      tributeFeedback.textContent = "";
+      tributeFeedback.className = "feedback";
+
+      const authorName = document.getElementById("tributeAuthorName").value.trim();
+      const authorRelation = document.getElementById("tributeAuthorRelation").value.trim();
+      const message = document.getElementById("tributeMessage").value.trim();
+      const submitterContact = document.getElementById("tributeSubmitterContact").value.trim();
+
+      if (!authorName || message.length < 5) {
+        tributeFeedback.textContent = "يرجى كتابة الاسم ونص الكلمة أو الذكرى (5 أحرف على الأقل).";
+        tributeFeedback.className = "feedback error";
+        return;
+      }
+
+      if (TURNSTILE_SITE_KEY && !tributeTurnstileToken) {
+        tributeFeedback.textContent = "يرجى إتمام التحقق الأمني قبل الإرسال.";
+        tributeFeedback.className = "feedback error";
+        return;
+      }
+
+      isSubmittingTribute = true;
+      submitTributeBtn.disabled = true;
+      submitTributeBtn.textContent = "جاري الإرسال...";
+
+      try {
+        const meta = {
+          martyrId: tributeTargetItem.id,
+          martyrName: tributeTargetItem.fullName || "",
+          authorName,
+          authorRelation,
+          message,
+          submitterContact
+        };
+
+        const newRef = push(pendingTributesRef);
+        const tributeId = newRef.key;
+
+        await sendSubmitPackage({
+          type: "tribute",
+          recordId: tributeId,
+          turnstileToken: tributeTurnstileToken,
+          meta
+        });
+
+        await set(newRef, {
+          ...meta,
+          status: "pending",
+          createdAt: Date.now()
+        });
+
+        tributeFeedback.textContent = "تم استلام كلمتك بنجاح، وستظهر في صفحة الشهيد بعد مراجعة الإدارة واعتمادها.";
+        tributeFeedback.className = "feedback success";
+        tributeForm.reset();
+        resetTurnstileWidget("tribute");
+      } catch (err) {
+        tributeFeedback.textContent = "تعذّر إرسال الذكرى: " + (err.message || "");
+        tributeFeedback.className = "feedback error";
+        resetTurnstileWidget("tribute");
+      } finally {
+        isSubmittingTribute = false;
+        submitTributeBtn.disabled = false;
+        submitTributeBtn.textContent = "إرسال الذكرى للمراجعة";
+      }
+    });
 
     function drawStar(ctx, cx, cy, spikes, outerR, innerR, color) {
       let rot = (Math.PI / 2) * 3;
@@ -5833,7 +6241,10 @@
     }
 
     async function printSingleMartyrA4(item, ageText) {
-      const highRes = await fetchFullPhoto(item);
+      const [highRes, tributes] = await Promise.all([
+        fetchFullPhoto(item),
+        fetchMartyrTributes(item.id)
+      ]);
       const directUrl = buildDirectUrl(item.id);
       const qrDataUrl = buildQrDataUrl(directUrl, 240);
       const isGuest = item.category === "guest";
@@ -5919,6 +6330,18 @@
           </div>
 
           ${storyHtml}
+
+          ${tributes && tributes.length ? `
+            <div class="print-tributes-section">
+              <div class="print-section-heading">من كلمات وذكريات الرفاق والأهل (${tributes.length})</div>
+              ${tributes.slice(0, 6).map((t) => `
+                <div class="print-tribute-item">
+                  <div class="print-tribute-msg">«${escapeHtml(t.message || "")}»</div>
+                  <div class="print-tribute-author">— ${escapeHtml(t.authorName || "")}${t.authorRelation ? ` (${escapeHtml(t.authorRelation)})` : ""}</div>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
 
           <div class="print-doc-footer">
             <div class="print-prayer">نسأل الله أن يتقبله في عليين وأن يرحمه رحمة واسعة</div>
@@ -6338,7 +6761,8 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (bookletModal.classList.contains("active")) closeBookletModal();
+        if (tributeModal.classList.contains("active")) closeTributeModal();
+        else if (bookletModal.classList.contains("active")) closeBookletModal();
         else if (cardStudioModal.classList.contains("active")) closeCardStudio();
         else if (iosInstallModal.classList.contains("active")) closeIosInstallModal();
         else if (battlesModal.classList.contains("active")) closeBattlesModal();

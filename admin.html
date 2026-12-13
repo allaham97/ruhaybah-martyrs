@@ -12,7 +12,7 @@
   <!-- الخطوط العربية -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -248,7 +248,7 @@
 
     .mini-stats {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 12px;
       margin-bottom: 18px;
     }
@@ -593,11 +593,207 @@
       border-top: 1px solid var(--border);
     }
 
+
+    /* === المرحلة الخامسة: تبويب الذكريات واستوديو بطاقة الإحصائيات === */
+    .btn-infographic {
+      background: rgba(0, 122, 61, 0.22);
+      color: #93e8b8;
+      border: 1px solid rgba(60, 163, 107, 0.55);
+    }
+
+    .btn-infographic:hover:not(:disabled) {
+      background: rgba(0, 122, 61, 0.36);
+    }
+
+    .subtabs-bar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .subtabs-bar.visible {
+      display: flex;
+    }
+
+    .subtab-btn {
+      background: var(--bg-input);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .subtab-btn.active {
+      background: rgba(200, 157, 66, 0.2);
+      border-color: var(--accent);
+      color: #f3d58a;
+    }
+
+    .record-card.tribute-card-row {
+      grid-template-columns: 1fr auto;
+    }
+
+    .tribute-quote-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-right: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-family: "Amiri", "IBM Plex Sans Arabic", serif;
+      font-size: 1.12rem;
+      line-height: 1.85;
+      color: #eef5f0;
+      white-space: pre-line;
+      margin-top: 6px;
+    }
+
+    .modal-box.modal-studio {
+      max-width: 900px;
+    }
+
+    .studio-layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .studio-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .studio-section-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .studio-options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .studio-theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .studio-opt-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .studio-opt-btn span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .studio-opt-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .studio-opt-btn.active {
+      background: rgba(200, 157, 66, 0.18);
+      border-color: var(--accent);
+      color: #f6dc9b;
+    }
+
+    .studio-check-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .studio-check-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .studio-preview-pane {
+      background: #0a100d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 400px;
+    }
+
+    .studio-preview-img {
+      max-width: 100%;
+      max-height: 520px;
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid rgba(200, 157, 66, 0.35);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      display: block;
+    }
+
+    .studio-actions {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .studio-status {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--success);
+      text-align: center;
+      min-height: 18px;
+    }
+
+    .studio-status.error {
+      color: var(--danger);
+    }
+
     @media (max-width: 920px) {
       .mini-stats {
         grid-template-columns: repeat(2, 1fr);
       }
-      .record-card {
+      .record-card,
+      .record-card.tribute-card-row,
+      .studio-layout {
         grid-template-columns: 1fr;
       }
       .record-thumb {
@@ -678,6 +874,7 @@
 
       <div class="top-actions">
         <button id="directAddBtn" class="btn" type="button">+ إضافة شهيد مباشرة</button>
+        <button id="openStatsCardBtn" class="btn btn-infographic" type="button">📊 بطاقة إحصائيات الأرشيف</button>
         <button id="exportJsonBtn" class="btn btn-secondary" type="button">نسخة احتياطية JSON</button>
         <button id="importJsonBtn" class="btn btn-secondary" type="button">استعادة JSON</button>
         <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;" />
@@ -695,6 +892,10 @@
       <div class="mini-stat">
         <div id="statCorrections" class="mini-stat-val">0</div>
         <div class="mini-stat-lbl">طلبات التصحيح</div>
+      </div>
+      <div class="mini-stat">
+        <div id="statPendingTributes" class="mini-stat-val">0</div>
+        <div class="mini-stat-lbl">ذكريات قيد المراجعة</div>
       </div>
       <div class="mini-stat">
         <div id="statApproved" class="mini-stat-val">0</div>
@@ -716,6 +917,7 @@
       <div class="tabs">
         <button id="pendingTabBtn" class="tab-btn active" type="button">طلبات جديدة (<span id="pendingCount">0</span>)</button>
         <button id="correctionsTabBtn" class="tab-btn" type="button">طلبات التصحيح (<span id="correctionsCount">0</span>)</button>
+        <button id="tributesTabBtn" class="tab-btn" type="button">ذكريات الرفاق (<span id="tributesCount">0</span>)</button>
         <button id="approvedTabBtn" class="tab-btn" type="button">الشهداء المعتمدون (<span id="approvedCount">0</span>)</button>
       </div>
 
@@ -727,6 +929,11 @@
           <option value="guest">ارتقوا على ثرى الرحيبة</option>
         </select>
       </div>
+    </div>
+
+    <div id="tributesSubtabsBar" class="subtabs-bar" role="group" aria-label="تصفية الذكريات">
+      <button id="subPendingTributesBtn" class="subtab-btn active" type="button">بانتظار المراجعة (<span id="subPendingTributesCount">0</span>)</button>
+      <button id="subApprovedTributesBtn" class="subtab-btn" type="button">الذكريات المنشورة (<span id="subApprovedTributesCount">0</span>)</button>
     </div>
 
     <div id="recordsContainer" class="records-list"></div>
@@ -837,6 +1044,77 @@
     </div>
   </div>
 
+  <!-- نافذة توليد بطاقة إحصائيات الأرشيف (إنفوغرافيك) -->
+  <div id="statsCardModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="statsCardModalTitle">
+    <div class="modal-box modal-studio">
+      <div class="modal-header">
+        <h3 id="statsCardModalTitle">بطاقة إحصائيات الأرشيف (إنفوغرافيك للنشر)</h3>
+        <button id="closeStatsCardBtn" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
+      </div>
+
+      <div class="studio-layout">
+        <div class="studio-controls">
+          <div>
+            <div class="studio-section-title">١. مقاس الإنفوغرافيك</div>
+            <div class="studio-options-grid">
+              <button type="button" class="studio-opt-btn active" data-stats-size="post">
+                بوست فيسبوك وإنستغرام
+                <span>1080 × 1350 — مناسب للمنشورات الدورية</span>
+              </button>
+              <button type="button" class="studio-opt-btn" data-stats-size="story">
+                ستوري واتساب وفيسبوك
+                <span>1080 × 1920 — ملء شاشة الجوال</span>
+              </button>
+              <button type="button" class="studio-opt-btn" data-stats-size="square">
+                مربع متوازن
+                <span>1080 × 1080 — لجميع المنصات</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="studio-section-title">٢. نمط التصميم</div>
+            <div class="studio-theme-grid">
+              <button type="button" class="studio-opt-btn active" data-stats-theme="dark">
+                داكن بالذهبي
+                <span>للمنصات</span>
+              </button>
+              <button type="button" class="studio-opt-btn" data-stats-theme="light">
+                فاتح كلاسيكي
+                <span>للطباعة</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="statsCtaInput">عبارة الدعوة للمساهمة أسفل البطاقة</label>
+            <input id="statsCtaInput" type="text" value="ساهم معنا باستكمال الأسماء والصور والسير الموثّقة" />
+          </div>
+
+          <div>
+            <label class="studio-check-row">
+              <input id="statsIncludeChart" type="checkbox" checked />
+              <span>تضمين رسم بياني لأكثر السنوات توثيقاً</span>
+            </label>
+            <label class="studio-check-row">
+              <input id="statsIncludeQr" type="checkbox" checked />
+              <span>تضمين رمز QR لرابط الأرشيف</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="studio-preview-pane">
+          <img id="statsPreviewImg" class="studio-preview-img" src="" alt="معاينة بطاقة إحصائيات الأرشيف" />
+          <div class="studio-actions">
+            <button id="statsShareBtn" class="btn btn-approve" type="button">مشاركة الصورة مباشرة</button>
+            <button id="statsDownloadBtn" class="btn" type="button">تحميل الإنفوغرافيك (PNG)</button>
+          </div>
+          <div id="statsCardStatus" class="studio-status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="firebase-config.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -857,6 +1135,8 @@
     const pendingRef = ref(db, "pending_martyrs");
     const martyrsRef = ref(db, "martyrs");
     const correctionsRef = ref(db, "correction_requests");
+    const pendingTributesRef = ref(db, "pending_tributes");
+    const martyrTributesRef = ref(db, "martyr_tributes");
 
     const loginSection = document.getElementById("loginSection");
     const dashboardSection = document.getElementById("dashboardSection");
@@ -866,14 +1146,36 @@
 
     const pendingTabBtn = document.getElementById("pendingTabBtn");
     const correctionsTabBtn = document.getElementById("correctionsTabBtn");
+    const tributesTabBtn = document.getElementById("tributesTabBtn");
     const approvedTabBtn = document.getElementById("approvedTabBtn");
 
     const pendingCount = document.getElementById("pendingCount");
     const correctionsCount = document.getElementById("correctionsCount");
+    const tributesCount = document.getElementById("tributesCount");
     const approvedCount = document.getElementById("approvedCount");
 
     const statPending = document.getElementById("statPending");
     const statCorrections = document.getElementById("statCorrections");
+    const statPendingTributes = document.getElementById("statPendingTributes");
+
+    const tributesSubtabsBar = document.getElementById("tributesSubtabsBar");
+    const subPendingTributesBtn = document.getElementById("subPendingTributesBtn");
+    const subApprovedTributesBtn = document.getElementById("subApprovedTributesBtn");
+    const subPendingTributesCount = document.getElementById("subPendingTributesCount");
+    const subApprovedTributesCount = document.getElementById("subApprovedTributesCount");
+
+    const openStatsCardBtn = document.getElementById("openStatsCardBtn");
+    const statsCardModal = document.getElementById("statsCardModal");
+    const closeStatsCardBtn = document.getElementById("closeStatsCardBtn");
+    const statsSizeBtns = document.querySelectorAll("[data-stats-size]");
+    const statsThemeBtns = document.querySelectorAll("[data-stats-theme]");
+    const statsCtaInput = document.getElementById("statsCtaInput");
+    const statsIncludeChart = document.getElementById("statsIncludeChart");
+    const statsIncludeQr = document.getElementById("statsIncludeQr");
+    const statsPreviewImg = document.getElementById("statsPreviewImg");
+    const statsShareBtn = document.getElementById("statsShareBtn");
+    const statsDownloadBtn = document.getElementById("statsDownloadBtn");
+    const statsCardStatus = document.getElementById("statsCardStatus");
     const statApproved = document.getElementById("statApproved");
     const statNative = document.getElementById("statNative");
     const statGuest = document.getElementById("statGuest");
@@ -918,11 +1220,16 @@
     const edRemovePhotoBtn = document.getElementById("edRemovePhotoBtn");
 
     let activeTab = "pending";
+    let tributesSubTab = "pending";
     let pendingList = [];
     let correctionsList = [];
+    let pendingTributesList = [];
+    let approvedTributesList = [];
     let approvedList = [];
     let unsubPending = null;
     let unsubCorrections = null;
+    let unsubPendingTributes = null;
+    let unsubApprovedTributes = null;
     let unsubApproved = null;
 
     let editorMode = "create";
@@ -1439,18 +1746,24 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && editorModal.classList.contains("active")) {
-        closeEditor();
+      if (e.key === "Escape") {
+        if (statsCardModal.classList.contains("active")) closeStatsCardModal();
+        else if (editorModal.classList.contains("active")) closeEditor();
       }
     });
 
     function updateSummaryStats() {
       pendingCount.textContent = pendingList.length;
       correctionsCount.textContent = correctionsList.length;
+      tributesCount.textContent = pendingTributesList.length;
       approvedCount.textContent = approvedList.length;
+
+      subPendingTributesCount.textContent = pendingTributesList.length;
+      subApprovedTributesCount.textContent = approvedTributesList.length;
 
       statPending.textContent = pendingList.length;
       statCorrections.textContent = correctionsList.length;
+      statPendingTributes.textContent = pendingTributesList.length;
       statApproved.textContent = approvedList.length;
 
       const guests = approvedList.filter((item) => item.category === "guest").length;
@@ -1559,9 +1872,773 @@
       });
     }
 
+
+    function renderTributesTab() {
+      const qNorm = normalizeArabic(adminSearchInput.value);
+      const source = tributesSubTab === "pending" ? pendingTributesList : approvedTributesList;
+
+      const filtered = source.filter((item) => {
+        if (!qNorm) return true;
+        const searchable = normalizeArabic([
+          item.martyrName,
+          item.authorName,
+          item.authorRelation,
+          item.message
+        ].join(" "));
+        return searchable.includes(qNorm);
+      });
+
+      if (filtered.length === 0) {
+        recordsContainer.innerHTML =
+          tributesSubTab === "pending"
+            ? '<div class="empty-card">لا توجد كلمات أو ذكريات بانتظار المراجعة حالياً.</div>'
+            : '<div class="empty-card">لا توجد ذكريات منشورة مطابقة للبحث حالياً.</div>';
+        return;
+      }
+
+      recordsContainer.innerHTML = filtered
+        .map((item) => {
+          const dateVal = item.approvedAt || item.createdAt;
+          const dateStr = dateVal ? new Date(dateVal).toISOString().slice(0, 10) : "-";
+          const martyrUrl = item.martyrId ? `/?id=${encodeURIComponent(item.martyrId)}` : "/";
+
+          const actionsHtml =
+            tributesSubTab === "pending"
+              ? `
+                <button class="btn btn-approve btn-sm" data-trib-action="approve" data-id="${escapeHtml(item.id)}">اعتماد ونشر</button>
+                <a class="btn btn-secondary btn-sm" href="${martyrUrl}" target="_blank" rel="noopener noreferrer">صفحة الشهيد</a>
+                <button class="btn btn-delete btn-sm" data-trib-action="delete_pending" data-id="${escapeHtml(item.id)}">رفض وحذف</button>
+              `
+              : `
+                <a class="btn btn-secondary btn-sm" href="${martyrUrl}" target="_blank" rel="noopener noreferrer">صفحة الشهيد</a>
+                <button class="btn btn-delete btn-sm" data-trib-action="delete_approved" data-id="${escapeHtml(item.id)}" data-martyr-id="${escapeHtml(item.martyrId || "")}">حذف من الموقع</button>
+              `;
+
+          return `
+            <article class="record-card tribute-card-row">
+              <div class="record-info">
+                <div class="badge-row">
+                  <span class="badge-tag ${tributesSubTab === "pending" ? "badge-native" : ""}">
+                    ${tributesSubTab === "pending" ? "ذكرى قيد المراجعة" : "ذكرى منشورة"}
+                  </span>
+                  ${item.authorRelation ? `<span class="badge-tag badge-r2">${escapeHtml(item.authorRelation)}</span>` : ""}
+                </div>
+                <h3>الشهيد: ${escapeHtml(item.martyrName || "غير محدد")}</h3>
+                <div class="record-meta-grid">
+                  <span>الكاتب: <strong>${escapeHtml(item.authorName || "-")}</strong></span>
+                  <span>التاريخ: <strong>${escapeHtml(dateStr)}</strong></span>
+                </div>
+                <div class="tribute-quote-box">«${escapeHtml(item.message || "")}»</div>
+                ${item.submitterContact ? `<div class="private-info-strip"><strong>تواصل الكاتب (سري):</strong> ${escapeHtml(item.submitterContact)}</div>` : ""}
+              </div>
+
+              <div class="record-actions">
+                ${actionsHtml}
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      recordsContainer.querySelectorAll("button[data-trib-action]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.id;
+          const action = btn.dataset.tribAction;
+
+          if (action === "approve") {
+            const item = pendingTributesList.find((t) => t.id === id);
+            if (!item || !item.martyrId) return;
+            btn.disabled = true;
+            try {
+              const now = Date.now();
+              const updates = {
+                [`martyr_tributes/${item.martyrId}/${id}`]: {
+                  martyrId: item.martyrId,
+                  martyrName: item.martyrName || "",
+                  authorName: item.authorName || "",
+                  authorRelation: item.authorRelation || "",
+                  message: item.message || "",
+                  createdAt: item.createdAt || now,
+                  approvedAt: now
+                },
+                [`pending_tributes/${id}`]: null
+              };
+              if (item.submitterContact) {
+                updates[`tribute_private/${id}`] = {
+                  martyrId: item.martyrId,
+                  authorName: item.authorName || "",
+                  submitterContact: item.submitterContact || "",
+                  submittedAt: item.createdAt || now
+                };
+              }
+              await update(ref(db), updates);
+              showToast(`تم اعتماد ونشر الذكرى في صفحة الشهيد: ${item.martyrName || ""}`);
+            } catch (err) {
+              showToast("تعذّر اعتماد الذكرى: " + (err.message || ""), true);
+              btn.disabled = false;
+            }
+            return;
+          }
+
+          if (action === "delete_pending") {
+            if (!window.confirm("هل تريد رفض وحذف هذه الذكرى المعلّقة؟")) return;
+            btn.disabled = true;
+            try {
+              await remove(ref(db, `pending_tributes/${id}`));
+              showToast("تم رفض الذكرى وحذفها.");
+            } catch (err) {
+              showToast("تعذّر الحذف: " + (err.message || ""), true);
+              btn.disabled = false;
+            }
+            return;
+          }
+
+          if (action === "delete_approved") {
+            const martyrId = btn.dataset.martyrId;
+            if (!martyrId) return;
+            if (!window.confirm("هل تريد حذف هذه الذكرى المنشورة من صفحة الشهيد؟")) return;
+            btn.disabled = true;
+            try {
+              await remove(ref(db, `martyr_tributes/${martyrId}/${id}`));
+              await remove(ref(db, `tribute_private/${id}`));
+              showToast("تم حذف الذكرى من صفحة الشهيد.");
+            } catch (err) {
+              showToast("تعذّر الحذف: " + (err.message || ""), true);
+              btn.disabled = false;
+            }
+          }
+        });
+      });
+    }
+
+    /* === محرّك QR ذاتي + استوديو بطاقة إحصائيات الأرشيف (إنفوغرافيك) === */
+    const QR_GF_EXP = new Uint8Array(512);
+    const QR_GF_LOG = new Uint8Array(256);
+    (() => {
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        QR_GF_EXP[i] = x;
+        QR_GF_LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) QR_GF_EXP[i] = QR_GF_EXP[i - 255];
+    })();
+
+    function qrGfMul(a, b) {
+      if (a === 0 || b === 0) return 0;
+      return QR_GF_EXP[QR_GF_LOG[a] + QR_GF_LOG[b]];
+    }
+
+    function qrRsEncode(data, ecLen) {
+      let poly = [1];
+      for (let i = 0; i < ecLen; i++) {
+        const nxt = new Array(poly.length + 1).fill(0);
+        const root = QR_GF_EXP[i];
+        for (let j = 0; j < poly.length; j++) {
+          nxt[j] ^= poly[j];
+          nxt[j + 1] ^= qrGfMul(poly[j], root);
+        }
+        poly = nxt;
+      }
+      const rem = new Array(ecLen).fill(0);
+      for (let i = 0; i < data.length; i++) {
+        const factor = data[i] ^ rem[0];
+        rem.shift();
+        rem.push(0);
+        if (factor !== 0) {
+          for (let j = 0; j < ecLen; j++) rem[j] ^= qrGfMul(poly[j + 1], factor);
+        }
+      }
+      return rem;
+    }
+
+    const QR_M_SPECS = [
+      [1, 16, 10, [[1, 16]], []],
+      [2, 28, 16, [[1, 28]], [6, 18]],
+      [3, 44, 26, [[1, 44]], [6, 22]],
+      [4, 64, 18, [[2, 32]], [6, 26]],
+      [5, 86, 24, [[2, 43]], [6, 30]],
+      [6, 108, 16, [[4, 27]], [6, 34]],
+      [7, 124, 18, [[4, 31]], [6, 22, 38]],
+      [8, 154, 22, [[2, 38], [2, 39]], [6, 24, 42]],
+      [9, 182, 22, [[3, 36], [2, 37]], [6, 26, 46]],
+      [10, 216, 26, [[4, 43], [1, 44]], [6, 28, 50]]
+    ];
+
+    function qrFormatBits(ecBits, mask) {
+      const data = (ecBits << 3) | mask;
+      let rem = data;
+      for (let i = 0; i < 10; i++) rem = (rem << 1) ^ (((rem >> 9) & 1) * 0x537);
+      return (((data << 10) | rem) ^ 0x5412);
+    }
+
+    function qrVersionBits(ver) {
+      let rem = ver;
+      for (let i = 0; i < 12; i++) rem = (rem << 1) ^ (((rem >> 11) & 1) * 0x1f25);
+      return (ver << 12) | rem;
+    }
+
+    function buildQrMatrix(text) {
+      let raw = Array.from(new TextEncoder().encode(String(text || "")));
+      let spec = null;
+      for (const s of QR_M_SPECS) {
+        const [ver, totalDataCw] = s;
+        const lenBits = ver <= 9 ? 8 : 16;
+        if (raw.length <= Math.floor((totalDataCw * 8 - 4 - lenBits) / 8)) {
+          spec = s;
+          break;
+        }
+      }
+      if (!spec) {
+        raw = raw.slice(0, 210);
+        spec = QR_M_SPECS[QR_M_SPECS.length - 1];
+      }
+
+      const [ver, totalDataCw, ecLen, blocks, aligns] = spec;
+      const size = ver * 4 + 17;
+      const lenBits = ver <= 9 ? 8 : 16;
+      const bits = [];
+      const pushBits = (val, n) => {
+        for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1);
+      };
+
+      pushBits(0b0100, 4);
+      pushBits(raw.length, lenBits);
+      for (const b of raw) pushBits(b, 8);
+      pushBits(0, Math.min(4, totalDataCw * 8 - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const dataCw = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let v = 0;
+        for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+        dataCw.push(v);
+      }
+      const pad = [0xec, 0x11];
+      let pi = 0;
+      while (dataCw.length < totalDataCw) dataCw.push(pad[(pi++) & 1]);
+
+      const dataBlocks = [];
+      const ecBlocks = [];
+      let idx = 0;
+      for (const [count, dcw] of blocks) {
+        for (let k = 0; k < count; k++) {
+          const blk = dataCw.slice(idx, idx + dcw);
+          idx += dcw;
+          dataBlocks.push(blk);
+          ecBlocks.push(qrRsEncode(blk, ecLen));
+        }
+      }
+
+      const finalCw = [];
+      const maxDcw = Math.max(...dataBlocks.map((b) => b.length));
+      for (let i = 0; i < maxDcw; i++) for (const b of dataBlocks) if (i < b.length) finalCw.push(b[i]);
+      for (let i = 0; i < ecLen; i++) for (const b of ecBlocks) finalCw.push(b[i]);
+
+      const mat = Array.from({ length: size }, () => new Uint8Array(size));
+      const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+      const setFunc = (r, c, val) => { mat[r][c] = val ? 1 : 0; isFunc[r][c] = 1; };
+
+      for (const [fr, fc] of [[0, 0], [0, size - 7], [size - 7, 0]]) {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const r = fr + dr, c = fc + dc;
+            if (r >= 0 && r < size && c >= 0 && c < size) {
+              let val = false;
+              if (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) {
+                if (dr === 0 || dr === 6 || dc === 0 || dc === 6) val = true;
+                else if (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4) val = true;
+              }
+              setFunc(r, c, val);
+            }
+          }
+        }
+      }
+      for (const ar of aligns) {
+        for (const ac of aligns) {
+          if (isFunc[ar][ac]) continue;
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) setFunc(ar + dr, ac + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+          }
+        }
+      }
+      for (let i = 8; i < size - 8; i++) {
+        if (!isFunc[6][i]) setFunc(6, i, i % 2 === 0);
+        if (!isFunc[i][6]) setFunc(i, 6, i % 2 === 0);
+      }
+      setFunc(4 * ver + 9, 8, true);
+      for (let i = 0; i < 9; i++) if (i !== 6) { isFunc[8][i] = 1; isFunc[i][8] = 1; }
+      for (let i = 0; i < 8; i++) isFunc[8][size - 1 - i] = 1;
+      for (let i = 0; i < 7; i++) isFunc[size - 1 - i][8] = 1;
+      if (ver >= 7) {
+        const vbits = qrVersionBits(ver);
+        for (let i = 0; i < 18; i++) {
+          const bit = (vbits >> i) & 1;
+          const a = size - 11 + (i % 3), b = Math.floor(i / 3);
+          setFunc(a, b, bit); setFunc(b, a, bit);
+        }
+      }
+
+      const allBits = [];
+      for (const cw of finalCw) for (let i = 7; i >= 0; i--) allBits.push((cw >> i) & 1);
+      let bi = 0, up = true, col = size - 1;
+      while (col > 0) {
+        if (col === 6) col -= 1;
+        for (let k = 0; k < size; k++) {
+          const row = up ? size - 1 - k : k;
+          for (let dc = 0; dc >= -1; dc--) {
+            const c = col + dc;
+            if (!isFunc[row][c]) mat[row][c] = bi < allBits.length ? allBits[bi++] : 0;
+          }
+        }
+        up = !up;
+        col -= 2;
+      }
+
+      const maskCond = (m, r, c) => {
+        if (m === 0) return (r + c) % 2 === 0;
+        if (m === 1) return r % 2 === 0;
+        if (m === 2) return c % 3 === 0;
+        if (m === 3) return (r + c) % 3 === 0;
+        if (m === 4) return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+        if (m === 5) return ((r * c) % 2) + ((r * c) % 3) === 0;
+        if (m === 6) return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+        return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+      };
+      const drawFormat = (grid, mask) => {
+        const fbits = qrFormatBits(0, mask);
+        for (let i = 0; i < 6; i++) grid[i][8] = (fbits >> i) & 1;
+        grid[7][8] = (fbits >> 6) & 1; grid[8][8] = (fbits >> 7) & 1; grid[8][7] = (fbits >> 8) & 1;
+        for (let i = 9; i < 15; i++) grid[8][14 - i] = (fbits >> i) & 1;
+        for (let i = 0; i < 8; i++) grid[8][size - 1 - i] = (fbits >> i) & 1;
+        for (let i = 8; i < 15; i++) grid[size - 15 + i][8] = (fbits >> i) & 1;
+      };
+
+      const cand = mat.map((row) => Uint8Array.from(row));
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) if (!isFunc[r][c] && maskCond(0, r, c)) cand[r][c] ^= 1;
+      }
+      drawFormat(cand, 0);
+      return cand;
+    }
+
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawStar(ctx, cx, cy, spikes, outerR, innerR, color) {
+      let rot = (Math.PI / 2) * 3;
+      const step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function drawSyrianFlag(ctx, x, y, w, h) {
+      ctx.save();
+      ctx.fillStyle = "#007a3d"; ctx.fillRect(x, y, w, h / 3);
+      ctx.fillStyle = "#f5f7f5"; ctx.fillRect(x, y + h / 3, w, h / 3);
+      ctx.fillStyle = "#141414"; ctx.fillRect(x, y + (2 * h) / 3, w, h / 3);
+      const cy = y + h / 2, outerR = h * 0.115, innerR = h * 0.048;
+      drawStar(ctx, x + w * 0.25, cy, 5, outerR, innerR, "#c9302c");
+      drawStar(ctx, x + w * 0.5, cy, 5, outerR, innerR, "#c9302c");
+      drawStar(ctx, x + w * 0.75, cy, 5, outerR, innerR, "#c9302c");
+      ctx.restore();
+    }
+
+    function drawQrOnCanvas(ctx, text, x, y, boxSize, fgColor = "#0c120f", bgColor = "#ffffff") {
+      const grid = buildQrMatrix(text);
+      const n = grid.length;
+      const quiet = 2;
+      const cell = boxSize / (n + quiet * 2);
+      ctx.save();
+      drawRoundedRectPath(ctx, x, y, boxSize, boxSize, 14);
+      ctx.fillStyle = bgColor;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(200, 157, 66, 0.7)";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = fgColor;
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (grid[r][c]) {
+            const rx = Math.floor(x + (c + quiet) * cell);
+            const ry = Math.floor(y + (r + quiet) * cell);
+            const rw = Math.ceil(x + (c + quiet + 1) * cell) - rx;
+            const rh = Math.ceil(y + (r + quiet + 1) * cell) - ry;
+            ctx.fillRect(rx, ry, rw, rh);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    let statsCardSize = "post";
+    let statsCardTheme = "dark";
+    let statsLastCanvas = null;
+
+    async function renderStatsInfographic() {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      const dims = {
+        post: { w: 1080, h: 1350 },
+        story: { w: 1080, h: 1920 },
+        square: { w: 1080, h: 1080 }
+      }[statsCardSize];
+
+      const pal = statsCardTheme === "light"
+        ? {
+            bgTop: "#f9f6ee", bgMid: "#f2ebdc", bgBot: "#ebe2cf",
+            border: "rgba(166, 124, 46, 0.65)", innerBorder: "rgba(166, 124, 46, 0.28)",
+            panelBg: "rgba(255, 253, 248, 0.95)", panelBorder: "rgba(166, 124, 46, 0.34)",
+            title: "#8c651c", textMain: "#18241d", textSub: "#2a3b31", textMuted: "#5a6b61",
+            accent: "#9a7122", greenBg: "rgba(0, 122, 61, 0.1)", greenBorder: "rgba(0, 122, 61, 0.35)",
+            greenText: "#006934", qrFg: "#142019", qrBg: "#ffffff"
+          }
+        : {
+            bgTop: "#0c120f", bgMid: "#132019", bgBot: "#080d0a",
+            border: "rgba(200, 157, 66, 0.52)", innerBorder: "rgba(200, 157, 66, 0.24)",
+            panelBg: "rgba(24, 36, 29, 0.92)", panelBorder: "#293d31",
+            title: "#d8af56", textMain: "#f2f7f3", textSub: "#dbe6de", textMuted: "#9eb3a8",
+            accent: "#c89d42", greenBg: "rgba(0, 122, 61, 0.22)", greenBorder: "rgba(60, 163, 107, 0.55)",
+            greenText: "#80e5ac", qrFg: "#0c120f", qrBg: "#ffffff"
+          };
+
+      const { w, h } = dims;
+      const isStory = statsCardSize === "story";
+      const isSquare = statsCardSize === "square";
+
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.direction = "rtl";
+
+      // الخلفية والإطار
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      bgGrad.addColorStop(0, pal.bgTop);
+      bgGrad.addColorStop(0.55, pal.bgMid);
+      bgGrad.addColorStop(1, pal.bgBot);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = "#007a3d"; ctx.fillRect(0, 0, w, 10);
+      ctx.fillStyle = "#f5f7f5"; ctx.fillRect(0, 10, w, 10);
+      ctx.fillStyle = "#141414"; ctx.fillRect(0, 20, w, 10);
+
+      ctx.strokeStyle = pal.border; ctx.lineWidth = 3;
+      drawRoundedRectPath(ctx, 36, 54, w - 72, h - 90, 24); ctx.stroke();
+      ctx.strokeStyle = pal.innerBorder; ctx.lineWidth = 1.5;
+      drawRoundedRectPath(ctx, 48, 66, w - 96, h - 114, 18); ctx.stroke();
+
+      // علم الثورة والعنوان
+      const flagW = isSquare ? 84 : 100;
+      const flagH = Math.round(flagW * 0.66);
+      const flagY = isSquare ? 80 : (isStory ? 118 : 92);
+      ctx.save();
+      drawRoundedRectPath(ctx, (w - flagW) / 2, flagY, flagW, flagH, 8);
+      ctx.clip();
+      drawSyrianFlag(ctx, (w - flagW) / 2, flagY, flagW, flagH);
+      ctx.restore();
+      ctx.strokeStyle = pal.border; ctx.lineWidth = 2;
+      drawRoundedRectPath(ctx, (w - flagW) / 2, flagY, flagW, flagH, 8); ctx.stroke();
+
+      ctx.textAlign = "center";
+      let curY = flagY + flagH + (isSquare ? 42 : 56);
+      ctx.fillStyle = pal.title;
+      ctx.font = `700 ${isSquare ? 42 : (isStory ? 54 : 46)}px "Amiri", "IBM Plex Sans Arabic", serif`;
+      ctx.fillText("أرشيف شهداء مدينة الرحيبة", w / 2, curY);
+
+      curY += isSquare ? 36 : 44;
+      const badgeStr = `تحديث إحصائي رسمي • ${getDateStamp()}`;
+      ctx.font = `700 ${isSquare ? 22 : 26}px "IBM Plex Sans Arabic", sans-serif`;
+      const bw = Math.min(ctx.measureText(badgeStr).width + 48, w - 160);
+      const bh = isSquare ? 38 : 44;
+      ctx.fillStyle = pal.greenBg;
+      drawRoundedRectPath(ctx, (w - bw) / 2, curY - bh + 10, bw, bh, 999);
+      ctx.fill();
+      ctx.strokeStyle = pal.greenBorder; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = pal.greenText;
+      ctx.fillText(badgeStr, w / 2, curY - 4);
+
+      // حساب الإحصائيات الحية
+      const total = approvedList.length;
+      const guests = approvedList.filter((m) => m.category === "guest").length;
+      const natives = total - guests;
+      const battlesSet = new Set();
+      const yearCounts = new Map();
+      const years = [];
+      let needsHelp = 0;
+
+      approvedList.forEach((m) => {
+        if (m.battle && m.battle.trim()) battlesSet.add(m.battle.trim());
+        const yr = extractYear(m.martyrdomDate);
+        if (yr) {
+          years.push(Number(yr));
+          yearCounts.set(yr, (yearCounts.get(yr) || 0) + 1);
+        }
+        const missingPhoto = !(m.photoUrl || m.thumbUrl || m.thumb || m.photo || m.hasPhoto);
+        const missingStory = !(m.story && String(m.story).trim().length >= 15);
+        if (missingPhoto || missingStory) needsHelp += 1;
+      });
+
+      const rangeText = years.length
+        ? (Math.min(...years) === Math.max(...years) ? `${Math.min(...years)}` : `${Math.min(...years)} – ${Math.max(...years)}`)
+        : "-";
+
+      // شبكة البطاقات الإحصائية (6 بطاقات في صفين × 3 أو 3 صفوف × 2)
+      const statCards = [
+        { val: String(total), lbl: "إجمالي الشهداء الموثّقين" },
+        { val: String(natives), lbl: "أبناء مدينة الرحيبة" },
+        { val: String(guests), lbl: "ارتقوا على ثرى الرحيبة" },
+        { val: String(battlesSet.size), lbl: "معارك وجبهات موثّقة" },
+        { val: rangeText, lbl: "المدى الزمني للتوثيق" },
+        { val: String(needsHelp), lbl: "سجلات بحاجة لصورة أو سيرة" }
+      ];
+
+      const showChart = statsIncludeChart.checked && yearCounts.size > 0;
+      const gridTop = curY + (isSquare ? 28 : (isStory ? 54 : 38));
+      const cols = isStory ? 2 : 3;
+      const rows = Math.ceil(statCards.length / cols);
+      const gap = isSquare ? 14 : 18;
+      const padX = 82;
+      const cardW = Math.floor((w - padX * 2 - gap * (cols - 1)) / cols);
+      const cardH = isStory ? (showChart ? 196 : 240) : (isSquare ? (showChart ? 132 : 176) : (showChart ? 168 : 210));
+
+      statCards.forEach((sc, i) => {
+        const r = Math.floor(i / cols);
+        const c = i % cols;
+        // RTL: ابدأ من اليمين
+        const cx = w - padX - (c + 1) * cardW - c * gap;
+        const cy = gridTop + r * (cardH + gap);
+
+        ctx.fillStyle = pal.panelBg;
+        drawRoundedRectPath(ctx, cx, cy, cardW, cardH, 16);
+        ctx.fill();
+        ctx.strokeStyle = i === 0 ? pal.accent : pal.panelBorder;
+        ctx.lineWidth = i === 0 ? 2.5 : 1.5;
+        ctx.stroke();
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = pal.accent;
+        ctx.font = `700 ${isSquare ? 42 : (isStory ? 56 : 48)}px "IBM Plex Sans Arabic", sans-serif`;
+        ctx.fillText(sc.val, cx + cardW / 2, cy + cardH * 0.5, cardW - 24);
+
+        ctx.fillStyle = pal.textSub;
+        ctx.font = `600 ${isSquare ? 19 : (isStory ? 24 : 21)}px "IBM Plex Sans Arabic", sans-serif`;
+        ctx.fillText(sc.lbl, cx + cardW / 2, cy + cardH * 0.8, cardW - 20);
+      });
+
+      curY = gridTop + rows * cardH + (rows - 1) * gap + (isSquare ? 20 : 30);
+
+      // رسم بياني مصغّر لتوزيع السنوات
+      const footerTop = h - 224;
+      const chartAvailH = footerTop - curY - 22;
+      if (showChart && chartAvailH >= 150) {
+        const chartH = Math.min(isStory ? 340 : (isSquare ? 175 : 240), chartAvailH);
+        ctx.fillStyle = pal.panelBg;
+        drawRoundedRectPath(ctx, padX, curY, w - padX * 2, chartH, 16);
+        ctx.fill();
+        ctx.strokeStyle = pal.panelBorder;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = pal.title;
+        ctx.font = `700 ${isSquare ? 22 : 26}px "IBM Plex Sans Arabic", sans-serif`;
+        ctx.fillText("التوزيع الزمني للشهداء الموثّقين حسب السنوات", w / 2, curY + 38);
+
+        const sortedYears = Array.from(yearCounts.entries())
+          .sort((a, b) => Number(a[0]) - Number(b[0]))
+          .slice(-8);
+        const maxVal = Math.max(...sortedYears.map(([, v]) => v), 1);
+        const barAreaTop = curY + 72;
+        const barAreaBot = curY + chartH - 42;
+        const barMaxH = Math.max(40, barAreaBot - barAreaTop);
+        const slotW = (w - padX * 2 - 60) / sortedYears.length;
+        const barW = Math.min(54, Math.max(24, slotW * 0.52));
+
+        sortedYears.forEach(([yr, cnt], idx) => {
+          const centerX = padX + 30 + idx * slotW + slotW / 2;
+          const bhPx = Math.max(12, Math.round((cnt / maxVal) * barMaxH));
+          const by = barAreaBot - bhPx;
+
+          const grad = ctx.createLinearGradient(0, by, 0, barAreaBot);
+          grad.addColorStop(0, pal.accent);
+          grad.addColorStop(1, "#007a3d");
+          ctx.fillStyle = grad;
+          drawRoundedRectPath(ctx, centerX - barW / 2, by, barW, bhPx, 6);
+          ctx.fill();
+
+          ctx.fillStyle = pal.accent;
+          ctx.font = '700 20px "IBM Plex Sans Arabic", sans-serif';
+          ctx.fillText(String(cnt), centerX, by - 8);
+
+          ctx.fillStyle = pal.textMuted;
+          ctx.font = '700 20px "IBM Plex Sans Arabic", sans-serif';
+          ctx.fillText(yr, centerX, barAreaBot + 26);
+        });
+      }
+
+      // التذييل مع QR وعبارة الدعوة للمساهمة
+      ctx.strokeStyle = pal.innerBorder;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(84, footerTop);
+      ctx.lineTo(w - 84, footerTop);
+      ctx.stroke();
+
+      const ctaText = statsCtaInput.value.trim() || "ساهم معنا باستكمال الأسماء والصور والسير الموثّقة";
+      if (statsIncludeQr.checked) {
+        const qrSize = 136;
+        const qrX = 82;
+        const qrY = footerTop + 20;
+        drawQrOnCanvas(ctx, window.location.origin, qrX, qrY, qrSize, pal.qrFg, pal.qrBg);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = pal.textMuted;
+        ctx.font = '600 18px "IBM Plex Sans Arabic", sans-serif';
+        ctx.fillText("امسح لزيارة الأرشيف", qrX + qrSize / 2, qrY + qrSize + 24, 170);
+
+        const textRight = w - 84;
+        const maxTextW = w - 340;
+        ctx.textAlign = "right";
+        ctx.fillStyle = pal.accent;
+        ctx.font = '700 28px "Amiri", "IBM Plex Sans Arabic", serif';
+        ctx.fillText(ctaText, textRight, footerTop + 66, maxTextW);
+
+        ctx.fillStyle = pal.textSub;
+        ctx.font = '600 23px "IBM Plex Sans Arabic", sans-serif';
+        ctx.fillText("أرشيف شهداء مدينة الرحيبة — مشروع توثيقي مجتمعي", textRight, footerTop + 112, maxTextW);
+
+        ctx.fillStyle = pal.textMuted;
+        ctx.font = '500 20px "IBM Plex Sans Arabic", sans-serif';
+        ctx.fillText("ruhaybah-martyrs.pages.dev", textRight, footerTop + 148, maxTextW);
+      } else {
+        ctx.textAlign = "center";
+        ctx.fillStyle = pal.accent;
+        ctx.font = '700 30px "Amiri", "IBM Plex Sans Arabic", serif';
+        ctx.fillText(ctaText, w / 2, footerTop + 64, w - 160);
+
+        ctx.fillStyle = pal.textSub;
+        ctx.font = '600 24px "IBM Plex Sans Arabic", sans-serif';
+        ctx.fillText("أرشيف شهداء مدينة الرحيبة — مشروع توثيقي مجتمعي", w / 2, footerTop + 114, w - 160);
+
+        ctx.fillStyle = pal.textMuted;
+        ctx.font = '500 21px "IBM Plex Sans Arabic", sans-serif';
+        ctx.fillText("ruhaybah-martyrs.pages.dev", w / 2, footerTop + 150, w - 160);
+      }
+
+      statsLastCanvas = canvas;
+      statsPreviewImg.src = canvas.toDataURL("image/png");
+    }
+
+    function openStatsCardModal() {
+      statsCardStatus.textContent = "";
+      statsCardStatus.className = "studio-status";
+      statsCardModal.classList.add("active");
+      document.body.style.overflow = "hidden";
+      renderStatsInfographic();
+    }
+
+    function closeStatsCardModal() {
+      statsCardModal.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+
+    openStatsCardBtn.addEventListener("click", openStatsCardModal);
+    closeStatsCardBtn.addEventListener("click", closeStatsCardModal);
+    statsCardModal.addEventListener("click", (e) => {
+      if (e.target === statsCardModal) closeStatsCardModal();
+    });
+
+    statsSizeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        statsSizeBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        statsCardSize = btn.dataset.statsSize;
+        renderStatsInfographic();
+      });
+    });
+
+    statsThemeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        statsThemeBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        statsCardTheme = btn.dataset.statsTheme;
+        renderStatsInfographic();
+      });
+    });
+
+    statsCtaInput.addEventListener("input", renderStatsInfographic);
+    statsIncludeChart.addEventListener("change", renderStatsInfographic);
+    statsIncludeQr.addEventListener("change", renderStatsInfographic);
+
+    statsDownloadBtn.addEventListener("click", () => {
+      if (!statsLastCanvas) return;
+      const link = document.createElement("a");
+      link.download = `احصائيات-أرشيف-الرحيبة-${getDateStamp()}-${statsCardSize}.png`;
+      link.href = statsLastCanvas.toDataURL("image/png");
+      link.click();
+      statsCardStatus.textContent = "تم تحميل بطاقة الإحصائيات بنجاح.";
+      statsCardStatus.className = "studio-status";
+    });
+
+    statsShareBtn.addEventListener("click", async () => {
+      if (!statsLastCanvas) return;
+      statsCardStatus.textContent = "";
+      statsCardStatus.className = "studio-status";
+      try {
+        const blob = await new Promise((resolve) => statsLastCanvas.toBlob(resolve, "image/png"));
+        if (!blob) throw new Error("blob_failed");
+        const filename = `احصائيات-أرشيف-الرحيبة-${getDateStamp()}.png`;
+        const file = new File([blob], filename, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: "إحصائيات أرشيف شهداء مدينة الرحيبة",
+            text: `تحديث أرشيف شهداء مدينة الرحيبة (${approvedList.length} شهيداً موثّقاً)\n${window.location.origin}`
+          });
+          statsCardStatus.textContent = "تمت مشاركة بطاقة الإحصائيات بنجاح.";
+          return;
+        }
+        downloadBlob(blob, filename);
+        statsCardStatus.textContent = "تم حفظ الصورة تلقائياً لتتمكن من مشاركتها في فيسبوك أو واتساب.";
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        statsCardStatus.textContent = "تعذّرت المشاركة المباشرة، استخدم زر التحميل.";
+        statsCardStatus.className = "studio-status error";
+      }
+    });
+
     function renderRecords() {
       if (activeTab === "corrections") {
         renderCorrectionsTab();
+        return;
+      }
+      if (activeTab === "tributes") {
+        renderTributesTab();
         return;
       }
 
@@ -1749,24 +2826,31 @@
       exportJsonBtn.disabled = true;
       exportJsonBtn.textContent = "جاري تجهيز النسخة...";
       try {
-        const [approvedPhotosSnap, pendingPhotosSnap, privateSnap] = await Promise.all([
+        const [approvedPhotosSnap, pendingPhotosSnap, privateSnap, martyrTributesSnap, tributePrivateSnap] = await Promise.all([
           get(ref(db, "martyr_photos")),
           get(ref(db, "pending_photos")),
-          get(ref(db, "martyr_private"))
+          get(ref(db, "martyr_private")),
+          get(ref(db, "martyr_tributes")),
+          get(ref(db, "tribute_private"))
         ]);
 
         const backupObj = {
-          version: "v6",
+          version: "v7",
           exportedAt: new Date().toISOString(),
           totalApproved: approvedList.length,
           totalPending: pendingList.length,
           totalCorrections: correctionsList.length,
+          totalPendingTributes: pendingTributesList.length,
+          totalApprovedTributes: approvedTributesList.length,
           martyrs: approvedList,
           martyr_private: privateSnap.val() || {},
           martyr_photos: approvedPhotosSnap.val() || {},
           pending_martyrs: pendingList,
           pending_photos: pendingPhotosSnap.val() || {},
-          correction_requests: correctionsList
+          correction_requests: correctionsList,
+          pending_tributes: pendingTributesList,
+          martyr_tributes: martyrTributesSnap.val() || {},
+          tribute_private: tributePrivateSnap.val() || {}
         };
         const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: "application/json;charset=utf-8" });
         downloadBlob(blob, `ruhaybah-martyrs-backup-${getDateStamp()}.json`);
@@ -1818,6 +2902,9 @@
         const privateMap = parsed.martyr_private && typeof parsed.martyr_private === "object" ? parsed.martyr_private : {};
         const martyrPhotosMap = parsed.martyr_photos && typeof parsed.martyr_photos === "object" ? parsed.martyr_photos : {};
         const pendingPhotosMap = parsed.pending_photos && typeof parsed.pending_photos === "object" ? parsed.pending_photos : {};
+        const pendingTributesMap = listOrMapToMap(parsed.pending_tributes);
+        const martyrTributesMap = parsed.martyr_tributes && typeof parsed.martyr_tributes === "object" ? parsed.martyr_tributes : {};
+        const tributePrivateMap = parsed.tribute_private && typeof parsed.tribute_private === "object" ? parsed.tribute_private : {};
 
         const mCount = Object.keys(martyrsMap).length;
         const pCount = Object.keys(pendingMap).length;
@@ -1847,6 +2934,9 @@
         Object.entries(privateMap).forEach(([k, v]) => { updates[`martyr_private/${k}`] = v; });
         Object.entries(martyrPhotosMap).forEach(([k, v]) => { updates[`martyr_photos/${k}`] = v; });
         Object.entries(pendingPhotosMap).forEach(([k, v]) => { updates[`pending_photos/${k}`] = v; });
+        Object.entries(pendingTributesMap).forEach(([k, v]) => { updates[`pending_tributes/${k}`] = v; });
+        Object.entries(martyrTributesMap).forEach(([k, v]) => { updates[`martyr_tributes/${k}`] = v; });
+        Object.entries(tributePrivateMap).forEach(([k, v]) => { updates[`tribute_private/${k}`] = v; });
 
         await update(ref(db), updates);
         showToast(`تمت استعادة النسخة الاحتياطية بنجاح (${mCount} معتمد، ${pCount} معلّق).`);
@@ -1929,14 +3019,31 @@
       activeTab = tab;
       pendingTabBtn.classList.toggle("active", tab === "pending");
       correctionsTabBtn.classList.toggle("active", tab === "corrections");
+      tributesTabBtn.classList.toggle("active", tab === "tributes");
       approvedTabBtn.classList.toggle("active", tab === "approved");
-      adminCategoryFilter.style.display = tab === "corrections" ? "none" : "block";
+      tributesSubtabsBar.classList.toggle("visible", tab === "tributes");
+      adminCategoryFilter.style.display = (tab === "corrections" || tab === "tributes") ? "none" : "block";
       renderRecords();
     }
 
     pendingTabBtn.addEventListener("click", () => setActiveTab("pending"));
     correctionsTabBtn.addEventListener("click", () => setActiveTab("corrections"));
+    tributesTabBtn.addEventListener("click", () => setActiveTab("tributes"));
     approvedTabBtn.addEventListener("click", () => setActiveTab("approved"));
+
+    subPendingTributesBtn.addEventListener("click", () => {
+      tributesSubTab = "pending";
+      subPendingTributesBtn.classList.add("active");
+      subApprovedTributesBtn.classList.remove("active");
+      renderRecords();
+    });
+
+    subApprovedTributesBtn.addEventListener("click", () => {
+      tributesSubTab = "approved";
+      subApprovedTributesBtn.classList.add("active");
+      subPendingTributesBtn.classList.remove("active");
+      renderRecords();
+    });
 
     adminSearchInput.addEventListener("input", renderRecords);
     adminCategoryFilter.addEventListener("change", renderRecords);
@@ -1944,6 +3051,8 @@
     onAuthStateChanged(auth, (user) => {
       if (unsubPending) { unsubPending(); unsubPending = null; }
       if (unsubCorrections) { unsubCorrections(); unsubCorrections = null; }
+      if (unsubPendingTributes) { unsubPendingTributes(); unsubPendingTributes = null; }
+      if (unsubApprovedTributes) { unsubApprovedTributes(); unsubApprovedTributes = null; }
       if (unsubApproved) { unsubApproved(); unsubApproved = null; }
 
       if (user) {
@@ -1968,6 +3077,32 @@
           if (activeTab === "corrections") renderRecords();
         });
 
+        unsubPendingTributes = onValue(pendingTributesRef, (snap) => {
+          const val = snap.val() || {};
+          pendingTributesList = Object.entries(val)
+            .map(([id, data]) => ({ id, ...data }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          updateSummaryStats();
+          if (activeTab === "tributes" && tributesSubTab === "pending") renderRecords();
+        });
+
+        unsubApprovedTributes = onValue(martyrTributesRef, (snap) => {
+          const val = snap.val() || {};
+          const flat = [];
+          Object.entries(val).forEach(([martyrId, group]) => {
+            if (group && typeof group === "object") {
+              Object.entries(group).forEach(([id, data]) => {
+                if (data && typeof data === "object") {
+                  flat.push({ id, martyrId, ...data });
+                }
+              });
+            }
+          });
+          approvedTributesList = flat.sort((a, b) => (b.approvedAt || b.createdAt || 0) - (a.approvedAt || a.createdAt || 0));
+          updateSummaryStats();
+          if (activeTab === "tributes" && tributesSubTab === "approved") renderRecords();
+        });
+
         unsubApproved = onValue(martyrsRef, (snap) => {
           const val = snap.val() || {};
           approvedList = Object.entries(val)
@@ -1981,6 +3116,8 @@
         dashboardSection.style.display = "none";
         pendingList = [];
         correctionsList = [];
+        pendingTributesList = [];
+        approvedTributesList = [];
         approvedList = [];
       }
     });
