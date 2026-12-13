@@ -1,4 +1,5 @@
 const DEFAULT_DB_URL = "https://ruhaybah-martyrs-default-rtdb.europe-west1.firebasedatabase.app";
+const SUBSCRIBER_TTL_SECONDS = 60 * 60 * 24 * 90; // 90 يوماً
 
 let cachedAccessToken = "";
 let cachedTokenExpiry = 0;
@@ -163,6 +164,79 @@ async function answerCallback(env, callbackQueryId, text, showAlert = false) {
   });
 }
 
+function parseSubscriberStartPayload(rawPayload) {
+  const clean = String(rawPayload || "").trim();
+  if (!clean) return null;
+  const match = clean.match(/^([nct])_([A-Za-z0-9_-]{4,120})$/);
+  if (!match) return null;
+
+  const prefixMap = {
+    n: "new_martyr",
+    c: "correction",
+    t: "tribute"
+  };
+
+  return {
+    key: clean,
+    type: prefixMap[match[1]],
+    recordId: match[2]
+  };
+}
+
+async function handleSubscriberStart(env, msg, startParam, originUrl) {
+  const chatId = String(msg.chat?.id || "");
+  if (!chatId) return;
+
+  if (!env.NOTIFY_KV) {
+    await tgApi(env, "sendMessage", {
+      chat_id: chatId,
+      text: "⚠️ خدمة الإشعارات التلقائية غير مهيأة حالياً في الخادم، يمكنك متابعة الطلب عبر واتساب أو التواصل مع الإدارة."
+    });
+    return;
+  }
+
+  const parsed = parseSubscriberStartPayload(startParam);
+  if (!parsed) {
+    await tgApi(env, "sendMessage", {
+      chat_id: chatId,
+      text: "أهلاً بك في بوت <b>أرشيف شهداء مدينة الرحيبة</b>.\nلتلقي إشعار عند قبول طلبك أو تعديلك، استخدم زر التفعيل في صفحة الأرشيف بعد إرسال الطلب.",
+      parse_mode: "HTML",
+      reply_markup: {
+        inline_keyboard: [[{ text: "🌐 زيارة أرشيف شهداء الرحيبة", url: originUrl }]]
+      }
+    });
+    return;
+  }
+
+  await env.NOTIFY_KV.put(
+    `sub:${parsed.key}`,
+    JSON.stringify({
+      chatId,
+      type: parsed.type,
+      recordId: parsed.recordId,
+      linkedAt: Date.now()
+    }),
+    { expirationTtl: SUBSCRIBER_TTL_SECONDS }
+  );
+
+  const labelMap = {
+    new_martyr: "طلب توثيق شهيد",
+    correction: "طلب تصحيح أو إضافة صورة",
+    tribute: "كلمة أو ذكرى عن شهيد"
+  };
+
+  await tgApi(env, "sendMessage", {
+    chat_id: chatId,
+    text: [
+      "✅ <b>تم تفعيل الإشعار التلقائي بنجاح</b>",
+      "",
+      `تم ربط هذه المحادثة بـ (${escapeHtml(labelMap[parsed.type] || "طلبك")}) في <b>أرشيف شهداء مدينة الرحيبة</b>.`,
+      "سنرسل لك رسالة هنا تلقائياً فور مراجعة الطلب واعتماده أو معالجته."
+    ].join("\n"),
+    parse_mode: "HTML"
+  });
+}
+
 async function deleteR2Photos(env, record) {
   if (!env.PHOTOS_BUCKET || !record) return;
   const keys = [record.photoKey, record.thumbKey].filter(Boolean);
@@ -188,6 +262,7 @@ async function approvePendingMartyr(env, id) {
 
   const publicRecord = {
     category: pending.category === "guest" ? "guest" : "native",
+    gender: pending.gender === "female" ? "female" : "male",
     originTown: pending.originTown || "الرحيبة",
     fullName: pending.fullName || "",
     nickname: pending.nickname || "",
@@ -276,7 +351,6 @@ async function rejectCorrection(env, id) {
 
   return { ok: true, martyrName: corr.martyrName || "" };
 }
-
 
 async function approvePendingTribute(env, id) {
   const pending = await fbRequest(env, `pending_tributes/${id}`, "GET");
@@ -488,7 +562,6 @@ async function sendCorrectionsList(env, chatId, originUrl) {
   }
 }
 
-
 async function sendPendingTributesList(env, chatId, originUrl) {
   const tributes = (await fbRequest(env, "pending_tributes", "GET")) || {};
   const entries = Object.entries(tributes).sort((a, b) => (b[1]?.createdAt || 0) - (a[1]?.createdAt || 0));
@@ -512,9 +585,7 @@ async function sendPendingTributesList(env, chatId, originUrl) {
       `<b>الشهيد:</b> ${escapeHtml(item.martyrName || "-")}`,
       `<b>الكاتب:</b> ${escapeHtml(item.authorName || "-")}`,
       item.authorRelation ? `<b>الصفة:</b> ${escapeHtml(item.authorRelation)}` : "",
-      `
-<b>النص:</b>
-${escapeHtml(String(item.message || "").slice(0, 500))}`
+      `\n<b>النص:</b>\n${escapeHtml(String(item.message || "").slice(0, 500))}`
     ].filter(Boolean);
 
     await tgApi(env, "sendMessage", {
@@ -745,7 +816,6 @@ async function handleCallbackQuery(env, cb, originUrl) {
       return;
     }
 
-
     if (action === "ap_t") {
       const res = await approvePendingTribute(env, targetId);
       if (res.notFound) {
@@ -840,10 +910,23 @@ async function handleCallbackQuery(env, cb, originUrl) {
 async function handleMessage(env, msg, originUrl) {
   const allowedChatId = String(env.TELEGRAM_CHAT_ID || "");
   const chatId = String(msg.chat?.id || "");
-  if (!allowedChatId || chatId !== allowedChatId) return;
+  if (!chatId) return;
 
   const text = String(msg.text || "").trim();
   if (!text) return;
+
+  // استقبال روابط تفعيل إشعارات المساهمين (/start n_... أو c_... أو t_...)
+  if (text.startsWith("/start")) {
+    const parts = text.split(/\s+/);
+    const param = parts[1] || "";
+    if (param || !allowedChatId || chatId !== allowedChatId) {
+      await handleSubscriberStart(env, msg, param, originUrl);
+      return;
+    }
+  }
+
+  // أوامر الإدارة محصورة بحساب المشرف فقط
+  if (!allowedChatId || chatId !== allowedChatId) return;
 
   try {
     if (text === "/start" || text === "/help" || text === "القائمة" || text === "تحكم") {
