@@ -1263,6 +1263,7 @@
     let editorNewThumbDataUrl = "";
     let editorNewFullDataUrl = "";
     let editorAdoptedR2Photo = null;
+    let editorAdoptedInlinePhoto = null;
     let editorPhotoState = "unchanged";
     let toastTimer = null;
 
@@ -1429,6 +1430,7 @@
       editorNewThumbDataUrl = "";
       editorNewFullDataUrl = "";
       editorAdoptedR2Photo = null;
+      editorAdoptedInlinePhoto = null;
       editorPhotoState = "removed";
       edPhotoInput.value = "";
       renderEditorPhotoPreview("");
@@ -1443,6 +1445,7 @@
         editorNewThumbDataUrl = variants.thumb;
         editorNewFullDataUrl = variants.full;
         editorAdoptedR2Photo = null;
+        editorAdoptedInlinePhoto = null;
         editorPhotoState = "new_upload";
         renderEditorPhotoPreview(editorNewThumbDataUrl, "صورة جديدة جاهزة للحفظ");
       } catch {
@@ -1474,6 +1477,7 @@
       editorNewThumbDataUrl = "";
       editorNewFullDataUrl = "";
       editorAdoptedR2Photo = null;
+      editorAdoptedInlinePhoto = null;
       editorPhotoState = "unchanged";
 
       if (correctionNote) {
@@ -1524,6 +1528,37 @@
             editorAdoptedR2Photo.thumbUrl,
             "تم إرفاق الصورة المقترحة من طلب التصحيح (اضغط حفظ لاعتمادها)"
           );
+        } else if (correctionNote && (correctionNote.thumb || correctionNote.hasPhoto)) {
+          editorAdoptedInlinePhoto = {
+            corrId: correctionNote.id,
+            thumb: correctionNote.thumb || "",
+            full: ""
+          };
+          editorPhotoState = "adopted_inline";
+          renderEditorPhotoPreview(
+            correctionNote.thumb || "",
+            "تم إرفاق الصورة المقترحة من طلب التصحيح (اضغط حفظ لاعتمادها)"
+          );
+          get(ref(db, `pending_photos/corr_${correctionNote.id}`))
+            .then((snap) => {
+              const fullVal = snap.val();
+              if (
+                typeof fullVal === "string" &&
+                fullVal &&
+                editorAdoptedInlinePhoto &&
+                editorAdoptedInlinePhoto.corrId === correctionNote.id
+              ) {
+                editorAdoptedInlinePhoto.full = fullVal;
+                if (!editorAdoptedInlinePhoto.thumb) {
+                  editorAdoptedInlinePhoto.thumb = fullVal;
+                  renderEditorPhotoPreview(
+                    fullVal,
+                    "تم إرفاق الصورة المقترحة من طلب التصحيح (اضغط حفظ لاعتمادها)"
+                  );
+                }
+              }
+            })
+            .catch(() => {});
         } else {
           const existingPreview = record.thumbUrl || record.photoUrl || record.thumb || record.photo || "";
           const label = record.photoUrl
@@ -1545,6 +1580,7 @@
       document.body.style.overflow = "";
       editingRecord = null;
       editorAdoptedR2Photo = null;
+      editorAdoptedInlinePhoto = null;
       editorError.textContent = "";
     }
 
@@ -1654,6 +1690,27 @@
           if (editingRecord) {
             keysToDeleteAfterSave = [editingRecord.photoKey, editingRecord.thumbKey].filter(Boolean);
           }
+        } else if (editorPhotoState === "adopted_inline" && editorAdoptedInlinePhoto) {
+          let fullInline = editorAdoptedInlinePhoto.full || "";
+          if (!fullInline && editorAdoptedInlinePhoto.corrId) {
+            try {
+              const snap = await get(ref(db, `pending_photos/corr_${editorAdoptedInlinePhoto.corrId}`));
+              if (typeof snap.val() === "string") fullInline = snap.val();
+            } catch {}
+          }
+          const thumbInline = editorAdoptedInlinePhoto.thumb || fullInline || "";
+          photoFields = {
+            photoUrl: "",
+            thumbUrl: "",
+            photoKey: "",
+            thumbKey: "",
+            thumb: thumbInline,
+            hasPhoto: Boolean(thumbInline || fullInline)
+          };
+          editorAdoptedInlinePhoto.full = fullInline;
+          if (editingRecord) {
+            keysToDeleteAfterSave = [editingRecord.photoKey, editingRecord.thumbKey].filter(Boolean);
+          }
         } else if (editorPhotoState === "removed") {
           if (editingRecord) {
             keysToDeleteAfterSave = [editingRecord.photoKey, editingRecord.thumbKey].filter(Boolean);
@@ -1701,7 +1758,6 @@
               await set(ref(db, `martyr_private/${id}`), { ...privateInfo, savedAt: now });
             }
 
-            // ترحيل الصورة التراثية إن وجدت ولم يكن هناك رابط R2
             if (!photoFields.photoUrl && photoFields.hasPhoto) {
               const legacySnap = await get(ref(db, `pending_photos/${id}`));
               if (legacySnap.val()) {
@@ -1742,6 +1798,8 @@
             await remove(ref(db, `martyr_photos/${id}`));
           } else if (editorPhotoState === "new_upload" && editorNewFullDataUrl) {
             await set(ref(db, `martyr_photos/${id}`), editorNewFullDataUrl);
+          } else if (editorPhotoState === "adopted_inline" && editorAdoptedInlinePhoto && editorAdoptedInlinePhoto.full) {
+            await set(ref(db, `martyr_photos/${id}`), editorAdoptedInlinePhoto.full);
           }
           showToast("تم تحديث بيانات الشهيد بنجاح.");
         }
@@ -1831,7 +1889,7 @@
 
       recordsContainer.innerHTML = filtered
         .map((item) => {
-          const thumbSrc = item.thumbUrl || item.photoUrl || "";
+          const thumbSrc = item.thumbUrl || item.photoUrl || item.thumb || "";
           const thumbHtml = thumbSrc
             ? `<img src="${escapeHtml(thumbSrc)}" alt="صورة مقترحة" loading="lazy" />`
             : "بدون صورة";
@@ -1845,7 +1903,7 @@
               <div class="record-info">
                 <div class="badge-row">
                   <span class="badge-tag badge-native">${escapeHtml(item.correctionType || "تصحيح معلومة")}</span>
-                  ${item.photoUrl ? '<span class="badge-tag badge-r2">صورة مقترحة في R2</span>' : ""}
+                  ${(item.photoUrl || item.thumb || item.hasPhoto) ? '<span class="badge-tag badge-r2">صورة مقترحة</span>' : ""}
                 </div>
                 <h3>الشهيد: ${escapeHtml(item.martyrName || "غير محدد")}</h3>
                 <div class="record-story">${escapeHtml(item.details || "")}</div>
@@ -1882,13 +1940,14 @@
           if (action === "resolve" || action === "delete_with_photo") {
             const confirmMsg =
               action === "delete_with_photo"
-                ? "هل تريد حذف طلب التصحيح وحذف الصورة المقترحة من Cloudflare R2؟ (تأكد من أنك لم تعتمدها للشهيد أولاً)"
+                ? "هل تريد حذف طلب التصحيح وحذف الصورة المقترحة؟ (تأكد من أنك لم تعتمدها للشهيد أولاً)"
                 : "هل تريد إغلاق وإزالة طلب التصحيح هذا بعد معالجته؟";
             if (!window.confirm(confirmMsg)) return;
 
             btn.disabled = true;
             try {
               await remove(ref(db, `correction_requests/${id}`));
+              await remove(ref(db, `pending_photos/corr_${id}`));
               if (action === "delete_with_photo") {
                 await deleteR2Keys([req.photoKey, req.thumbKey]);
               }
