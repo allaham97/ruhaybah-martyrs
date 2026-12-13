@@ -1267,10 +1267,17 @@ function openDetailModal(item, updateUrl = true) {
     ${item.story ? `<div class="detail-story">${escapeHtml(item.story)}</div>` : ""}
 
     <div class="detail-action-groups">
-      <div class="action-group-wrap">
-        <button id="shareMenuTriggerBtn" class="btn btn-sm action-group-trigger" type="button" aria-expanded="false" aria-controls="shareOptionsPopover">
+      <div class="action-group-wrap icon-only-group">
+        <button
+          id="shareMenuTriggerBtn"
+          class="btn btn-sm action-group-trigger icon-only-btn"
+          type="button"
+          aria-label="مشاركة وتصدير"
+          title="مشاركة وتصدير"
+          aria-expanded="false"
+          aria-controls="shareOptionsPopover"
+        >
           ${SHARE_ICON_SVG}
-          <span>مشاركة وتصدير</span>
         </button>
         <div id="shareOptionsPopover" class="action-popover" role="menu">
           <button id="downloadCardBtn" class="action-popover-item primary-item" type="button" role="menuitem">
@@ -1296,24 +1303,31 @@ function openDetailModal(item, updateUrl = true) {
         </div>
       </div>
 
-      <div class="action-group-wrap">
-        <button id="editMenuTriggerBtn" class="btn btn-secondary btn-sm action-group-trigger" type="button" aria-expanded="false" aria-controls="editOptionsPopover">
+      <div class="action-group-wrap icon-only-group">
+        <button
+          id="editMenuTriggerBtn"
+          class="btn btn-secondary btn-sm action-group-trigger icon-only-btn"
+          type="button"
+          aria-label="تصحيح معلومة أو إضافة صورة"
+          title="تصحيح معلومة أو إضافة صورة"
+          aria-expanded="false"
+          aria-controls="editOptionsPopover"
+        >
           ${EDIT_ICON_SVG}
-          <span>تعديل / إضافة</span>
         </button>
         <div id="editOptionsPopover" class="action-popover" role="menu">
           <button id="openCorrectionBtn" class="action-popover-item primary-item" type="button" role="menuitem">
             <span>تصحيح معلومة أو إضافة صورة</span>
             <span>✎</span>
           </button>
-          <button id="openTributeBtn" class="action-popover-item" type="button" role="menuitem">
-            <span>إضافة كلمة أو ذكرى من رفيق أو أهل</span>
-            <span>+</span>
-          </button>
         </div>
       </div>
 
-      <div id="shareStatus" class="share-status" style="grid-column:1 / -1;"></div>
+      <button id="openTributeBtn" class="btn btn-tribute btn-sm detail-tribute-inline-btn" type="button">
+        + أضف كلمة أو ذكرى
+      </button>
+
+      <div id="shareStatus" class="share-status" style="width:100%;"></div>
     </div>
 
     <section class="tributes-section" aria-label="كلمات وذكريات الرفاق والأهل">
