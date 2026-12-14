@@ -1,7 +1,7 @@
 /* === النواة الرئيسية لأرشيف شهداء مدينة الرحيبة === */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getDatabase, ref, onValue, get, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase, ref, onValue, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { initStudioAndExport } from "/studio-export.js";
 import {
   CORE_BATTLES,
@@ -25,7 +25,9 @@ import {
   truncateText,
   getTodayArabicLabel,
   formatTributeDate,
-  buildDirectUrl
+  buildDirectUrl,
+  debounce,
+  activateFocusTrap
 } from "/archive-utils.js";
 import { initArchiveForms } from "/archive-forms.js";
 
@@ -143,6 +145,11 @@ let currentDetailItem = null;
 let currentOtdMatches = [];
 let currentFilteredMartyrs = [];
 
+let releaseDetailTrap = null;
+let releaseBattlesTrap = null;
+let releaseMethodTrap = null;
+let releaseIosTrap = null;
+
 const photoCache = new Map();
 const tributesCache = new Map();
 
@@ -191,7 +198,6 @@ const detailName = document.getElementById("detailName");
 const detailContent = document.getElementById("detailContent");
 
 const methodologyModal = document.getElementById("methodologyModal");
-const openMethodologyBtn = document.getElementById("openMethodologyBtn");
 const footerMethodologyBtn = document.getElementById("footerMethodologyBtn");
 const closeMethodologyBtn = document.getElementById("closeMethodologyBtn");
 
@@ -289,10 +295,12 @@ function updateBodyScrollLock() {
 function openIosInstallModal() {
   iosInstallModal.classList.add("active");
   updateBodyScrollLock();
+  releaseIosTrap = activateFocusTrap(iosInstallModal);
 }
 
 function closeIosInstallModal() {
   iosInstallModal.classList.remove("active");
+  if (releaseIosTrap) { releaseIosTrap(); releaseIosTrap = null; }
   updateBodyScrollLock();
 }
 
@@ -409,7 +417,7 @@ function renderMemorySpotlight(approvedMartyrs, forceChange = false) {
   currentSpotlightId = item.id;
   const thumbSrc = item.thumbUrl || item.photoUrl || item.thumb || item.photo || "";
   const thumbInner = thumbSrc
-    ? `<img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(item.fullName)}" loading="lazy" />`
+    ? `<img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(item.fullName)}" loading="lazy" decoding="async" />`
     : `<div class="photo-placeholder-flag" aria-hidden="true"><svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg"><rect width="90" height="20" y="0" fill="#007a3d" /><rect width="90" height="20" y="20" fill="#f5f7f5" /><rect width="90" height="20" y="40" fill="#141414" /><g fill="#c9302c"><polygon points="22,23.5 23.53,27.9 28.18,27.99 24.47,30.8 25.82,35.26 22,32.6 18.18,35.26 19.53,30.8 15.82,27.99 20.47,27.9" /><polygon points="45,23.5 46.53,27.9 51.18,27.99 47.47,30.8 48.82,35.26 45,32.6 41.18,35.26 42.53,30.8 38.82,27.99 43.47,27.9" /><polygon points="68,23.5 69.53,27.9 74.18,27.99 70.47,30.8 71.82,35.26 68,32.6 64.18,35.26 65.53,30.8 61.82,27.99 66.47,27.9" /></g></svg></div>`;
 
   const metaParts = [
@@ -565,10 +573,12 @@ function openBattlesModal() {
   renderBattlesIndex();
   battlesModal.classList.add("active");
   updateBodyScrollLock();
+  releaseBattlesTrap = activateFocusTrap(battlesModal);
 }
 
 function closeBattlesModal() {
   battlesModal.classList.remove("active");
+  if (releaseBattlesTrap) { releaseBattlesTrap(); releaseBattlesTrap = null; }
   updateBodyScrollLock();
 }
 
@@ -816,6 +826,7 @@ function renderMartyrs() {
   const groupCardBtn = document.getElementById("groupCardBtn");
   const canMakeGroupCard = Boolean((selectedYear || selectedBattle) && filtered.length > 0);
   if (groupCardBtn) {
+    groupCardBtn.hidden = !canMakeGroupCard;
     if (canMakeGroupCard) {
       let label = "توليد بطاقة ";
       if (selectedBattle && selectedYear) {
@@ -826,13 +837,10 @@ function renderMartyrs() {
         label += `شهداء سنة ${selectedYear}`;
       }
       groupCardBtn.firstElementChild.textContent = label;
-      groupCardBtn.classList.add("visible");
-    } else {
-      groupCardBtn.classList.remove("visible");
     }
   }
 
-  exportBookletBtn.classList.toggle("visible", filtered.length > 0);
+  exportBookletBtn.hidden = filtered.length === 0;
 
   const sliced = filtered.slice(0, visibleLimit);
   const remaining = filtered.length - sliced.length;
@@ -853,13 +861,13 @@ function renderMartyrs() {
         const tilePhotoSrc = item.thumbUrl || item.photoUrl || item.thumb || item.photo || "";
         const yr = extractYear(item.martyrdomDate);
         const mediaHtml = tilePhotoSrc
-          ? `<img src="${escapeHtml(tilePhotoSrc)}" alt="${escapeHtml(item.fullName)}" loading="lazy" />`
+          ? `<img src="${escapeHtml(tilePhotoSrc)}" alt="${escapeHtml(item.fullName)}" loading="lazy" decoding="async" />`
           : `<div class="wall-tile-placeholder">${placeholderFlagSvg}</div>`;
         const guestPill = item.category === "guest"
           ? `<span class="wall-tile-guest-dot">على ثرى الرحيبة</span>`
           : "";
         return `
-          <article class="wall-tile" data-id="${escapeHtml(item.id)}" title="${escapeHtml(item.fullName)}">
+          <article class="wall-tile" data-id="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="عرض سيرة ${martyrTitle(item)} ${escapeHtml(item.fullName)}" title="${escapeHtml(item.fullName)}">
             ${guestPill}
             ${mediaHtml}
             <div class="wall-tile-overlay">
@@ -875,7 +883,7 @@ function renderMartyrs() {
       .map((item) => {
         const cardPhotoSrc = item.thumbUrl || item.photoUrl || item.thumb || item.photo || "";
         const photoHtml = cardPhotoSrc
-          ? `<img src="${escapeHtml(cardPhotoSrc)}" alt="${escapeHtml(item.fullName)}" loading="lazy" />`
+          ? `<img src="${escapeHtml(cardPhotoSrc)}" alt="${escapeHtml(item.fullName)}" loading="lazy" decoding="async" />`
           : placeholderFlagSvg;
 
         const isGuest = item.category === "guest";
@@ -895,7 +903,7 @@ function renderMartyrs() {
           : "";
 
         return `
-          <article class="martyr-card" data-id="${escapeHtml(item.id)}">
+          <article class="martyr-card" data-id="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="عرض سيرة ${martyrTitle(item)} ${escapeHtml(item.fullName)}">
             <div class="martyr-photo">${photoHtml}</div>
             <div class="martyr-body">
               ${(guestBadge || verifyBadge || missingBadges) ? `<div class="martyr-badges-row">${guestBadge}${verifyBadge}${missingBadges}</div>` : ""}
@@ -919,9 +927,16 @@ function renderMartyrs() {
   }
 
   martyrsContainer.querySelectorAll("[data-id]").forEach((card) => {
-    card.addEventListener("click", () => {
+    const openRecord = () => {
       const record = allMartyrs.find((m) => m.id === card.dataset.id);
       if (record) openDetailModal(record, true);
+    };
+    card.addEventListener("click", openRecord);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openRecord();
+      }
     });
   });
 }
@@ -983,7 +998,7 @@ function openDetailModal(item, updateUrl = true) {
 
   const initialPhoto = item.photoUrl || photoCache.get(item.id) || item.photo || item.thumbUrl || item.thumb || "";
   const photoBlock = initialPhoto
-    ? `<img id="detailPhotoImg" class="detail-photo" src="${escapeHtml(initialPhoto)}" alt="${escapeHtml(item.fullName)}" />`
+    ? `<img id="detailPhotoImg" class="detail-photo" src="${escapeHtml(initialPhoto)}" alt="${escapeHtml(item.fullName)}" decoding="async" />`
     : "";
 
   const isGuest = item.category === "guest";
@@ -1082,7 +1097,7 @@ function openDetailModal(item, updateUrl = true) {
         + أضف كلمة أو ذكرى
       </button>
 
-      <div id="shareStatus" class="share-status" style="width:100%;"></div>
+      <div id="shareStatus" class="share-status" role="status" aria-live="polite" style="width:100%;"></div>
     </div>
 
     <section class="tributes-section" aria-label="كلمات وذكريات الرفاق والأهل">
@@ -1237,11 +1252,14 @@ function openDetailModal(item, updateUrl = true) {
 
   detailModal.classList.add("active");
   updateBodyScrollLock();
+  if (releaseDetailTrap) releaseDetailTrap();
+  releaseDetailTrap = activateFocusTrap(detailModal);
 }
 
 function closeDetailModal() {
   currentDetailItem = null;
   detailModal.classList.remove("active");
+  if (releaseDetailTrap) { releaseDetailTrap(); releaseDetailTrap = null; }
   const cleanUrl = new URL(window.location.href);
   if (cleanUrl.searchParams.has("id")) {
     cleanUrl.searchParams.delete("id");
@@ -1252,10 +1270,6 @@ function closeDetailModal() {
 
 /* === 11. تهيئة وحدات النماذج والاستوديو === */
 formsApi = initArchiveForms({
-  db,
-  ref,
-  push,
-  set,
   getAllMartyrs: () => allMartyrs,
   getSelectedCategory: () => selectedCategory,
   openDetailModal,
@@ -1287,14 +1301,15 @@ studioApi = initStudioAndExport({
 function openMethodologyModal() {
   methodologyModal.classList.add("active");
   updateBodyScrollLock();
+  releaseMethodTrap = activateFocusTrap(methodologyModal);
 }
 
 function closeMethodologyModal() {
   methodologyModal.classList.remove("active");
+  if (releaseMethodTrap) { releaseMethodTrap(); releaseMethodTrap = null; }
   updateBodyScrollLock();
 }
 
-if (openMethodologyBtn) openMethodologyBtn.addEventListener("click", openMethodologyModal);
 if (footerMethodologyBtn) footerMethodologyBtn.addEventListener("click", openMethodologyModal);
 closeMethodologyBtn.addEventListener("click", closeMethodologyModal);
 closeDetailModalBtn.addEventListener("click", closeDetailModal);
@@ -1339,10 +1354,12 @@ resetFiltersBtn.addEventListener("click", () => {
   renderMartyrs();
 });
 
-searchInput.addEventListener("input", () => {
+const debouncedSearchRender = debounce(() => {
   visibleLimit = getDefaultPageSize();
   renderMartyrs();
-});
+}, 150);
+
+searchInput.addEventListener("input", debouncedSearchRender);
 yearFilter.addEventListener("change", () => {
   visibleLimit = getDefaultPageSize();
   renderTimeline(allMartyrs);
