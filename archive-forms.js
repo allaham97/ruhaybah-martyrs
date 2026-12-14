@@ -5,7 +5,8 @@ import {
   martyrTitle,
   normalizeDigits,
   normalizeArabic,
-  compressFileToVariants
+  compressFileToVariants,
+  activateFocusTrap
 } from "/archive-utils.js";
 
 const STOP_NAME_TOKENS = new Set(["الشهيد", "ابو", "ام", "ابن", "بن", "عبد"]);
@@ -17,19 +18,11 @@ function tokenizeNameForMatch(normStr) {
 }
 
 export function initArchiveForms({
-  db,
-  ref,
-  push,
-  set,
   getAllMartyrs,
   getSelectedCategory,
   openDetailModal,
   updateBodyScrollLock
 }) {
-  const pendingRef = ref(db, "pending_martyrs");
-  const correctionsRef = ref(db, "correction_requests");
-  const pendingTributesRef = ref(db, "pending_tributes");
-
   const TURNSTILE_SITE_KEY = String(window.TURNSTILE_SITE_KEY || "").trim();
   const TELEGRAM_BOT_USERNAME = String(window.TELEGRAM_BOT_USERNAME || "ruhaybah_martyrs_bot")
     .trim()
@@ -127,13 +120,13 @@ export function initArchiveForms({
   let corrTurnstileToken = "";
   let tributeTurnstileToken = "";
 
+  let releaseAddTrap = null;
+  let releaseCorrTrap = null;
+  let releaseTributeTrap = null;
+
   /* === دوال الإشعار عبر واتساب وتيليجرام === */
   function buildTelegramStartUrl(kind, recordId) {
-    const prefixMap = {
-      new_martyr: "n",
-      correction: "c",
-      tribute: "t"
-    };
+    const prefixMap = { new_martyr: "n", correction: "c", tribute: "t" };
     const prefix = prefixMap[kind] || "n";
     const cleanId = String(recordId || "").trim().replace(/[^A-Za-z0-9_-]/g, "");
     if (!TELEGRAM_BOT_USERNAME || !cleanId) return "";
@@ -367,16 +360,12 @@ export function initArchiveForms({
             shared += 1;
           }
         });
-        if (shared >= 2) {
-          score = 45 + shared * 14;
-        }
+        if (shared >= 2) score = 45 + shared * 14;
       } else if (qTokens.length === 1 && qTokens[0].length >= 4 && nameNorm.startsWith(qTokens[0])) {
         score = 30;
       }
 
-      if (score >= 45) {
-        scored.push({ item, score });
-      }
+      if (score >= 45) scored.push({ item, score });
     });
 
     scored.sort((a, b) => b.score - a.score);
@@ -504,7 +493,7 @@ export function initArchiveForms({
     }
   });
 
-  /* === فتح وإغلاق النوافذ === */
+  /* === فتح وإغلاق النوافذ مع Focus Trap === */
   function openAddModal() {
     submitFeedback.textContent = "";
     submitFeedback.className = "feedback";
@@ -521,11 +510,13 @@ export function initArchiveForms({
     });
     addModal.classList.add("active");
     updateBodyScrollLock();
+    releaseAddTrap = activateFocusTrap(addModal);
     ensureTurnstileWidget("add");
   }
 
   function closeAddModal() {
     addModal.classList.remove("active");
+    if (releaseAddTrap) { releaseAddTrap(); releaseAddTrap = null; }
     submitMartyrForm.reset();
     clearSelectedPhoto();
     clearDuplicateWarning();
@@ -559,11 +550,13 @@ export function initArchiveForms({
     });
     correctionModal.classList.add("active");
     updateBodyScrollLock();
+    releaseCorrTrap = activateFocusTrap(correctionModal);
     ensureTurnstileWidget("corr");
   }
 
   function closeCorrectionModal() {
     correctionModal.classList.remove("active");
+    if (releaseCorrTrap) { releaseCorrTrap(); releaseCorrTrap = null; }
     correctionTargetItem = null;
     correctionForm.reset();
     clearCorrPhoto();
@@ -587,11 +580,13 @@ export function initArchiveForms({
     });
     tributeModal.classList.add("active");
     updateBodyScrollLock();
+    releaseTributeTrap = activateFocusTrap(tributeModal);
     ensureTurnstileWidget("tribute");
   }
 
   function closeTributeModal() {
     tributeModal.classList.remove("active");
+    if (releaseTributeTrap) { releaseTributeTrap(); releaseTributeTrap = null; }
     tributeTargetItem = null;
     tributeForm.reset();
     hideTelegramPrompt(tributeTelegramPrompt, tributeTelegramLinkBtn);
@@ -618,7 +613,7 @@ export function initArchiveForms({
     if (e.target === tributeModal) closeTributeModal();
   });
 
-  /* === إرسال الطلبات عبر الخادم ثم الحفظ في Firebase === */
+  /* === إرسال الطلبات حصراً عبر الخادم الآمن === */
   async function sendSubmitPackage(payload) {
     const res = await fetch("/api/submit-package", {
       method: "POST",
@@ -657,9 +652,7 @@ export function initArchiveForms({
     const submitterName = document.getElementById("submitterName").value.trim();
     const submitterRelation = document.getElementById("submitterRelation").value.trim();
     const notifyMethod = addNotifyMethodSelect ? addNotifyMethodSelect.value : "none";
-    const submitterContact = notifyMethod === "telegram"
-      ? ""
-      : submitterContactInput.value.trim();
+    const submitterContact = notifyMethod === "telegram" ? "" : submitterContactInput.value.trim();
 
     if (!fullName || !martyrdomDate || !martyrdomPlace) {
       submitFeedback.textContent = "يرجى تعبئة الحقول المطلوبة: الاسم الثلاثي، تاريخ الاستشهاد، ومكان الاستشهاد.";
@@ -709,44 +702,18 @@ export function initArchiveForms({
         submitterContact
       };
 
-      const newRef = push(pendingRef);
-      const newId = newRef.key;
-
       const pkgResult = await sendSubmitPackage({
         type: "new_martyr",
-        recordId: newId,
         turnstileToken: addTurnstileToken,
         meta,
         fullDataUrl: compressedFullDataUrl || "",
         thumbDataUrl: compressedThumbDataUrl || ""
       });
 
-      const resolvedPhotoUrl = pkgResult.photoUrl || "";
-      const resolvedThumbUrl = pkgResult.thumbUrl || "";
-      const resolvedInlineFull = pkgResult.inlineFull || "";
-      const resolvedInlineThumb = pkgResult.inlineThumb || "";
-      const hasPhoto = Boolean(resolvedPhotoUrl || resolvedInlineFull);
-
-      await set(newRef, {
-        ...meta,
-        photoUrl: resolvedPhotoUrl,
-        thumbUrl: resolvedThumbUrl,
-        thumb: resolvedThumbUrl ? "" : resolvedInlineThumb,
-        photoKey: pkgResult.photoKey || "",
-        thumbKey: pkgResult.thumbKey || "",
-        hasPhoto,
-        status: "pending",
-        createdAt: Date.now()
-      });
-
-      if (!resolvedPhotoUrl && resolvedInlineFull) {
-        await set(ref(db, `pending_photos/${newId}`), resolvedInlineFull);
-      }
-
       submitFeedback.textContent = "تم استلام الطلب بنجاح وسيظهر في الأرشيف بعد مراجعة الإدارة واعتماده.";
       submitFeedback.className = "feedback success";
-      if (notifyMethod === "telegram") {
-        showTelegramPrompt(addTelegramPrompt, addTelegramLinkBtn, "new_martyr", newId);
+      if (notifyMethod === "telegram" && pkgResult.recordId) {
+        showTelegramPrompt(addTelegramPrompt, addTelegramLinkBtn, "new_martyr", pkgResult.recordId);
       }
       submitMartyrForm.reset();
       clearSelectedPhoto();
@@ -786,9 +753,7 @@ export function initArchiveForms({
     const submitterName = document.getElementById("corrSubmitterName").value.trim();
     const submitterRelation = document.getElementById("corrSubmitterRelation").value.trim();
     const notifyMethod = corrNotifyMethodSelect ? corrNotifyMethodSelect.value : "none";
-    const submitterContact = notifyMethod === "telegram"
-      ? ""
-      : corrSubmitterContactInput.value.trim();
+    const submitterContact = notifyMethod === "telegram" ? "" : corrSubmitterContactInput.value.trim();
 
     if (!details) {
       correctionFeedback.textContent = "يرجى كتابة تفاصيل التصحيح أو الإضافة المطلوبة.";
@@ -824,41 +789,18 @@ export function initArchiveForms({
         submitterContact
       };
 
-      const newRef = push(correctionsRef);
-      const corrId = newRef.key;
-
       const pkgResult = await sendSubmitPackage({
         type: "correction",
-        recordId: corrId,
         turnstileToken: corrTurnstileToken,
         meta,
         fullDataUrl: corrFullDataUrl || "",
         thumbDataUrl: corrThumbDataUrl || ""
       });
 
-      const cPhotoUrl = pkgResult.photoUrl || "";
-      const cInlineFull = pkgResult.inlineFull || "";
-
-      await set(newRef, {
-        ...meta,
-        photoUrl: cPhotoUrl,
-        thumbUrl: pkgResult.thumbUrl || "",
-        thumb: cPhotoUrl ? "" : (pkgResult.inlineThumb || ""),
-        photoKey: pkgResult.photoKey || "",
-        thumbKey: pkgResult.thumbKey || "",
-        hasPhoto: Boolean(cPhotoUrl || cInlineFull),
-        status: "open",
-        createdAt: Date.now()
-      });
-
-      if (!cPhotoUrl && cInlineFull) {
-        await set(ref(db, `pending_photos/corr_${corrId}`), cInlineFull);
-      }
-
       correctionFeedback.textContent = "تم استلام طلب التصحيح بنجاح، وستقوم الإدارة بمراجعته قريباً.";
       correctionFeedback.className = "feedback success";
-      if (notifyMethod === "telegram") {
-        showTelegramPrompt(corrTelegramPrompt, corrTelegramLinkBtn, "correction", corrId);
+      if (notifyMethod === "telegram" && pkgResult.recordId) {
+        showTelegramPrompt(corrTelegramPrompt, corrTelegramLinkBtn, "correction", pkgResult.recordId);
       }
       correctionForm.reset();
       clearCorrPhoto();
@@ -893,9 +835,7 @@ export function initArchiveForms({
     const authorRelation = document.getElementById("tributeAuthorRelation").value.trim();
     const message = document.getElementById("tributeMessage").value.trim();
     const notifyMethod = tributeNotifyMethodSelect ? tributeNotifyMethodSelect.value : "none";
-    const submitterContact = notifyMethod === "telegram"
-      ? ""
-      : tributeSubmitterContactInput.value.trim();
+    const submitterContact = notifyMethod === "telegram" ? "" : tributeSubmitterContactInput.value.trim();
 
     if (!authorName || message.length < 5) {
       tributeFeedback.textContent = "يرجى كتابة الاسم ونص الكلمة أو الذكرى (5 أحرف على الأقل).";
@@ -930,26 +870,16 @@ export function initArchiveForms({
         submitterContact
       };
 
-      const newRef = push(pendingTributesRef);
-      const tributeId = newRef.key;
-
-      await sendSubmitPackage({
+      const pkgResult = await sendSubmitPackage({
         type: "tribute",
-        recordId: tributeId,
         turnstileToken: tributeTurnstileToken,
         meta
       });
 
-      await set(newRef, {
-        ...meta,
-        status: "pending",
-        createdAt: Date.now()
-      });
-
       tributeFeedback.textContent = "تم استلام كلمتك بنجاح، وستظهر في صفحة الشهيد بعد مراجعة الإدارة واعتمادها.";
       tributeFeedback.className = "feedback success";
-      if (notifyMethod === "telegram") {
-        showTelegramPrompt(tributeTelegramPrompt, tributeTelegramLinkBtn, "tribute", tributeId);
+      if (notifyMethod === "telegram" && pkgResult.recordId) {
+        showTelegramPrompt(tributeTelegramPrompt, tributeTelegramLinkBtn, "tribute", pkgResult.recordId);
       }
       tributeForm.reset();
       syncNotifyFields({
