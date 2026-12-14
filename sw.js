@@ -1,9 +1,10 @@
-const CACHE_NAME = "ruhaybah-martyrs-v11.0";
+const CACHE_NAME = "ruhaybah-martyrs-v11.1";
 const PRECACHE_URLS = [
   "/",
   "/index.html",
   "/styles.css",
   "/print.css",
+  "/font-init.js",
   "/firebase-config.js",
   "/archive-utils.js",
   "/archive-forms.js",
