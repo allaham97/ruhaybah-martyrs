@@ -1,3 +1,6 @@
+// غيّر القيمة إلى false عند الانتهاء من التدقيق لإعادة فتح الموقع فوراً
+const MAINTENANCE_MODE = true;
+
 const DEFAULT_FIREBASE_DB_URL = "https://ruhaybah-martyrs-default-rtdb.europe-west1.firebasedatabase.app";
 
 const BLOCKED_PATHS = new Set([
@@ -7,6 +10,22 @@ const BLOCKED_PATHS = new Set([
   "/worker.js",
   "/.assetsignore",
   "/readme.md"
+]);
+
+// المسارات المسموح بها أثناء الإغلاق المؤقت حتى تبقى لوحة الإدارة والصور تعمل بشكل طبيعي
+const MAINTENANCE_ALLOWED_PREFIXES = [
+  "/admin",
+  "/api/",
+  "/media/",
+  "/assets/"
+];
+
+const MAINTENANCE_ALLOWED_EXACT = new Set([
+  "/firebase-config.js",
+  "/archive-utils.js",
+  "/sw.js",
+  "/manifest.webmanifest",
+  "/robots.txt"
 ]);
 
 const SECURITY_HEADERS = {
@@ -30,6 +49,127 @@ const SECURITY_HEADERS = {
     "form-action 'self'"
   ].join("; ")
 };
+
+function buildMaintenanceHtml() {
+  return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>أرشيف شهداء مدينة الرحيبة — إغلاق مؤقت للتدقيق</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif;
+      background: #0c120f;
+      color: #f2f7f3;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .flag-bar { width: 100%; height: 6px; display: flex; flex-direction: column; }
+    .flag-bar span { flex: 1; display: block; }
+    .g { background: #007a3d; }
+    .w { background: #f5f7f5; }
+    .b { background: #141414; }
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: #131c17;
+      border: 1px solid rgba(200, 157, 66, 0.45);
+      border-radius: 16px;
+      padding: 36px 26px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    .flag-icon {
+      width: 74px;
+      height: 50px;
+      margin: 0 auto 18px;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1px solid rgba(200, 157, 66, 0.5);
+    }
+    .flag-icon svg { width: 100%; height: 100%; display: block; }
+    .badge {
+      display: inline-block;
+      background: rgba(200, 157, 66, 0.14);
+      border: 1px solid rgba(200, 157, 66, 0.45);
+      color: #e4c173;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-family: "Amiri", serif;
+      font-size: 1.95rem;
+      color: #c89d42;
+      margin-bottom: 14px;
+      line-height: 1.35;
+    }
+    p {
+      color: #dce6df;
+      font-size: 1.04rem;
+      line-height: 1.85;
+      margin-bottom: 18px;
+    }
+    .note {
+      font-size: 0.88rem;
+      color: #9eb0a5;
+      padding-top: 14px;
+      border-top: 1px solid #25362c;
+    }
+  </style>
+</head>
+<body>
+  <div class="flag-bar" aria-hidden="true">
+    <span class="g"></span>
+    <span class="w"></span>
+    <span class="b"></span>
+  </div>
+  <main>
+    <section class="card">
+      <div class="flag-icon" aria-hidden="true">
+        <svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg">
+          <rect width="90" height="20" y="0" fill="#007a3d" />
+          <rect width="90" height="20" y="20" fill="#f5f7f5" />
+          <rect width="90" height="20" y="40" fill="#141414" />
+          <g fill="#c9302c">
+            <polygon points="22,23.5 23.53,27.9 28.18,27.99 24.47,30.8 25.82,35.26 22,32.6 18.18,35.26 19.53,30.8 15.82,27.99 20.47,27.9" />
+            <polygon points="45,23.5 46.53,27.9 51.18,27.99 47.47,30.8 48.82,35.26 45,32.6 41.18,35.26 42.53,30.8 38.82,27.99 43.47,27.9" />
+            <polygon points="68,23.5 69.53,27.9 74.18,27.99 70.47,30.8 71.82,35.26 68,32.6 64.18,35.26 65.53,30.8 61.82,27.99 66.47,27.9" />
+          </g>
+        </svg>
+      </div>
+      <div class="badge">إغلاق مؤقت للتدقيق</div>
+      <h1>أرشيف شهداء مدينة الرحيبة</h1>
+      <p>
+        الموقع مغلق لفترة مؤقتة لتدقيق بيانات الشهداء ومراجعتها بشكل صحيح، وسوف يتم فتحه مرة أخرى فور الانتهاء من أعمال التدقيق.
+      </p>
+      <div class="note">نشكركم على تفهمكم وتعاونكم — أرشيف شهداء مدينة الرحيبة</div>
+    </section>
+  </main>
+</body>
+</html>`;
+}
+
+function isAllowedDuringMaintenance(lowerPath) {
+  if (MAINTENANCE_ALLOWED_EXACT.has(lowerPath)) return true;
+  return MAINTENANCE_ALLOWED_PREFIXES.some((prefix) => lowerPath.startsWith(prefix));
+}
 
 function escapeAttr(text) {
   return String(text || "")
@@ -180,6 +320,18 @@ export async function onRequest(context) {
 
   if (BLOCKED_PATHS.has(lowerPath) || lowerPath.startsWith("/.git")) {
     return applySecurityHeaders(new Response("Not Found", { status: 404 }), lowerPath);
+  }
+
+  if (MAINTENANCE_MODE && !isAllowedDuringMaintenance(lowerPath)) {
+    const maintenanceRes = new Response(buildMaintenanceHtml(), {
+      status: 503,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Retry-After": "86400"
+      }
+    });
+    return applySecurityHeaders(maintenanceRes, lowerPath);
   }
 
   const response = await next();
