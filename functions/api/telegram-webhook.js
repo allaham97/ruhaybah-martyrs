@@ -1,149 +1,11 @@
-const DEFAULT_DB_URL = "https://ruhaybah-martyrs-default-rtdb.europe-west1.firebasedatabase.app";
+import {
+  escapeHtml,
+  jsonResponse,
+  fbRequest,
+  sendSubscriberNotification
+} from "../_shared.js";
+
 const SUBSCRIBER_TTL_SECONDS = 60 * 60 * 24 * 90; // 90 يوماً
-
-let cachedAccessToken = "";
-let cachedTokenExpiry = 0;
-
-function escapeHtml(text) {
-  return String(text || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
-function jsonResponse(body, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store"
-    }
-  });
-}
-
-function base64UrlEncode(input) {
-  const bytes = typeof input === "string" ? new TextEncoder().encode(input) : new Uint8Array(input);
-  let binary = "";
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
-
-function pemToArrayBuffer(pem) {
-  const normalized = String(pem || "").replace(/\\n/g, "\n");
-  const base64 = normalized
-    .replace(/-----BEGIN PRIVATE KEY-----/g, "")
-    .replace(/-----END PRIVATE KEY-----/g, "")
-    .replace(/\s+/g, "");
-  const binary = atob(base64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return bytes.buffer;
-}
-
-function parseServiceAccount(env) {
-  if (env.FIREBASE_SERVICE_ACCOUNT) {
-    try {
-      const parsed = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
-      if (parsed.client_email && parsed.private_key) {
-        return {
-          clientEmail: parsed.client_email,
-          privateKey: parsed.private_key
-        };
-      }
-    } catch {
-      throw new Error("صيغة متغير FIREBASE_SERVICE_ACCOUNT ليست JSON صالحاً.");
-    }
-  }
-
-  if (env.FIREBASE_CLIENT_EMAIL && env.FIREBASE_PRIVATE_KEY) {
-    return {
-      clientEmail: env.FIREBASE_CLIENT_EMAIL,
-      privateKey: env.FIREBASE_PRIVATE_KEY
-    };
-  }
-
-  throw new Error("متغير FIREBASE_SERVICE_ACCOUNT غير مضاف في إعدادات Cloudflare Pages.");
-}
-
-async function getFirebaseAccessToken(env) {
-  const now = Math.floor(Date.now() / 1000);
-  if (cachedAccessToken && cachedTokenExpiry - 60 > now) {
-    return cachedAccessToken;
-  }
-
-  const { clientEmail, privateKey } = parseServiceAccount(env);
-
-  const header = base64UrlEncode(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const payload = base64UrlEncode(
-    JSON.stringify({
-      iss: clientEmail,
-      scope: "https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email",
-      aud: "https://oauth2.googleapis.com/token",
-      iat: now,
-      exp: now + 3600
-    })
-  );
-
-  const signingInput = `${header}.${payload}`;
-  const cryptoKey = await crypto.subtle.importKey(
-    "pkcs8",
-    pemToArrayBuffer(privateKey),
-    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-    false,
-    ["sign"]
-  );
-
-  const signature = await crypto.subtle.sign(
-    "RSASSA-PKCS1-v1_5",
-    cryptoKey,
-    new TextEncoder().encode(signingInput)
-  );
-
-  const assertion = `${signingInput}.${base64UrlEncode(signature)}`;
-
-  const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: `grant_type=${encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer")}&assertion=${encodeURIComponent(assertion)}`
-  });
-
-  const tokenData = await tokenRes.json().catch(() => ({}));
-  if (!tokenRes.ok || !tokenData.access_token) {
-    throw new Error("فشل الحصول على رمز المصادقة من Google/Firebase.");
-  }
-
-  cachedAccessToken = tokenData.access_token;
-  cachedTokenExpiry = now + Number(tokenData.expires_in || 3600);
-  return cachedAccessToken;
-}
-
-function getDbBaseUrl(env) {
-  return String(env.FIREBASE_DATABASE_URL || DEFAULT_DB_URL).replace(/\/+$/, "");
-}
-
-async function fbRequest(env, path, method = "GET", body = undefined) {
-  const token = await getFirebaseAccessToken(env);
-  const cleanPath = String(path || "").replace(/^\/+|\/+$/g, "");
-  const url = `${getDbBaseUrl(env)}/${cleanPath ? cleanPath + ".json" : ".json"}?access_token=${encodeURIComponent(token)}`;
-
-  const opts = { method };
-  if (body !== undefined) {
-    opts.headers = { "Content-Type": "application/json" };
-    opts.body = JSON.stringify(body);
-  }
-
-  const res = await fetch(url, opts);
-  const data = await res.json().catch(() => null);
-  if (!res.ok) {
-    const errMsg = data && data.error ? data.error : `HTTP ${res.status}`;
-    throw new Error(`خطأ Firebase: ${errMsg}`);
-  }
-  return data;
-}
 
 async function tgApi(env, method, payload) {
   const token = env.TELEGRAM_BOT_TOKEN;
@@ -251,9 +113,7 @@ async function deleteR2Photos(env, record) {
 
 async function approvePendingMartyr(env, id) {
   const pending = await fbRequest(env, `pending_martyrs/${id}`, "GET");
-  if (!pending) {
-    return { ok: false, notFound: true };
-  }
+  if (!pending) return { ok: false, notFound: true };
 
   let pendingPhoto = null;
   if (pending.hasPhoto && !pending.photoUrl) {
@@ -308,9 +168,7 @@ async function approvePendingMartyr(env, id) {
 
 async function rejectPendingMartyr(env, id) {
   const pending = await fbRequest(env, `pending_martyrs/${id}`, "GET");
-  if (!pending) {
-    return { ok: false, notFound: true };
-  }
+  if (!pending) return { ok: false, notFound: true };
 
   await deleteR2Photos(env, pending);
 
@@ -324,23 +182,20 @@ async function rejectPendingMartyr(env, id) {
 
 async function resolveCorrection(env, id) {
   const corr = await fbRequest(env, `correction_requests/${id}`, "GET");
-  if (!corr) {
-    return { ok: false, notFound: true };
-  }
+  if (!corr) return { ok: false, notFound: true };
 
-  await fbRequest(env, `correction_requests/${id}`, "PATCH", {
-    status: "resolved",
-    resolvedAt: Date.now()
+  // توحيد السلوك مع لوحة الإدارة: إزالة الطلب بعد الإنجاز حتى لا يبقى ظاهراً في اللوحة
+  await fbRequest(env, "", "PATCH", {
+    [`correction_requests/${id}`]: null,
+    [`pending_photos/corr_${id}`]: null
   });
 
-  return { ok: true, martyrName: corr.martyrName || "" };
+  return { ok: true, martyrId: corr.martyrId || "", martyrName: corr.martyrName || "" };
 }
 
 async function rejectCorrection(env, id) {
   const corr = await fbRequest(env, `correction_requests/${id}`, "GET");
-  if (!corr) {
-    return { ok: false, notFound: true };
-  }
+  if (!corr) return { ok: false, notFound: true };
 
   await deleteR2Photos(env, corr);
 
@@ -354,14 +209,10 @@ async function rejectCorrection(env, id) {
 
 async function approvePendingTribute(env, id) {
   const pending = await fbRequest(env, `pending_tributes/${id}`, "GET");
-  if (!pending) {
-    return { ok: false, notFound: true };
-  }
+  if (!pending) return { ok: false, notFound: true };
 
   const martyrId = String(pending.martyrId || "").trim();
-  if (!martyrId) {
-    return { ok: false, notFound: true };
-  }
+  if (!martyrId) return { ok: false, notFound: true };
 
   const now = Date.now();
   const publicTribute = {
@@ -394,9 +245,7 @@ async function approvePendingTribute(env, id) {
 
 async function rejectPendingTribute(env, id) {
   const pending = await fbRequest(env, `pending_tributes/${id}`, "GET");
-  if (!pending) {
-    return { ok: false, notFound: true };
-  }
+  if (!pending) return { ok: false, notFound: true };
 
   await fbRequest(env, "", "PATCH", {
     [`pending_tributes/${id}`]: null
@@ -482,8 +331,7 @@ async function sendPendingList(env, chatId, originUrl) {
     return;
   }
 
-  const toShow = entries.slice(0, 5);
-  for (const [id, item] of toShow) {
+  for (const [id, item] of entries.slice(0, 5)) {
     const lines = [
       "<b>⏳ طلب توثيق معلّق</b>",
       `<b>الاسم:</b> ${escapeHtml(item.fullName || "-")}`,
@@ -663,11 +511,21 @@ async function handleCallbackQuery(env, cb, originUrl) {
         return;
       }
 
+      const subRes = await sendSubscriberNotification(env, {
+        type: "new_martyr",
+        recordId: targetId,
+        martyrId: targetId,
+        martyrName: res.fullName,
+        actionType: "approved",
+        origin: originUrl
+      });
+      const notifyNote = subRes.sent ? "\n📩 تم إرسال إشعار للمساهم تلقائياً" : "";
+
       await answerCallback(env, cb.id, "✅ تم اعتماد ونشر الشهيد بنجاح!");
       await tgApi(env, "editMessageText", {
         chat_id: chatId,
         message_id: messageId,
-        text: `${safeOriginalText}\n\n━━━━━━━━━━\n<b>✅ تم الاعتماد والنشر في الأرشيف</b>`,
+        text: `${safeOriginalText}\n\n━━━━━━━━━━\n<b>✅ تم الاعتماد والنشر في الأرشيف</b>${notifyNote}`,
         parse_mode: "HTML",
         disable_web_page_preview: true,
         reply_markup: {
@@ -720,12 +578,7 @@ async function handleCallbackQuery(env, cb, originUrl) {
 
     if (action === "crj_m") {
       const res = await rejectPendingMartyr(env, targetId);
-      if (res.notFound) {
-        await answerCallback(env, cb.id, "الطلب محذوف أو مُراجع مسبقاً.", true);
-      } else {
-        await answerCallback(env, cb.id, "❌ تم رفض الطلب وحذفه.");
-      }
-
+      await answerCallback(env, cb.id, res.notFound ? "الطلب محذوف أو مُراجع مسبقاً." : "❌ تم رفض الطلب وحذفه.", Boolean(res.notFound));
       await tgApi(env, "editMessageText", {
         chat_id: chatId,
         message_id: messageId,
@@ -744,7 +597,15 @@ async function handleCallbackQuery(env, cb, originUrl) {
       if (res.notFound) {
         await answerCallback(env, cb.id, "طلب التصحيح غير موجود أو محذوف مسبقاً.", true);
       } else {
-        await answerCallback(env, cb.id, "✅ تم تعليم التصحيح كمُنجز.");
+        const subRes = await sendSubscriberNotification(env, {
+          type: "correction",
+          recordId: targetId,
+          martyrId: res.martyrId,
+          martyrName: res.martyrName,
+          actionType: "resolved",
+          origin: originUrl
+        });
+        await answerCallback(env, cb.id, subRes.sent ? "✅ تم الإغلاق وإشعار المساهم." : "✅ تم تعليم التصحيح كمُنجز.");
       }
 
       await tgApi(env, "editMessageText", {
@@ -797,12 +658,7 @@ async function handleCallbackQuery(env, cb, originUrl) {
 
     if (action === "crj_c") {
       const res = await rejectCorrection(env, targetId);
-      if (res.notFound) {
-        await answerCallback(env, cb.id, "طلب التصحيح محذوف مسبقاً.", true);
-      } else {
-        await answerCallback(env, cb.id, "❌ تم حذف طلب التصحيح.");
-      }
-
+      await answerCallback(env, cb.id, res.notFound ? "طلب التصحيح محذوف مسبقاً." : "❌ تم حذف طلب التصحيح.", Boolean(res.notFound));
       await tgApi(env, "editMessageText", {
         chat_id: chatId,
         message_id: messageId,
@@ -828,11 +684,21 @@ async function handleCallbackQuery(env, cb, originUrl) {
         return;
       }
 
+      const subRes = await sendSubscriberNotification(env, {
+        type: "tribute",
+        recordId: targetId,
+        martyrId: res.martyrId,
+        martyrName: res.martyrName,
+        actionType: "approved",
+        origin: originUrl
+      });
+      const notifyNote = subRes.sent ? "\n📩 تم إرسال إشعار للكاتب تلقائياً" : "";
+
       await answerCallback(env, cb.id, "✅ تم اعتماد ونشر الذكرى في صفحة الشهيد!");
       await tgApi(env, "editMessageText", {
         chat_id: chatId,
         message_id: messageId,
-        text: `${safeOriginalText}\n\n━━━━━━━━━━\n<b>✅ تم اعتماد ونشر الذكرى في صفحة الشهيد</b>`,
+        text: `${safeOriginalText}\n\n━━━━━━━━━━\n<b>✅ تم اعتماد ونشر الذكرى في صفحة الشهيد</b>${notifyNote}`,
         parse_mode: "HTML",
         disable_web_page_preview: true,
         reply_markup: {
@@ -882,12 +748,7 @@ async function handleCallbackQuery(env, cb, originUrl) {
 
     if (action === "crj_t") {
       const res = await rejectPendingTribute(env, targetId);
-      if (res.notFound) {
-        await answerCallback(env, cb.id, "الذكرى محذوفة أو مُراجعة مسبقاً.", true);
-      } else {
-        await answerCallback(env, cb.id, "❌ تم رفض الذكرى وحذفها.");
-      }
-
+      await answerCallback(env, cb.id, res.notFound ? "الذكرى محذوفة أو مُراجعة مسبقاً." : "❌ تم رفض الذكرى وحذفها.", Boolean(res.notFound));
       await tgApi(env, "editMessageText", {
         chat_id: chatId,
         message_id: messageId,
@@ -915,7 +776,6 @@ async function handleMessage(env, msg, originUrl) {
   const text = String(msg.text || "").trim();
   if (!text) return;
 
-  // استقبال روابط تفعيل إشعارات المساهمين (/start n_... أو c_... أو t_...)
   if (text.startsWith("/start")) {
     const parts = text.split(/\s+/);
     const param = parts[1] || "";
@@ -925,7 +785,6 @@ async function handleMessage(env, msg, originUrl) {
     }
   }
 
-  // أوامر الإدارة محصورة بحساب المشرف فقط
   if (!allowedChatId || chatId !== allowedChatId) return;
 
   try {
@@ -964,11 +823,15 @@ export async function onRequest(context) {
     return jsonResponse({ ok: false, error: "Method not allowed" }, 405);
   }
 
-  if (env.TELEGRAM_WEBHOOK_SECRET) {
-    const incomingSecret = request.headers.get("X-Telegram-Bot-Api-Secret-Token") || "";
-    if (incomingSecret !== env.TELEGRAM_WEBHOOK_SECRET) {
-      return jsonResponse({ ok: false, error: "Forbidden" }, 403);
-    }
+  // Fail-Closed: رفض الطلب إذا لم يكن TELEGRAM_WEBHOOK_SECRET مضبوطاً في الخادم
+  const expectedSecret = String(env.TELEGRAM_WEBHOOK_SECRET || "").trim();
+  if (!expectedSecret) {
+    return jsonResponse({ ok: false, error: "Webhook secret is not configured" }, 503);
+  }
+
+  const incomingSecret = request.headers.get("X-Telegram-Bot-Api-Secret-Token") || "";
+  if (incomingSecret !== expectedSecret) {
+    return jsonResponse({ ok: false, error: "Forbidden" }, 403);
   }
 
   let update;
