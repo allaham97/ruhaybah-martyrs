@@ -109,15 +109,29 @@ export function extractYear(dateStr) {
 
 export function parseDateParts(dateStr) {
   const clean = normalizeDigits(dateStr).trim();
-  const fullMatch = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
-  if (fullMatch) {
-    return {
-      year: Number(fullMatch[1]),
-      month: Number(fullMatch[2]),
-      day: Number(fullMatch[3]),
-      hasFull: true
-    };
+
+  // الصيغة القياسية: YYYY-MM-DD أو YYYY/MM/DD
+  const ymdMatch = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+  if (ymdMatch) {
+    const year = Number(ymdMatch[1]);
+    const month = Number(ymdMatch[2]);
+    const day = Number(ymdMatch[3]);
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      return { year, month, day, hasFull: true };
+    }
   }
+
+  // الصيغة العربية الشائعة: DD-MM-YYYY أو DD/MM/YYYY
+  const dmyMatch = clean.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+  if (dmyMatch) {
+    const day = Number(dmyMatch[1]);
+    const month = Number(dmyMatch[2]);
+    const year = Number(dmyMatch[3]);
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      return { year, month, day, hasFull: true };
+    }
+  }
+
   const yr = extractYear(clean);
   if (yr) {
     return { year: Number(yr), month: null, day: null, hasFull: false };
@@ -192,6 +206,55 @@ export function buildDirectUrl(martyrId) {
   const url = new URL(window.location.href);
   url.searchParams.set("id", martyrId);
   return url.toString();
+}
+
+export function debounce(fn, wait = 150) {
+  let timer = null;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), wait);
+  };
+}
+
+export function activateFocusTrap(modalEl) {
+  if (!modalEl) return () => {};
+  const previousFocused = document.activeElement;
+  const selector = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  const getFocusable = () =>
+    Array.from(modalEl.querySelectorAll(selector)).filter(
+      (el) => el.offsetParent !== null && getComputedStyle(el).visibility !== "hidden"
+    );
+
+  const onKeyDown = (e) => {
+    if (e.key !== "Tab") return;
+    const focusables = getFocusable();
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first || !modalEl.contains(document.activeElement)) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (document.activeElement === last || !modalEl.contains(document.activeElement)) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
+  modalEl.addEventListener("keydown", onKeyDown);
+  requestAnimationFrame(() => {
+    const focusables = getFocusable();
+    if (focusables.length) focusables[0].focus();
+  });
+
+  return () => {
+    modalEl.removeEventListener("keydown", onKeyDown);
+    if (previousFocused && typeof previousFocused.focus === "function" && document.contains(previousFocused)) {
+      previousFocused.focus();
+    }
+  };
 }
 
 export function compressFileToVariants(file) {
