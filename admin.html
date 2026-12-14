@@ -1,6 +1,3 @@
-تفضل، هذا ملف **`admin.html`** كاملاً ومصحّحاً بالكامل (بما في ذلك تصحيح `* { box-sizing: border-box; }`)، ومدمج فيه نظام الإشعارات المزدوج (**إشعار تلقائي عبر تيليجرام عبر `/api/notify-submitter` + زر إبلاغ سريع عبر واتساب `wa.me/...**`) إلى جانب جميع أدوات الإدارة الحالية:
-
-```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -10,7 +7,7 @@
   <meta name="theme-color" content="#0c120f" />
 
   <!-- أيقونة المتصفح بعلم الثورة السورية -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60'%3E%3Crect width='90' height='20' fill='%23007a3d'/%3E%3Crect y='20' width='90' height='20' fill='%23f5f7f5'/%3E%3Crect y='40' width='90' height='20' fill='%23141414'/%3E%3Cg fill='%23c9302c'%3E%3Cpolygon points='22,23.5 23.53,27.9 28.18,27.99 24.47,30.8 25.82,35.26 22,32.6 18.18,35.26 19.53,30.8 15.82,27.99 20.47,27.9'/%3E%3Cpolygon points='45,23.5 46.53,27.9 51.18,27.99 47.47,30.8 48.82,35.26 45,32.6 41.18,35.26 42.53,30.8 38.82,27.99 43.47,27.9'/%3E%3Cpolygon points='68,23.5 69.53,27.9 74.18,27.99 70.47,30.8 71.82,35.26 68,32.6 64.18,35.26 65.53,30.8 61.82,27.99 66.47,27.9'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60'%3E%3Crect width='90' height='20' fill='%23007a3d'/%3E%3Crect y='20' width='90' height='20' fill='%23f5f7f5'/%3E%3Crect y='40' width='90' height='20' fill='%23141414'/%3E%3Cg fill='%23c9302c'%3E%3Cpolygon points='22,23.5 23.5,27.9 28.2,28 24.5,30.8 25.8,35.3 22,32.6 18.2,35.3 19.5,30.8 15.8,28 20.5,27.9'/%3E%3Cpolygon points='45,23.5 46.5,27.9 51.2,28 47.5,30.8 48.8,35.3 45,32.6 41.2,35.3 42.5,30.8 38.8,28 43.5,27.9'/%3E%3Cpolygon points='68,23.5 69.5,27.9 74.2,28 70.5,30.8 71.8,35.3 68,32.6 64.2,35.3 65.5,30.8 61.8,28 66.5,27.9'/%3E%3C/g%3E%3C/svg%3E" />
 
   <!-- الخطوط العربية -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -240,6 +237,16 @@
       background: rgba(37, 211, 102, 0.3);
     }
 
+    .btn-tg-notify {
+      background: rgba(38, 165, 228, 0.18);
+      color: #8fd3f4;
+      border: 1px solid rgba(38, 165, 228, 0.5);
+    }
+
+    .btn-tg-notify:hover:not(:disabled) {
+      background: rgba(38, 165, 228, 0.3);
+    }
+
     .btn-sm {
       padding: 7px 12px;
       font-size: 0.85rem;
@@ -366,6 +373,12 @@
       border-color: rgba(217, 83, 79, 0.5);
       background: rgba(217, 83, 79, 0.14);
       color: #f4a19e;
+    }
+
+    .toast-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .records-list {
@@ -507,7 +520,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      min-width: 146px;
+      min-width: 158px;
     }
 
     .empty-card {
@@ -587,11 +600,21 @@
       border-radius: 10px;
       padding: 12px 14px;
       font-size: 0.88rem;
-      white-space: pre-line;
     }
 
     .editor-ref-banner.visible {
       display: block;
+    }
+
+    .editor-ref-text {
+      white-space: pre-line;
+    }
+
+    .editor-ref-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
     }
 
     .form-grid {
@@ -1107,7 +1130,7 @@
     <option value="فرع الأمن السياسي (دمشق / ريف دمشق)"></option>
   </datalist>
 
-  <!-- نافذة الإضافة المباشرة والتعديل -->
+  <!-- نافذة الإضافة المباشرة والتعديل (جميع الحقول اختيارية) -->
   <div id="editorModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editorModalTitle">
     <div class="modal-box">
       <div class="modal-header">
@@ -1117,10 +1140,10 @@
 
       <div id="editorRefBanner" class="editor-ref-banner"></div>
 
-      <form id="editorForm">
+      <form id="editorForm" novalidate>
         <div class="form-grid">
           <div class="form-group">
-            <label for="edCategory">تصنيف الشهيد *</label>
+            <label for="edCategory">تصنيف الشهيد</label>
             <select id="edCategory">
               <option value="native">من أبناء مدينة الرحيبة</option>
               <option value="guest">ارتقى على ثرى الرحيبة (من خارج المدينة)</option>
@@ -1128,7 +1151,7 @@
           </div>
 
           <div class="form-group">
-            <label for="edGender">الجنس *</label>
+            <label for="edGender">الجنس</label>
             <select id="edGender">
               <option value="male">ذكر</option>
               <option value="female">أنثى</option>
@@ -1136,13 +1159,13 @@
           </div>
 
           <div id="edOriginGroup" class="form-group full" style="display:none;">
-            <label for="edOriginTown">المدينة أو البلدة الأصلية *</label>
+            <label for="edOriginTown">المدينة أو البلدة الأصلية</label>
             <input id="edOriginTown" type="text" placeholder="مثال: جيرود، الضمير، دوما، دمشق..." />
           </div>
 
           <div class="form-group">
-            <label for="edFullName">الاسم الثلاثي للشهيد *</label>
-            <input id="edFullName" type="text" required />
+            <label for="edFullName">الاسم الثلاثي للشهيد</label>
+            <input id="edFullName" type="text" />
           </div>
 
           <div class="form-group">
@@ -1156,14 +1179,14 @@
           </div>
 
           <div class="form-group">
-            <label for="edMartyrdomDate">تاريخ أو سنة الاستشهاد (اختياري)</label>
+            <label for="edMartyrdomDate">تاريخ أو سنة الاستشهاد</label>
             <input id="edMartyrdomDate" type="text" placeholder="مثال: 2013-06-08 أو 2013 (اتركه فارغاً إذا غير محدد)" />
             <span class="field-hint">يمكن كتابة التاريخ الكامل، أو السنة فقط، أو تركه فارغاً</span>
           </div>
 
           <div class="form-group">
-            <label id="edMartyrdomPlaceLabel" for="edMartyrdomPlace">مكان الاستشهاد *</label>
-            <input id="edMartyrdomPlace" type="text" required />
+            <label id="edMartyrdomPlaceLabel" for="edMartyrdomPlace">مكان الاستشهاد</label>
+            <input id="edMartyrdomPlace" type="text" placeholder="مثال: الرحيبة، القلمون الشرقي..." />
           </div>
 
           <div id="edBattleGroup" class="form-group">
@@ -1215,6 +1238,7 @@
         <div class="modal-actions">
           <button id="cancelEditorBtn" class="btn btn-secondary" type="button">إلغاء</button>
           <button id="saveAndApproveBtn" class="btn btn-approve" type="button" style="display:none;">حفظ ونشر مباشرة</button>
+          <button id="saveAndResolveCorrBtn" class="btn btn-approve" type="button" style="display:none;">حفظ وإغلاق التصحيح وإشعار المُرسِل</button>
           <button id="saveEditorBtn" class="btn" type="submit">حفظ</button>
         </div>
       </form>
@@ -1405,6 +1429,7 @@
     const editorError = document.getElementById("editorError");
     const saveEditorBtn = document.getElementById("saveEditorBtn");
     const saveAndApproveBtn = document.getElementById("saveAndApproveBtn");
+    const saveAndResolveCorrBtn = document.getElementById("saveAndResolveCorrBtn");
 
     const edCategory = document.getElementById("edCategory");
     const edGender = document.getElementById("edGender");
@@ -1443,6 +1468,7 @@
 
     let editorMode = "create";
     let editingRecord = null;
+    let editingCorrection = null;
     let editorNewThumbDataUrl = "";
     let editorNewFullDataUrl = "";
     let editorAdoptedR2Photo = null;
@@ -1551,14 +1577,21 @@
       return m ? m[0] : "";
     }
 
-    function showToast(msg, isError = false, waAction = null) {
+    function showToast(msg, isError = false, actionLinks = null) {
       if (toastTimer) clearTimeout(toastTimer);
       statusToast.className = "status-toast visible" + (isError ? " error" : "");
 
-      if (waAction && waAction.href) {
+      const actions = Array.isArray(actionLinks)
+        ? actionLinks.filter((a) => a && a.href)
+        : (actionLinks && actionLinks.href ? [actionLinks] : []);
+
+      if (actions.length > 0) {
+        const btnsHtml = actions
+          .map((a) => `<a class="btn ${escapeHtml(a.cls || "btn-wa-notify")} btn-sm" href="${escapeHtml(a.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(a.label || "تواصل")}</a>`)
+          .join("");
         statusToast.innerHTML = `
           <span>${escapeHtml(msg)}</span>
-          <a class="btn btn-wa-notify btn-sm" href="${escapeHtml(waAction.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(waAction.label || "إبلاغ عبر واتساب")}</a>
+          <div class="toast-actions">${btnsHtml}</div>
         `;
       } else {
         statusToast.textContent = msg;
@@ -1566,18 +1599,33 @@
 
       toastTimer = setTimeout(() => {
         statusToast.classList.remove("visible");
-      }, waAction ? 10000 : 4500);
+      }, actions.length > 0 ? 12000 : 5000);
     }
 
-    /* === مساعدات إشعارات تيليجرام التلقائية وواتساب السريع === */
+    /* === مساعدات التواصل والإشعار عبر واتساب وتيليجرام === */
     function normalizeWhatsappPhone(rawContact) {
-      const digits = normalizeDigits(String(rawContact || "")).replace(/[^\d]/g, "");
+      const raw = normalizeDigits(String(rawContact || ""));
+      if (!raw) return "";
+      const withoutHandles = raw
+        .replace(/(?:https?:\/\/)?(?:t\.me|telegram\.me)\/[A-Za-z0-9_]+/gi, " ")
+        .replace(/@[A-Za-z0-9_]+/g, " ");
+      const digits = withoutHandles.replace(/[^\d]/g, "");
       if (!digits) return "";
-      if (digits.startsWith("00963")) return digits.slice(2);
-      if (digits.startsWith("963")) return digits;
+      if (digits.startsWith("00") && digits.length >= 10) return digits.slice(2);
+      if (digits.startsWith("963") && digits.length >= 11) return digits;
       if (digits.startsWith("09") && digits.length === 10) return "963" + digits.slice(1);
       if (digits.startsWith("9") && digits.length === 9) return "963" + digits;
       return digits.length >= 8 ? digits : "";
+    }
+
+    function buildTelegramDirectHref(rawContact) {
+      const raw = String(rawContact || "").trim();
+      if (!raw) return "";
+      const urlMatch = raw.match(/(?:https?:\/\/)?(?:t\.me|telegram\.me)\/([A-Za-z0-9_]{4,32})/i);
+      if (urlMatch) return `https://t.me/${urlMatch[1]}`;
+      const atMatch = raw.match(/@([A-Za-z0-9_]{4,32})/);
+      if (atMatch) return `https://t.me/${atMatch[1]}`;
+      return "";
     }
 
     function buildWhatsappNotifyHref(contact, { type, name, targetId }) {
@@ -1604,8 +1652,21 @@
       return `https://wa.me/${phone}?text=${encodeURIComponent(lines.join("\n"))}`;
     }
 
+    function buildContactActions(contact, { type, name, targetId }) {
+      const actions = [];
+      const waHref = buildWhatsappNotifyHref(contact, { type, name, targetId });
+      if (waHref) {
+        actions.push({ href: waHref, label: "إبلاغ عبر واتساب", cls: "btn-wa-notify" });
+      }
+      const tgHref = buildTelegramDirectHref(contact);
+      if (tgHref) {
+        actions.push({ href: tgHref, label: "مراسلة عبر تيليجرام", cls: "btn-tg-notify" });
+      }
+      return actions;
+    }
+
     async function notifySubmitterTelegram({ type, recordId, martyrId, martyrName, actionType = "approved" }) {
-      if (!recordId) return false;
+      if (!recordId) return { ok: false, sent: false };
       try {
         const token = await getAdminBearerToken();
         const res = await fetch("/api/notify-submitter", {
@@ -1623,9 +1684,9 @@
           })
         });
         const data = await res.json().catch(() => ({}));
-        return Boolean(res.ok && data.ok && data.sent);
-      } catch {
-        return false;
+        return { ok: Boolean(res.ok && data.ok), sent: Boolean(res.ok && data.ok && data.sent), reason: data.reason || data.error || "" };
+      } catch (err) {
+        return { ok: false, sent: false, reason: err.message || "network_error" };
       }
     }
 
@@ -1701,21 +1762,18 @@
     function syncEditorOriginVisibility() {
       const isGuest = edCategory.value === "guest";
       edOriginGroup.style.display = isGuest ? "flex" : "none";
-      edOriginTown.required = isGuest;
-      if (isGuest && !edMartyrdomPlace.value.trim()) {
-        edMartyrdomPlace.value = "الرحيبة";
-      }
+      edOriginTown.required = false;
     }
 
     function syncAdminCauseBehavior() {
       const isDetained = edCause.value === "تحت التعذيب في المعتقل";
       if (isDetained) {
-        edMartyrdomPlaceLabel.textContent = "السجن أو الفرع الأمني *";
+        edMartyrdomPlaceLabel.textContent = "السجن أو الفرع الأمني";
         edMartyrdomPlace.placeholder = "اختر أو اكتب اسم السجن أو الفرع (مثل: صيدنايا، فرع 215...)";
         edMartyrdomPlace.setAttribute("list", "adminDetentionPlacesList");
         edBattleGroup.style.display = edBattle.value.trim() ? "flex" : "none";
       } else {
-        edMartyrdomPlaceLabel.textContent = "مكان الاستشهاد *";
+        edMartyrdomPlaceLabel.textContent = "مكان الاستشهاد";
         edMartyrdomPlace.placeholder = "مثال: الرحيبة، القلمون الشرقي...";
         edMartyrdomPlace.removeAttribute("list");
         edBattleGroup.style.display = "flex";
@@ -1814,6 +1872,7 @@
     function openEditor(mode, record = null, correctionNote = null) {
       editorMode = mode;
       editingRecord = record;
+      editingCorrection = correctionNote || null;
       editorError.textContent = "";
       editorForm.reset();
       edPhotoInput.value = "";
@@ -1824,18 +1883,42 @@
       editorPhotoState = "unchanged";
 
       if (correctionNote) {
-        editorRefBanner.textContent =
-          `ملاحظة طلب التصحيح (${correctionNote.correctionType || "تصحيح"}):\n${correctionNote.details || ""}`;
+        const contactParts = [
+          correctionNote.submitterName ? `المُرسِل: ${correctionNote.submitterName}` : "",
+          correctionNote.submitterRelation ? `الصفة: ${correctionNote.submitterRelation}` : "",
+          correctionNote.submitterContact ? `التواصل: ${correctionNote.submitterContact}` : "",
+          correctionNote.notifyMethod === "telegram" ? "الإشعار: بوت تيليجرام تلقائي" : ""
+        ].filter(Boolean);
+
+        const bannerLines = [
+          `ملاحظة طلب التصحيح (${correctionNote.correctionType || "تصحيح"}):`,
+          correctionNote.details || "",
+          contactParts.length ? `\n${contactParts.join(" | ")}` : ""
+        ].filter(Boolean).join("\n");
+
+        const contactActions = buildContactActions(correctionNote.submitterContact, {
+          type: "correction",
+          name: (record && record.fullName) || correctionNote.martyrName || "",
+          targetId: (record && record.id) || correctionNote.martyrId || ""
+        });
+        const actionsHtml = contactActions.length
+          ? `<div class="editor-ref-actions">${contactActions
+              .map((a) => `<a class="btn ${escapeHtml(a.cls)} btn-sm" href="${escapeHtml(a.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(a.label)}</a>`)
+              .join("")}</div>`
+          : "";
+
+        editorRefBanner.innerHTML = `<div class="editor-ref-text">${escapeHtml(bannerLines)}</div>${actionsHtml}`;
         editorRefBanner.classList.add("visible");
       } else {
         editorRefBanner.classList.remove("visible");
-        editorRefBanner.textContent = "";
+        editorRefBanner.innerHTML = "";
       }
 
       if (mode === "create") {
         editorModalTitle.textContent = "إضافة شهيد جديد مباشرة للأرشيف";
         saveEditorBtn.textContent = "نشر في الأرشيف";
         saveAndApproveBtn.style.display = "none";
+        saveAndResolveCorrBtn.style.display = "none";
         edCategory.value = "native";
         edGender.value = "male";
         edVerificationSource.value = "موثّق إدارياً";
@@ -1845,6 +1928,7 @@
           mode === "edit_pending" ? "مراجعة وتعديل طلب معلّق" : "تعديل بيانات شهيد معتمد";
         saveEditorBtn.textContent = "حفظ التعديلات";
         saveAndApproveBtn.style.display = mode === "edit_pending" ? "inline-flex" : "none";
+        saveAndResolveCorrBtn.style.display = (mode === "edit_approved" && correctionNote) ? "inline-flex" : "none";
 
         edCategory.value = record.category === "guest" ? "guest" : "native";
         edGender.value = record.gender === "female" ? "female" : "male";
@@ -1923,13 +2007,14 @@
       editorModal.classList.remove("active");
       document.body.style.overflow = "";
       editingRecord = null;
+      editingCorrection = null;
       editorAdoptedR2Photo = null;
       editorAdoptedInlinePhoto = null;
       editorError.textContent = "";
     }
 
     function collectEditorPayload() {
-      const category = edCategory.value;
+      const category = edCategory.value === "guest" ? "guest" : "native";
       const gender = edGender.value === "female" ? "female" : "male";
       const originTown = edOriginTown.value.trim();
       const fullName = edFullName.value.trim();
@@ -1943,16 +2028,6 @@
         : edBattle.value.trim();
       const verificationSource = edVerificationSource.value.trim();
       const story = edStory.value.trim();
-
-      if (!fullName || !martyrdomPlace) {
-        editorError.textContent = "يرجى تعبئة الحقول المطلوبة: الاسم الثلاثي ومكان الاستشهاد.";
-        return null;
-      }
-
-      if (category === "guest" && !originTown) {
-        editorError.textContent = "يرجى كتابة المدينة أو البلدة الأصلية للشهيد.";
-        return null;
-      }
 
       return {
         category,
@@ -1980,13 +2055,14 @@
       return { submitterName, submitterRelation, submitterContact, notifyMethod };
     }
 
-    async function persistEditorData(forceApprove = false) {
+    async function persistEditorData(forceApprove = false, resolveCorrectionAfterSave = false) {
       editorError.textContent = "";
       const basePayload = collectEditorPayload();
       if (!basePayload) return;
 
       saveEditorBtn.disabled = true;
       saveAndApproveBtn.disabled = true;
+      saveAndResolveCorrBtn.disabled = true;
 
       try {
         const now = Date.now();
@@ -2117,23 +2193,23 @@
             await remove(ref(db, `pending_martyrs/${id}`));
             await remove(ref(db, `pending_photos/${id}`));
 
-            const sentTg = await notifySubmitterTelegram({
+            const tgRes = await notifySubmitterTelegram({
               type: "new_martyr",
               recordId: id,
               martyrId: id,
               martyrName: basePayload.fullName,
               actionType: "approved"
             });
-            const waHref = buildWhatsappNotifyHref(editingRecord.submitterContact, {
+            const contactActions = buildContactActions(editingRecord.submitterContact, {
               type: "new_martyr",
               name: basePayload.fullName,
               targetId: id
             });
-            const tgNote = sentTg ? " • تم إرسال إشعار تيليجرام تلقائياً" : "";
+            const tgNote = tgRes.sent ? " • تم إرسال إشعار تيليجرام تلقائياً" : "";
             showToast(
               `تم حفظ التعديلات واعتماد السجل ونشره بنجاح${tgNote}.`,
               false,
-              waHref ? { href: waHref, label: "إبلاغ المُرسِل عبر واتساب" } : null
+              contactActions
             );
           } else {
             await set(ref(db, `pending_martyrs/${id}`), {
@@ -2151,6 +2227,8 @@
           }
         } else if (editorMode === "edit_approved" && editingRecord) {
           const id = editingRecord.id;
+          const corr = editingCorrection;
+
           await set(ref(db, `martyrs/${id}`), {
             ...basePayload,
             ...photoFields,
@@ -2166,7 +2244,38 @@
           } else if (editorPhotoState === "adopted_inline" && editorAdoptedInlinePhoto && editorAdoptedInlinePhoto.full) {
             await set(ref(db, `martyr_photos/${id}`), editorAdoptedInlinePhoto.full);
           }
-          showToast("تم تحديث بيانات الشهيد بنجاح.");
+
+          if (resolveCorrectionAfterSave && corr) {
+            await remove(ref(db, `correction_requests/${corr.id}`));
+            await remove(ref(db, `pending_photos/corr_${corr.id}`));
+            const tgRes = await notifySubmitterTelegram({
+              type: "correction",
+              recordId: corr.id,
+              martyrId: id,
+              martyrName: basePayload.fullName || corr.martyrName || "",
+              actionType: "resolved"
+            });
+            const contactActions = buildContactActions(corr.submitterContact, {
+              type: "correction",
+              name: basePayload.fullName || corr.martyrName || "",
+              targetId: id
+            });
+            const tgNote = tgRes.sent ? " • تم إرسال إشعار تيليجرام تلقائياً" : "";
+            showToast(
+              `تم حفظ التعديلات وإغلاق طلب التصحيح بنجاح${tgNote}.`,
+              false,
+              contactActions
+            );
+          } else if (corr) {
+            const contactActions = buildContactActions(corr.submitterContact, {
+              type: "correction",
+              name: basePayload.fullName || corr.martyrName || "",
+              targetId: id
+            });
+            showToast("تم تحديث بيانات الشهيد بنجاح.", false, contactActions);
+          } else {
+            showToast("تم تحديث بيانات الشهيد بنجاح.");
+          }
         }
 
         if (keysToDeleteAfterSave.length > 0) {
@@ -2179,16 +2288,21 @@
       } finally {
         saveEditorBtn.disabled = false;
         saveAndApproveBtn.disabled = false;
+        saveAndResolveCorrBtn.disabled = false;
       }
     }
 
     editorForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      persistEditorData(false);
+      persistEditorData(false, false);
     });
 
     saveAndApproveBtn.addEventListener("click", () => {
-      persistEditorData(true);
+      persistEditorData(true, false);
+    });
+
+    saveAndResolveCorrBtn.addEventListener("click", () => {
+      persistEditorData(false, true);
     });
 
     directAddBtn.addEventListener("click", () => openEditor("create"));
@@ -2504,13 +2618,16 @@
             : "بدون صورة";
 
           const targetExists = approvedList.some((m) => m.id === item.martyrId);
-          const waHref = buildWhatsappNotifyHref(item.submitterContact, {
+          const contactActions = buildContactActions(item.submitterContact, {
             type: "correction",
             name: item.martyrName || "",
             targetId: item.martyrId || ""
           });
-          const waBtn = waHref
-            ? `<a class="btn btn-wa-notify btn-sm" href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">إبلاغ عبر واتساب</a>`
+          const contactBtnsHtml = contactActions
+            .map((a) => `<a class="btn ${escapeHtml(a.cls)} btn-sm" href="${escapeHtml(a.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(a.label)}</a>`)
+            .join("");
+          const tgBotBtnHtml = item.notifyMethod === "telegram"
+            ? `<button class="btn btn-tg-notify btn-sm" data-corr-action="notify_tg" data-id="${escapeHtml(item.id)}">إرسال إشعار بوت تيليجرام</button>`
             : "";
 
           return `
@@ -2531,7 +2648,8 @@
               <div class="record-actions">
                 ${targetExists ? `<button class="btn btn-edit btn-sm" data-corr-action="open_martyr" data-id="${escapeHtml(item.id)}">فتح سجل الشهيد للتعديل</button>` : ""}
                 <button class="btn btn-approve btn-sm" data-corr-action="resolve" data-id="${escapeHtml(item.id)}">تمت المعالجة / إغلاق</button>
-                ${waBtn}
+                ${contactBtnsHtml}
+                ${tgBotBtnHtml}
                 <button class="btn btn-delete btn-sm" data-corr-action="delete_with_photo" data-id="${escapeHtml(item.id)}">حذف الطلب وصورته</button>
               </div>
             </article>
@@ -2556,6 +2674,34 @@
             return;
           }
 
+          if (action === "notify_tg") {
+            btn.disabled = true;
+            const origLabel = btn.textContent;
+            btn.textContent = "جاري الإرسال...";
+            try {
+              const tgRes = await notifySubmitterTelegram({
+                type: "correction",
+                recordId: id,
+                martyrId: req.martyrId || "",
+                martyrName: req.martyrName || "",
+                actionType: "resolved"
+              });
+              if (tgRes.sent) {
+                showToast("تم إرسال إشعار بوت تيليجرام لصاحب التعديل بنجاح.");
+                btn.textContent = "تم إرسال الإشعار ✓";
+              } else {
+                showToast("لم يصل الإشعار: صاحب التعديل لم يفعّل البوت (لم يضغط ابدأ / Start) أو تم إرسال الإشعار مسبقاً.", true);
+                btn.disabled = false;
+                btn.textContent = origLabel;
+              }
+            } catch {
+              showToast("تعذّر الاتصال بخدمة إشعار تيليجرام.", true);
+              btn.disabled = false;
+              btn.textContent = origLabel;
+            }
+            return;
+          }
+
           if (action === "resolve" || action === "delete_with_photo") {
             const confirmMsg =
               action === "delete_with_photo"
@@ -2570,7 +2716,7 @@
               if (action === "delete_with_photo") {
                 await deleteR2Keys([req.photoKey, req.thumbKey]);
               }
-              const sentTg = action === "resolve"
+              const tgRes = action === "resolve"
                 ? await notifySubmitterTelegram({
                     type: "correction",
                     recordId: id,
@@ -2578,19 +2724,19 @@
                     martyrName: req.martyrName || "",
                     actionType: "resolved"
                   })
-                : false;
-              const waHref = action === "resolve"
-                ? buildWhatsappNotifyHref(req.submitterContact, {
+                : { sent: false };
+              const contactActions = action === "resolve"
+                ? buildContactActions(req.submitterContact, {
                     type: "correction",
                     name: req.martyrName || "",
                     targetId: req.martyrId || ""
                   })
-                : "";
-              const tgNote = sentTg ? " • تم إرسال إشعار تيليجرام تلقائياً" : "";
+                : [];
+              const tgNote = tgRes.sent ? " • تم إرسال إشعار تيليجرام تلقائياً" : "";
               showToast(
                 `تمت معالجة طلب التصحيح بنجاح${tgNote}.`,
                 false,
-                waHref ? { href: waHref, label: "إبلاغ المُرسِل عبر واتساب" } : null
+                contactActions
               );
             } catch (err) {
               showToast("تعذّر حذف الطلب: " + (err.message || ""), true);
@@ -2629,22 +2775,22 @@
           const dateVal = item.approvedAt || item.createdAt;
           const dateStr = dateVal ? new Date(dateVal).toISOString().slice(0, 10) : "-";
           const martyrUrl = item.martyrId ? `/?id=${encodeURIComponent(item.martyrId)}` : "/";
-          const waHref = tributesSubTab === "pending"
-            ? buildWhatsappNotifyHref(item.submitterContact, {
+          const contactActions = tributesSubTab === "pending"
+            ? buildContactActions(item.submitterContact, {
                 type: "tribute",
                 name: item.martyrName || "",
                 targetId: item.martyrId || ""
               })
-            : "";
-          const waBtn = waHref
-            ? `<a class="btn btn-wa-notify btn-sm" href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">إبلاغ عبر واتساب</a>`
-            : "";
+            : [];
+          const contactBtnsHtml = contactActions
+            .map((a) => `<a class="btn ${escapeHtml(a.cls)} btn-sm" href="${escapeHtml(a.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(a.label)}</a>`)
+            .join("");
 
           const actionsHtml =
             tributesSubTab === "pending"
               ? `
                 <button class="btn btn-approve btn-sm" data-trib-action="approve" data-id="${escapeHtml(item.id)}">اعتماد ونشر</button>
-                ${waBtn}
+                ${contactBtnsHtml}
                 <a class="btn btn-secondary btn-sm" href="${martyrUrl}" target="_blank" rel="noopener noreferrer">صفحة الشهيد</a>
                 <button class="btn btn-delete btn-sm" data-trib-action="delete_pending" data-id="${escapeHtml(item.id)}">رفض وحذف</button>
               `
@@ -2714,23 +2860,23 @@
               }
               await update(ref(db), updates);
 
-              const sentTg = await notifySubmitterTelegram({
+              const tgRes = await notifySubmitterTelegram({
                 type: "tribute",
                 recordId: id,
                 martyrId: item.martyrId,
                 martyrName: item.martyrName || "",
                 actionType: "approved"
               });
-              const waHref = buildWhatsappNotifyHref(item.submitterContact, {
+              const contactActions = buildContactActions(item.submitterContact, {
                 type: "tribute",
                 name: item.martyrName || "",
                 targetId: item.martyrId
               });
-              const tgNote = sentTg ? " • تم إرسال إشعار تيليجرام تلقائياً" : "";
+              const tgNote = tgRes.sent ? " • تم إرسال إشعار تيليجرام تلقائياً" : "";
               showToast(
                 `تم اعتماد ونشر الذكرى في صفحة الشهيد: ${item.martyrName || ""}${tgNote}`,
                 false,
-                waHref ? { href: waHref, label: "إبلاغ الكاتب عبر واتساب" } : null
+                contactActions
               );
             } catch (err) {
               showToast("تعذّر اعتماد الذكرى: " + (err.message || ""), true);
@@ -3446,16 +3592,16 @@
             ? `<div class="duplicate-warning">تنبيه تكرار محتمل: يوجد سجل معتمد مشابه باسم «${escapeHtml(dupMatch.fullName)}» (${escapeHtml(dupMatch.martyrdomDate || "-")}).</div>`
             : "";
 
-          const waHref = activeTab === "pending"
-            ? buildWhatsappNotifyHref(item.submitterContact, {
+          const contactActions = activeTab === "pending"
+            ? buildContactActions(item.submitterContact, {
                 type: "new_martyr",
                 name: item.fullName || "",
                 targetId: dupMatch ? dupMatch.id : item.id
               })
-            : "";
-          const waBtn = waHref
-            ? `<a class="btn btn-wa-notify btn-sm" href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">إبلاغ عبر واتساب</a>`
-            : "";
+            : [];
+          const contactBtnsHtml = contactActions
+            .map((a) => `<a class="btn ${escapeHtml(a.cls)} btn-sm" href="${escapeHtml(a.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(a.label)}</a>`)
+            .join("");
 
           const approveBtn =
             activeTab === "pending"
@@ -3474,7 +3620,7 @@
               <div class="record-info">
                 ${dupHtml}
                 <div class="badge-row">${catTag}${r2Tag}${tgTag}</div>
-                <h3>${escapeHtml(item.fullName)} ${item.nickname ? `(${escapeHtml(item.nickname)})` : ""}</h3>
+                <h3>${escapeHtml(item.fullName || "بدون اسم")} ${item.nickname ? `(${escapeHtml(item.nickname)})` : ""}</h3>
                 <div class="record-meta-grid">
                   <span>الجنس: <strong>${item.gender === "female" ? "أنثى" : "ذكر"}</strong></span>
                   <span>الميلاد: <strong>${escapeHtml(item.birthDate || "-")}</strong></span>
@@ -3491,7 +3637,7 @@
               <div class="record-actions">
                 ${approveBtn}
                 ${mergeBtn}
-                ${waBtn}
+                ${contactBtnsHtml}
                 <button class="btn btn-edit btn-sm" data-action="edit" data-id="${escapeHtml(item.id)}">تعديل</button>
                 <button class="btn btn-delete btn-sm" data-action="delete" data-id="${escapeHtml(item.id)}">حذف</button>
               </div>
@@ -3597,23 +3743,23 @@
               await remove(ref(db, `pending_martyrs/${id}`));
               await remove(ref(db, `pending_photos/${id}`));
 
-              const sentTg = await notifySubmitterTelegram({
+              const tgRes = await notifySubmitterTelegram({
                 type: "new_martyr",
                 recordId: id,
                 martyrId: dupId,
                 martyrName: mergedRecord.fullName,
                 actionType: "merged"
               });
-              const waHref = buildWhatsappNotifyHref(record.submitterContact, {
+              const contactActions = buildContactActions(record.submitterContact, {
                 type: "new_martyr",
                 name: mergedRecord.fullName,
                 targetId: dupId
               });
-              const tgNote = sentTg ? " • تم إرسال إشعار تيليجرام تلقائياً" : "";
+              const tgNote = tgRes.sent ? " • تم إرسال إشعار تيليجرام تلقائياً" : "";
               showToast(
                 `تم دمج وتحديث سجل الشهيد: ${mergedRecord.fullName}${tgNote}`,
                 false,
-                waHref ? { href: waHref, label: "إبلاغ المُرسِل عبر واتساب" } : null
+                contactActions
               );
             } catch (err) {
               showToast("تعذّر دمج السجل: " + (err.message || ""), true);
@@ -3658,23 +3804,23 @@
               await remove(ref(db, `pending_martyrs/${id}`));
               await remove(ref(db, `pending_photos/${id}`));
 
-              const sentTg = await notifySubmitterTelegram({
+              const tgRes = await notifySubmitterTelegram({
                 type: "new_martyr",
                 recordId: id,
                 martyrId: id,
                 martyrName: record.fullName || "",
                 actionType: "approved"
               });
-              const waHref = buildWhatsappNotifyHref(record.submitterContact, {
+              const contactActions = buildContactActions(record.submitterContact, {
                 type: "new_martyr",
                 name: record.fullName || "",
                 targetId: id
               });
-              const tgNote = sentTg ? " • تم إرسال إشعار تيليجرام تلقائياً" : "";
+              const tgNote = tgRes.sent ? " • تم إرسال إشعار تيليجرام تلقائياً" : "";
               showToast(
                 `تم اعتماد ونشر سجل الشهيد: ${record.fullName}${tgNote}`,
                 false,
-                waHref ? { href: waHref, label: "إبلاغ المُرسِل عبر واتساب" } : null
+                contactActions
               );
             } catch (err) {
               showToast("تعذّر اعتماد السجل: " + (err.message || ""), true);
@@ -4031,7 +4177,3 @@
   </script>
 </body>
 </html>
-
-```
-
-هل تود الآن أن نراجع معاً خطوات رفع الملفات وتفعيل الـ Webhook واختبار وصول الإشعارات؟
