@@ -1,0 +1,223 @@
+/* === الدوال المساعدة المشتركة لأرشيف شهداء مدينة الرحيبة === */
+
+export const CORE_BATTLES = [
+  "معركة الخضوع لله",
+  "معركة السبت الأبيض",
+  "معركة مهين",
+  "معركة المحسا",
+  "معركة القصاص العادل"
+];
+
+export const ARABIC_MONTHS = [
+  "كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران",
+  "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"
+];
+
+export const placeholderFlagSvg = `
+  <div class="photo-placeholder-flag" aria-hidden="true">
+    <svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg">
+      <rect width="90" height="20" y="0" fill="#007a3d" />
+      <rect width="90" height="20" y="20" fill="#f5f7f5" />
+      <rect width="90" height="20" y="40" fill="#141414" />
+      <g fill="#c9302c">
+        <polygon points="22,23.5 23.53,27.9 28.18,27.99 24.47,30.8 25.82,35.26 22,32.6 18.18,35.26 19.53,30.8 15.82,27.99 20.47,27.9" />
+        <polygon points="45,23.5 46.53,27.9 51.18,27.99 47.47,30.8 48.82,35.26 45,32.6 41.18,35.26 42.53,30.8 38.82,27.99 43.47,27.9" />
+        <polygon points="68,23.5 69.53,27.9 74.18,27.99 70.47,30.8 71.82,35.26 68,32.6 64.18,35.26 65.53,30.8 61.82,27.99 66.47,27.9" />
+      </g>
+    </svg>
+  </div>
+  <span>لا توجد صورة مرفقة</span>
+`;
+
+export const SHARE_ICON_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>`;
+
+export const EDIT_ICON_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg>`;
+
+export function escapeHtml(text) {
+  return String(text || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export function isFemale(item) {
+  return Boolean(item && item.gender === "female");
+}
+
+export function martyrTitle(item) {
+  return isFemale(item) ? "الشهيدة" : "الشهيد";
+}
+
+export function normalizeDigits(str) {
+  return String(str || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+}
+
+export function normalizeArabic(text) {
+  return normalizeDigits(text)
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ي")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+export function canonicalBattleKey(raw) {
+  let norm = normalizeArabic(raw || "");
+  if (!norm) return "";
+  norm = norm
+    .replace(/^(معركه|معارك|جبهه|غزوه|تحرير|اقتحام)\s+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return norm;
+}
+
+export function getBattleDisplayMap(approvedMartyrs) {
+  const groups = new Map();
+  approvedMartyrs.forEach((m) => {
+    const clean = String(m.battle || "").trim();
+    const key = canonicalBattleKey(clean);
+    if (!key) return;
+    if (!groups.has(key)) groups.set(key, new Map());
+    const variants = groups.get(key);
+    variants.set(clean, (variants.get(clean) || 0) + 1);
+  });
+
+  const displayMap = new Map();
+  groups.forEach((variants, key) => {
+    const sorted = Array.from(variants.entries()).sort((a, b) => {
+      const aPref = a[0].startsWith("معركة ") ? 1 : 0;
+      const bPref = b[0].startsWith("معركة ") ? 1 : 0;
+      if (aPref !== bPref) return bPref - aPref;
+      return b[1] - a[1];
+    });
+    displayMap.set(key, sorted[0][0]);
+  });
+  return displayMap;
+}
+
+export function extractYear(dateStr) {
+  const clean = normalizeDigits(dateStr).trim();
+  const match = clean.match(/\b(19|20)\d{2}\b/);
+  return match ? match[0] : "";
+}
+
+export function parseDateParts(dateStr) {
+  const clean = normalizeDigits(dateStr).trim();
+  const fullMatch = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+  if (fullMatch) {
+    return {
+      year: Number(fullMatch[1]),
+      month: Number(fullMatch[2]),
+      day: Number(fullMatch[3]),
+      hasFull: true
+    };
+  }
+  const yr = extractYear(clean);
+  if (yr) {
+    return { year: Number(yr), month: null, day: null, hasFull: false };
+  }
+  return null;
+}
+
+export function parseSortableTimestamp(dateStr) {
+  const p = parseDateParts(dateStr);
+  if (!p) return 0;
+  const m = p.month ? p.month - 1 : 0;
+  const d = p.day || 1;
+  return new Date(p.year, m, d).getTime();
+}
+
+export function calculateAgeAtMartyrdom(birthStr, martyrdomStr) {
+  const b = parseDateParts(birthStr);
+  const m = parseDateParts(martyrdomStr);
+  if (!b || !m) return "";
+  let age = m.year - b.year;
+  if (b.hasFull && m.hasFull) {
+    if (m.month < b.month || (m.month === b.month && m.day < b.day)) {
+      age -= 1;
+    }
+    if (age < 0 || age > 115) return "";
+    return `${age} سنة`;
+  }
+  if (age < 0 || age > 115) return "";
+  return `نحو ${age} سنة`;
+}
+
+export function isMissingPhoto(item) {
+  return !(item.photoUrl || item.thumbUrl || item.thumb || item.photo || item.hasPhoto);
+}
+
+export function isMissingStory(item) {
+  return !(item.story && String(item.story).trim().length >= 15);
+}
+
+export function needsCompletion(item) {
+  return isMissingPhoto(item) || isMissingStory(item);
+}
+
+export function formatMartyrsCountAr(n) {
+  if (n === 1) return "شهيد واحد";
+  if (n === 2) return "شهيدان";
+  if (n >= 3 && n <= 10) return `${n} شهداء`;
+  return `${n} شهيداً`;
+}
+
+export function truncateText(text, maxLen = 185) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLen) return clean;
+  const cut = clean.slice(0, maxLen);
+  const lastSpace = cut.lastIndexOf(" ");
+  return (lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut) + "…";
+}
+
+export function getTodayArabicLabel() {
+  const now = new Date();
+  return `${now.getDate()} ${ARABIC_MONTHS[now.getMonth()]}`;
+}
+
+export function formatTributeDate(ts) {
+  if (!ts) return "";
+  const d = new Date(Number(ts));
+  if (Number.isNaN(d.getTime())) return "";
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+export function buildDirectUrl(martyrId) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("id", martyrId);
+  return url.toString();
+}
+
+export function compressFileToVariants(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const makeVersion = (maxW, quality) => {
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          return canvas.toDataURL("image/jpeg", quality);
+        };
+        resolve({
+          thumb: makeVersion(240, 0.58),
+          full: makeVersion(760, 0.7)
+        });
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
