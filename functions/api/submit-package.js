@@ -1,28 +1,13 @@
+import { escapeHtml, jsonResponse, fbRequest } from "../_shared.js";
+
 const RATE_WINDOW_MS = 60 * 1000;
 const RATE_MAX_REQUESTS = 10;
 const ipHits = new Map();
-
-function escapeHtml(text) {
-  return String(text || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
 
 function truncateText(text, maxLen = 320) {
   const clean = String(text || "").trim();
   if (clean.length <= maxLen) return clean;
   return clean.slice(0, maxLen) + "...";
-}
-
-function jsonResponse(body, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store"
-    }
-  });
 }
 
 function checkRateLimit(request) {
@@ -43,12 +28,13 @@ function checkRateLimit(request) {
 }
 
 async function verifyTurnstile(token, request, env) {
-  const secret = env.TURNSTILE_SECRET_KEY;
+  const secret = String(env.TURNSTILE_SECRET_KEY || "").trim();
+  // Fail-Closed: رفض الطلب إذا لم يُضبط المفتاح السري في الخادم
   if (!secret) {
-    return { ok: true, skipped: true };
+    return { ok: false, status: 503, error: "خدمة التحقق الأمني (Turnstile) غير مهيأة في الخادم حالياً." };
   }
   if (!token || typeof token !== "string") {
-    return { ok: false, error: "يرجى إتمام التحقق الأمني (Turnstile) أولاً." };
+    return { ok: false, status: 403, error: "يرجى إتمام التحقق الأمني (Turnstile) أولاً." };
   }
 
   const ip = request.headers.get("CF-Connecting-IP") || "";
@@ -64,11 +50,11 @@ async function verifyTurnstile(token, request, env) {
     });
     const data = await res.json();
     if (!data || !data.success) {
-      return { ok: false, error: "فشل التحقق الأمني (Turnstile)، يرجى المحاولة مجدداً." };
+      return { ok: false, status: 403, error: "فشل التحقق الأمني (Turnstile)، يرجى المحاولة مجدداً." };
     }
-    return { ok: true };
+    return { ok: true, status: 200 };
   } catch {
-    return { ok: false, error: "تعذّر الاتصال بخدمة التحقق الأمني." };
+    return { ok: false, status: 502, error: "تعذّر الاتصال بخدمة التحقق الأمني." };
   }
 }
 
@@ -146,6 +132,14 @@ async function storePhotoPair(env, scope, fullDataUrl, thumbDataUrl) {
   };
 }
 
+async function cleanupR2OnFailure(env, photoResult) {
+  if (!env.PHOTOS_BUCKET || !photoResult) return;
+  const keys = [photoResult.photoKey, photoResult.thumbKey].filter(Boolean);
+  if (keys.length > 0) {
+    await env.PHOTOS_BUCKET.delete(keys).catch(() => {});
+  }
+}
+
 function normalizeArabicDigits(str) {
   return String(str || "")
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
@@ -166,37 +160,22 @@ function buildContactButton(contactRaw) {
 
   const tgAtMatch = clean.match(/^@([A-Za-z0-9_]{4,32})$/);
   if (tgAtMatch) {
-    return {
-      text: "💬 مراسلة المُرسِل تيليجرام",
-      url: `https://t.me/${tgAtMatch[1]}`
-    };
+    return { text: "💬 مراسلة المُرسِل تيليجرام", url: `https://t.me/${tgAtMatch[1]}` };
   }
 
   const tgLinkMatch = clean.match(/^https?:\/\/t\.me\/([A-Za-z0-9_]{4,32})\/?$/i);
   if (tgLinkMatch) {
-    return {
-      text: "💬 مراسلة المُرسِل تيليجرام",
-      url: `https://t.me/${tgLinkMatch[1]}`
-    };
+    return { text: "💬 مراسلة المُرسِل تيليجرام", url: `https://t.me/${tgLinkMatch[1]}` };
   }
 
   let digits = clean.replace(/[^\d]/g, "");
-  if (digits.startsWith("00")) {
-    digits = digits.slice(2);
-  }
-  if (/^09\d{8}$/.test(digits)) {
-    digits = "963" + digits.slice(1);
-  } else if (/^9\d{8}$/.test(digits)) {
-    digits = "963" + digits;
-  }
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (/^09\d{8}$/.test(digits)) digits = "963" + digits.slice(1);
+  else if (/^9\d{8}$/.test(digits)) digits = "963" + digits;
 
   if (digits.length >= 8 && digits.length <= 15) {
-    return {
-      text: "📱 مراسلة المُرسِل واتساب",
-      url: `https://wa.me/${digits}`
-    };
+    return { text: "📱 مراسلة المُرسِل واتساب", url: `https://wa.me/${digits}` };
   }
-
   return null;
 }
 
@@ -242,9 +221,7 @@ function buildTelegramKeyboard(type, meta, originUrl, photoResult, recordId) {
   }
 
   const contactBtn = buildContactButton(meta.submitterContact);
-  if (contactBtn) {
-    rows.push([contactBtn]);
-  }
+  if (contactBtn) rows.push([contactBtn]);
 
   return rows.length ? { inline_keyboard: rows } : null;
 }
@@ -252,9 +229,7 @@ function buildTelegramKeyboard(type, meta, originUrl, photoResult, recordId) {
 async function sendTelegramMessage(env, lines, replyMarkup = null) {
   const token = env.TELEGRAM_BOT_TOKEN;
   const chatId = env.TELEGRAM_CHAT_ID;
-  if (!token || !chatId) {
-    return { ok: false, skipped: true };
-  }
+  if (!token || !chatId) return { ok: false, skipped: true };
 
   const payload = {
     chat_id: chatId,
@@ -262,7 +237,6 @@ async function sendTelegramMessage(env, lines, replyMarkup = null) {
     parse_mode: "HTML",
     disable_web_page_preview: true
   };
-
   if (replyMarkup && Array.isArray(replyMarkup.inline_keyboard) && replyMarkup.inline_keyboard.length > 0) {
     payload.reply_markup = replyMarkup;
   }
@@ -331,7 +305,6 @@ function buildCorrectionTelegramLines(meta, hasPhoto) {
   ];
 }
 
-
 function buildTributeTelegramLines(meta) {
   const authorParts = [
     `<b>الكاتب:</b> ${escapeHtml(meta.authorName || "-")}`,
@@ -344,11 +317,8 @@ function buildTributeTelegramLines(meta) {
     "",
     `<b>الشهيد:</b> ${escapeHtml(meta.martyrName || "-")}`,
     ...authorParts,
-    `
-<b>نص الذكرى:</b>
-${escapeHtml(truncateText(meta.message || "", 650))}`,
-    meta.submitterContact ? `
-<b>تواصل الكاتب (سري):</b> ${escapeHtml(meta.submitterContact)}` : ""
+    `\n<b>نص الذكرى:</b>\n${escapeHtml(truncateText(meta.message || "", 650))}`,
+    meta.submitterContact ? `\n<b>تواصل الكاتب (سري):</b> ${escapeHtml(meta.submitterContact)}` : ""
   ];
 }
 
@@ -371,7 +341,7 @@ export async function onRequest(context) {
 
   const tsCheck = await verifyTurnstile(body.turnstileToken, request, env);
   if (!tsCheck.ok) {
-    return jsonResponse({ ok: false, error: tsCheck.error }, 403);
+    return jsonResponse({ ok: false, error: tsCheck.error }, tsCheck.status || 403);
   }
 
   const type =
@@ -380,25 +350,71 @@ export async function onRequest(context) {
       : body.type === "tribute"
         ? "tribute"
         : "new_martyr";
-  const meta = body.meta || {};
-  const recordId = String(body.recordId || "").trim();
+  const rawMeta = body.meta || {};
+  const now = Date.now();
 
+  let cleanMeta = {};
   if (type === "new_martyr") {
-    if (!String(meta.fullName || "").trim() || !String(meta.martyrdomDate || "").trim() || !String(meta.martyrdomPlace || "").trim()) {
+    const fullName = String(rawMeta.fullName || "").trim().slice(0, 150);
+    const martyrdomDate = String(rawMeta.martyrdomDate || "").trim().slice(0, 40);
+    const martyrdomPlace = String(rawMeta.martyrdomPlace || "").trim().slice(0, 150);
+    if (!fullName || !martyrdomDate || !martyrdomPlace) {
       return jsonResponse({ ok: false, error: "الحقول الأساسية للشهيد ناقصة." }, 400);
     }
+    const category = rawMeta.category === "guest" ? "guest" : "native";
+    cleanMeta = {
+      category,
+      gender: rawMeta.gender === "female" ? "female" : "male",
+      originTown: category === "guest" ? String(rawMeta.originTown || "").trim().slice(0, 100) : "الرحيبة",
+      fullName,
+      nickname: String(rawMeta.nickname || "").trim().slice(0, 100),
+      birthDate: String(rawMeta.birthDate || "").trim().slice(0, 40),
+      martyrdomDate,
+      martyrdomPlace,
+      battle: String(rawMeta.battle || "").trim().slice(0, 150),
+      cause: String(rawMeta.cause || "").trim().slice(0, 100),
+      verificationSource: String(rawMeta.verificationSource || "توثيق مجتمعي").trim().slice(0, 100),
+      story: String(rawMeta.story || "").trim().slice(0, 8000),
+      submitterName: String(rawMeta.submitterName || "").trim().slice(0, 100),
+      submitterRelation: String(rawMeta.submitterRelation || "").trim().slice(0, 100),
+      notifyMethod: ["none", "whatsapp", "telegram"].includes(rawMeta.notifyMethod) ? rawMeta.notifyMethod : "none",
+      submitterContact: String(rawMeta.submitterContact || "").trim().slice(0, 120)
+    };
   } else if (type === "correction") {
-    if (!String(meta.martyrId || "").trim() || !String(meta.details || "").trim()) {
+    const martyrId = String(rawMeta.martyrId || "").trim().slice(0, 120);
+    const details = String(rawMeta.details || "").trim().slice(0, 2000);
+    if (!martyrId || !details) {
       return jsonResponse({ ok: false, error: "يرجى كتابة تفاصيل التصحيح المطلوب." }, 400);
     }
+    cleanMeta = {
+      martyrId,
+      martyrName: String(rawMeta.martyrName || "").trim().slice(0, 150),
+      correctionType: String(rawMeta.correctionType || "تصحيح معلومة").trim().slice(0, 100),
+      details,
+      submitterName: String(rawMeta.submitterName || "").trim().slice(0, 100),
+      submitterRelation: String(rawMeta.submitterRelation || "").trim().slice(0, 100),
+      notifyMethod: ["none", "whatsapp", "telegram"].includes(rawMeta.notifyMethod) ? rawMeta.notifyMethod : "none",
+      submitterContact: String(rawMeta.submitterContact || "").trim().slice(0, 120)
+    };
   } else {
-    const cleanMsg = String(meta.message || "").trim();
-    if (!String(meta.martyrId || "").trim() || !String(meta.authorName || "").trim() || cleanMsg.length < 5) {
+    const martyrId = String(rawMeta.martyrId || "").trim().slice(0, 120);
+    const authorName = String(rawMeta.authorName || "").trim().slice(0, 100);
+    const message = String(rawMeta.message || "").trim();
+    if (!martyrId || !authorName || message.length < 5) {
       return jsonResponse({ ok: false, error: "يرجى كتابة الاسم ونص الكلمة أو الذكرى بشكل واضح." }, 400);
     }
-    if (cleanMsg.length > 1200) {
+    if (message.length > 1200) {
       return jsonResponse({ ok: false, error: "نص الذكرى طويل جداً (الحد الأقصى 1200 حرف)." }, 400);
     }
+    cleanMeta = {
+      martyrId,
+      martyrName: String(rawMeta.martyrName || "").trim().slice(0, 150),
+      authorName,
+      authorRelation: String(rawMeta.authorRelation || "").trim().slice(0, 100),
+      message,
+      notifyMethod: ["none", "whatsapp", "telegram"].includes(rawMeta.notifyMethod) ? rawMeta.notifyMethod : "none",
+      submitterContact: String(rawMeta.submitterContact || "").trim().slice(0, 120)
+    };
   }
 
   let photoResult = { photoUrl: "", thumbUrl: "", photoKey: "", thumbKey: "", inlineFull: "", inlineThumb: "" };
@@ -413,20 +429,72 @@ export async function onRequest(context) {
     }
   }
 
+  // حفظ السجل في Firebase من الخادم حصراً بعد نجاح Turnstile ورفع الصورة
+  let savedRecordId = "";
+  try {
+    if (type === "new_martyr") {
+      const hasPhoto = Boolean(photoResult.photoUrl || photoResult.inlineFull);
+      const fbRes = await fbRequest(env, "pending_martyrs", "POST", {
+        ...cleanMeta,
+        photoUrl: photoResult.photoUrl || "",
+        thumbUrl: photoResult.thumbUrl || "",
+        thumb: photoResult.thumbUrl ? "" : (photoResult.inlineThumb || ""),
+        photoKey: photoResult.photoKey || "",
+        thumbKey: photoResult.thumbKey || "",
+        hasPhoto,
+        status: "pending",
+        createdAt: now
+      });
+      savedRecordId = fbRes?.name || "";
+      if (savedRecordId && !photoResult.photoUrl && photoResult.inlineFull) {
+        await fbRequest(env, `pending_photos/${savedRecordId}`, "PUT", photoResult.inlineFull);
+      }
+    } else if (type === "correction") {
+      const hasPhoto = Boolean(photoResult.photoUrl || photoResult.inlineFull);
+      const fbRes = await fbRequest(env, "correction_requests", "POST", {
+        ...cleanMeta,
+        photoUrl: photoResult.photoUrl || "",
+        thumbUrl: photoResult.thumbUrl || "",
+        thumb: photoResult.photoUrl ? "" : (photoResult.inlineThumb || ""),
+        photoKey: photoResult.photoKey || "",
+        thumbKey: photoResult.thumbKey || "",
+        hasPhoto,
+        status: "open",
+        createdAt: now
+      });
+      savedRecordId = fbRes?.name || "";
+      if (savedRecordId && !photoResult.photoUrl && photoResult.inlineFull) {
+        await fbRequest(env, `pending_photos/corr_${savedRecordId}`, "PUT", photoResult.inlineFull);
+      }
+    } else {
+      const fbRes = await fbRequest(env, "pending_tributes", "POST", {
+        ...cleanMeta,
+        status: "pending",
+        createdAt: now
+      });
+      savedRecordId = fbRes?.name || "";
+    }
+  } catch (err) {
+    await cleanupR2OnFailure(env, photoResult);
+    return jsonResponse({ ok: false, error: "تعذّر حفظ الطلب في قاعدة البيانات: " + (err.message || "") }, 502);
+  }
+
   const originUrl = new URL(request.url).origin;
   const tgLines =
     type === "correction"
-      ? buildCorrectionTelegramLines(meta, hasIncomingPhoto)
+      ? buildCorrectionTelegramLines(cleanMeta, hasIncomingPhoto)
       : type === "tribute"
-        ? buildTributeTelegramLines(meta)
-        : buildNewMartyrTelegramLines(meta, hasIncomingPhoto);
+        ? buildTributeTelegramLines(cleanMeta)
+        : buildNewMartyrTelegramLines(cleanMeta, hasIncomingPhoto);
 
-  const replyMarkup = buildTelegramKeyboard(type, meta, originUrl, photoResult, recordId);
+  const replyMarkup = buildTelegramKeyboard(type, cleanMeta, originUrl, photoResult, savedRecordId);
   const tgRes = await sendTelegramMessage(env, tgLines, replyMarkup);
 
   return jsonResponse({
     ok: true,
-    ...photoResult,
+    recordId: savedRecordId,
+    photoUrl: photoResult.photoUrl,
+    thumbUrl: photoResult.thumbUrl,
     telegramSent: Boolean(tgRes.ok)
   });
 }
