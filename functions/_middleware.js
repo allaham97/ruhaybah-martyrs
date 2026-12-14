@@ -17,7 +17,7 @@ const SECURITY_HEADERS = {
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "Content-Security-Policy": [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://www.gstatic.com https://challenges.cloudflare.com https://*.firebasedatabase.app https://*.europe-west1.firebasedatabase.app https://*.firebaseio.com",
+    "script-src 'self' https://www.gstatic.com https://challenges.cloudflare.com https://*.firebasedatabase.app https://*.europe-west1.firebasedatabase.app https://*.firebaseio.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: blob: https:",
@@ -45,7 +45,6 @@ function applySecurityHeaders(response, lowerPath = "") {
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
     headers.set(key, value);
   }
-  // منع أرشفة لوحة الإدارة ونقاط API في محركات البحث
   if (lowerPath === "/admin" || lowerPath === "/admin.html" || lowerPath.startsWith("/api/")) {
     headers.set("X-Robots-Tag", "noindex, nofollow");
   }
@@ -90,16 +89,18 @@ async function injectDynamicOg(response, env, url) {
     return response;
   }
 
+  const isFemale = martyr.gender === "female";
+  const titlePrefix = isFemale ? "الشهيدة" : "الشهيد";
   const fullName = String(martyr.fullName).trim();
   const nickname = martyr.nickname ? ` (${String(martyr.nickname).trim()})` : "";
-  const pageTitle = `الشهيد ${fullName}${nickname} | أرشيف شهداء مدينة الرحيبة`;
+  const pageTitle = `${titlePrefix} ${fullName}${nickname} | أرشيف شهداء مدينة الرحيبة`;
 
   const descParts = [
     martyr.martyrdomDate ? `تاريخ الاستشهاد: ${martyr.martyrdomDate}` : "",
     martyr.martyrdomPlace ? `المكان: ${martyr.martyrdomPlace}` : "",
     martyr.battle ? `المعركة: ${martyr.battle}` : "",
     martyr.category === "guest" && martyr.originTown
-      ? `من أبناء ${martyr.originTown} — ارتقى على ثرى الرحيبة`
+      ? `من أبناء ${martyr.originTown} — ${isFemale ? "ارتقت" : "ارتقى"} على ثرى الرحيبة`
       : ""
   ].filter(Boolean);
   const pageDesc =
