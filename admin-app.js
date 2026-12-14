@@ -17,6 +17,15 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { initStatsInfographic } from "/admin-infographic.js";
 import { canonicalBattleKey, initBattlesManager } from "/admin-battles.js";
+import {
+  escapeHtml,
+  normalizeDigits,
+  normalizeArabic,
+  extractYear,
+  debounce,
+  activateFocusTrap,
+  compressFileToVariants
+} from "/archive-utils.js";
 
 const loginError = document.getElementById("loginError");
 
@@ -130,37 +139,9 @@ let editorAdoptedR2Photo = null;
 let editorAdoptedInlinePhoto = null;
 let editorPhotoState = "unchanged";
 let toastTimer = null;
+let releaseEditorTrap = null;
 
-function escapeHtml(text) {
-  return String(text || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function normalizeDigits(str) {
-  return String(str || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-}
-
-function normalizeArabic(text) {
-  return normalizeDigits(text)
-    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
-    .replace(/[أإآٱ]/g, "ا")
-    .replace(/ة/g, "ه")
-    .replace(/ى/g, "ي")
-    .replace(/ؤ/g, "و")
-    .replace(/ئ/g, "ي")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
-}
-
-function extractYear(dateStr) {
-  const m = normalizeDigits(dateStr).match(/\b(19|20)\d{2}\b/);
-  return m ? m[0] : "";
-}
+const SAFE_KEY_ID_REGEX = /^[A-Za-z0-9_-]{1,120}$/;
 
 function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
@@ -422,34 +403,6 @@ function renderEditorPhotoPreview(src, label = "الصورة المعتمدة ل
   }
 }
 
-function compressFileToVariants(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const makeVersion = (maxW, quality) => {
-          const scale = Math.min(1, maxW / img.width);
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          return canvas.toDataURL("image/jpeg", quality);
-        };
-        resolve({
-          thumb: makeVersion(240, 0.58),
-          full: makeVersion(760, 0.7)
-        });
-      };
-      img.onerror = reject;
-      img.src = e.target.result;
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
 edRemovePhotoBtn.addEventListener("click", () => {
   editorNewThumbDataUrl = "";
   editorNewFullDataUrl = "";
@@ -624,10 +577,13 @@ function openEditor(mode, record = null, correctionNote = null) {
   syncAdminCauseBehavior();
   editorModal.classList.add("active");
   document.body.style.overflow = "hidden";
+  if (releaseEditorTrap) releaseEditorTrap();
+  releaseEditorTrap = activateFocusTrap(editorModal);
 }
 
 function closeEditor() {
   editorModal.classList.remove("active");
+  if (releaseEditorTrap) { releaseEditorTrap(); releaseEditorTrap = null; }
   document.body.style.overflow = "";
   editingRecord = null;
   editingCorrection = null;
@@ -637,10 +593,16 @@ function closeEditor() {
 }
 
 function collectEditorPayload() {
+  const fullName = edFullName.value.trim();
+  if (!fullName) {
+    editorError.textContent = "يرجى كتابة الاسم الثلاثي للشهيد قبل الحفظ.";
+    edFullName.focus();
+    return null;
+  }
+
   const category = edCategory.value === "guest" ? "guest" : "native";
   const gender = edGender.value === "female" ? "female" : "male";
   const originTown = edOriginTown.value.trim();
-  const fullName = edFullName.value.trim();
   const nickname = edNickname.value.trim();
   const birthDate = normalizeDigits(edBirthDate.value).trim();
   const martyrdomDate = normalizeDigits(edMartyrdomDate.value).trim();
@@ -1728,6 +1690,7 @@ function renderRecords() {
             await remove(ref(db, `martyrs/${id}`));
             await remove(ref(db, `martyr_photos/${id}`));
             await remove(ref(db, `martyr_private/${id}`));
+            await remove(ref(db, `martyr_tributes/${id}`));
           }
           await deleteR2Keys([record.photoKey, record.thumbKey]);
           showToast(`تم حذف سجل: ${record.fullName}`);
@@ -1786,20 +1749,29 @@ function listOrMapToMap(input) {
   const map = {};
   if (Array.isArray(input)) {
     input.forEach((item) => {
-      if (item && item.id) {
+      if (item && typeof item.id === "string" && SAFE_KEY_ID_REGEX.test(item.id)) {
         const { id, ...rest } = item;
         map[id] = rest;
       }
     });
   } else if (input && typeof input === "object") {
     Object.entries(input).forEach(([k, v]) => {
-      if (v && typeof v === "object") {
+      if (SAFE_KEY_ID_REGEX.test(k) && v && typeof v === "object") {
         const { id: _id, ...rest } = v;
         map[k] = rest;
       }
     });
   }
   return map;
+}
+
+function filterSafeKeyMap(obj) {
+  const clean = {};
+  if (!obj || typeof obj !== "object") return clean;
+  Object.entries(obj).forEach(([k, v]) => {
+    if (SAFE_KEY_ID_REGEX.test(k)) clean[k] = v;
+  });
+  return clean;
 }
 
 importJsonBtn.addEventListener("click", () => {
@@ -1818,12 +1790,12 @@ importJsonInput.addEventListener("change", async () => {
     const martyrsMap = listOrMapToMap(parsed.martyrs);
     const pendingMap = listOrMapToMap(parsed.pending_martyrs);
     const correctionsMap = listOrMapToMap(parsed.correction_requests);
-    const privateMap = parsed.martyr_private && typeof parsed.martyr_private === "object" ? parsed.martyr_private : {};
-    const martyrPhotosMap = parsed.martyr_photos && typeof parsed.martyr_photos === "object" ? parsed.martyr_photos : {};
-    const pendingPhotosMap = parsed.pending_photos && typeof parsed.pending_photos === "object" ? parsed.pending_photos : {};
+    const privateMap = filterSafeKeyMap(parsed.martyr_private);
+    const martyrPhotosMap = filterSafeKeyMap(parsed.martyr_photos);
+    const pendingPhotosMap = filterSafeKeyMap(parsed.pending_photos);
     const pendingTributesMap = listOrMapToMap(parsed.pending_tributes);
-    const martyrTributesMap = parsed.martyr_tributes && typeof parsed.martyr_tributes === "object" ? parsed.martyr_tributes : {};
-    const tributePrivateMap = parsed.tribute_private && typeof parsed.tribute_private === "object" ? parsed.tribute_private : {};
+    const martyrTributesMap = filterSafeKeyMap(parsed.martyr_tributes);
+    const tributePrivateMap = filterSafeKeyMap(parsed.tribute_private);
 
     const mCount = Object.keys(martyrsMap).length;
     const pCount = Object.keys(pendingMap).length;
@@ -1867,9 +1839,13 @@ importJsonInput.addEventListener("change", async () => {
   }
 });
 
+// حماية ضد CSV Formula Injection (SEC-09)
 function csvEscape(val) {
-  const str = String(val ?? "").replace(/"/g, '""');
-  return `"${str}"`;
+  let str = String(val ?? "");
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = "'" + str;
+  }
+  return `"${str.replace(/"/g, '""')}"`;
 }
 
 exportCsvBtn.addEventListener("click", () => {
@@ -1967,7 +1943,8 @@ subApprovedTributesBtn.addEventListener("click", () => {
   renderRecords();
 });
 
-adminSearchInput.addEventListener("input", renderRecords);
+const debouncedAdminSearch = debounce(renderRecords, 150);
+adminSearchInput.addEventListener("input", debouncedAdminSearch);
 adminCategoryFilter.addEventListener("change", renderRecords);
 
 /* === الاشتراك اللحظي مع Firebase === */
@@ -1995,6 +1972,7 @@ onAuthStateChanged(auth, (user) => {
       const val = snap.val() || {};
       correctionsList = Object.entries(val)
         .map(([id, data]) => ({ id, ...data }))
+        .filter((item) => item && item.status !== "resolved")
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       updateSummaryStats();
       if (activeTab === "corrections") renderRecords();
