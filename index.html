@@ -37,8 +37,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- ملف التنسيقات الرئيسي -->
+  <!-- ملف التنسيقات الرئيسي وملف تنسيقات الطباعة وكتيب PDF -->
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/print.css" media="print" />
 
   <!-- تطبيق حجم الخط المحفوظ قبل رسم الصفحة لمنع أي اهتزاز بصري -->
   <script>
@@ -101,7 +102,7 @@
     <section class="stats-grid" aria-label="الإحصائيات">
       <div class="stat-card">
         <div id="statTotalMartyrs" class="stat-value"><span class="skeleton-box stat-skeleton" aria-hidden="true"></span></div>
-        <div class="stat-label">إجمالي الشهداء الموثّقين</div>
+        <div class="stat-label">إجمالي الشهداء الموثقين</div>
       </div>
       <div class="stat-card">
         <div id="statGuestMartyrs" class="stat-value"><span class="skeleton-box stat-skeleton" aria-hidden="true"></span></div>
@@ -109,7 +110,7 @@
       </div>
       <div id="statBattlesCard" class="stat-card stat-card-clickable" role="button" tabindex="0" title="اضغط لفتح فهرس المعارك والجبهات">
         <div id="statBattles" class="stat-value"><span class="skeleton-box stat-skeleton" aria-hidden="true"></span></div>
-        <div class="stat-label">معارك وجبهات موثّقة</div>
+        <div class="stat-label">معارك وجبهات موثقة</div>
         <div class="stat-subhint">اضغط لعرض الفهرس</div>
       </div>
       <div class="stat-card">
@@ -228,8 +229,8 @@
               <span id="needsHelpCount" class="pill-count">0</span>
             </button>
 
-            <button id="exportBookletBtn" class="popover-action-btn primary-pop-btn" type="button" title="تصدير السجلات المعروضة حالياً ككتيّب PDF منسّق للطباعة والمشاركة">
-              <span>تصدير كتيّب PDF</span>
+            <button id="exportBookletBtn" class="popover-action-btn primary-pop-btn" type="button" title="تصدير السجلات المعروضة حالياً ككتيب PDF منسق للطباعة والمشاركة">
+              <span>تصدير كتيب PDF</span>
               <span>PDF</span>
             </button>
 
@@ -243,11 +244,11 @@
     </div>
 
     <div id="guestBanner" class="guest-banner">
-      وفاءً لمن امتزجت دماؤهم بتراب مدينة الرحيبة دفاعاً عنها ومؤازرةً لأهلها، يوثّق هذا القسم أسماء وسير الشهداء من أبناء المدن والبلدات السورية الذين ارتقوا على أرضها.
+      وفاءً لمن امتزجت دماؤهم بتراب مدينة الرحيبة دفاعاً عنها ومؤازرةً لأهلها، يوثق هذا القسم أسماء وسير الشهداء من أبناء المدن والبلدات السورية الذين ارتقوا على أرضها.
     </div>
 
     <div id="incompleteBanner" class="incomplete-banner">
-      <strong>ساهم معنا في استكمال الأرشيف:</strong> هذه السجلات تنقصها صورة أو نبذة عن سيرة الشهيد. إذا كنت تملك صورة أو معلومة موثّقة، اضغط على بطاقة الشهيد ثم اختر <strong>«تصحيح معلومة / إضافة صورة»</strong>.
+      <strong>ساهم معنا في استكمال الأرشيف:</strong> هذه السجلات تنقصها صورة أو نبذة عن سيرة الشهيد. إذا كنت تملك صورة أو معلومة موثقة، اضغط على بطاقة الشهيد ثم اختر <strong>«تصحيح معلومة / إضافة صورة»</strong>.
     </div>
 
     <section id="filtersAnchor" class="filters-bar" aria-label="البحث في الأرشيف">
@@ -339,7 +340,7 @@
         <div class="ios-step">
           <span class="ios-step-num">٢</span>
           <div>
-            مرّر القائمة للأسفل واختر <strong>«إضافة إلى الشاشة الرئيسية»</strong> (Add to Home Screen).
+            مرر القائمة للأسفل واختر <strong>«إضافة إلى الشاشة الرئيسية»</strong> (Add to Home Screen).
           </div>
         </div>
         <div class="ios-step">
@@ -479,10 +480,10 @@
           </div>
 
           <div class="private-box">
-            <div class="private-box-title">بيانات مُرسِل الطلب وإشعار الاعتماد (اختياري — سرية للإدارة فقط)</div>
-            <div class="private-box-note">لا تُنشر هذه البيانات أبداً على الموقع، ويمكنك اختيار طريقة إبلاغك عند قبول الطلب.</div>
+            <div class="private-box-title">بيانات مرسل الطلب وإشعار الاعتماد (اختياري — سرية للإدارة فقط)</div>
+            <div class="private-box-note">لا تنشر هذه البيانات أبداً على الموقع، ويمكنك اختيار طريقة إبلاغك عند قبول الطلب.</div>
             <div class="form-group">
-              <label for="submitterName">اسم المُرسِل</label>
+              <label for="submitterName">اسم المرسل</label>
               <input id="submitterName" type="text" placeholder="الاسم (اختياري)" />
             </div>
             <div class="form-group">
@@ -564,7 +565,7 @@
 
           <div class="form-group full">
             <label for="correctionDetails">التفاصيل المطلوب تعديلها أو إضافتها *</label>
-            <textarea id="correctionDetails" rows="4" required placeholder="اكتب التصحيح بدقة أو المعلومات الإضافية الموثّقة..."></textarea>
+            <textarea id="correctionDetails" rows="4" required placeholder="اكتب التصحيح بدقة أو المعلومات الإضافية الموثقة..."></textarea>
           </div>
 
           <div class="form-group full">
@@ -578,8 +579,8 @@
           </div>
 
           <div class="private-box">
-            <div class="private-box-title">بيانات المُرسِل وإشعار المعالجة (اختياري — سرية للإدارة فقط)</div>
-            <div class="private-box-note">تساعدنا في التحقق السريع ولا تُعرض للعامة، ويمكنك اختيار طريقة إشعارك عند المعالجة.</div>
+            <div class="private-box-title">بيانات المرسل وإشعار المعالجة (اختياري — سرية للإدارة فقط)</div>
+            <div class="private-box-note">تساعدنا في التحقق السريع ولا تعرض للعامة، ويمكنك اختيار طريقة إشعارك عند المعالجة.</div>
             <div class="form-group">
               <label for="corrSubmitterName">الاسم</label>
               <input id="corrSubmitterName" type="text" placeholder="الاسم (اختياري)" />
@@ -656,7 +657,7 @@
               </button>
               <button type="button" class="studio-opt-btn" data-card-size="story">
                 ستوري واتساب وفيسبوك
-                <span>1080 × 1920 — ملء شاشة الجوال دون قصّ</span>
+                <span>1080 × 1920 — ملء شاشة الجوال دون قص</span>
               </button>
               <button type="button" class="studio-opt-btn" data-card-size="square">
                 مربع متوازن للمنصات
@@ -733,12 +734,12 @@
           <div class="form-group full">
             <label for="tributeMessage">الكلمة أو الموقف الذي تذكره عنه *</label>
             <textarea id="tributeMessage" rows="4" required maxlength="1000" placeholder="اكتب شهادة صادقة، موقفاً عشته معه، أو كلمة وفاء لذكراه..."></textarea>
-            <span class="field-hint">تُراجع جميع الكلمات إدارياً قبل نشرها في صفحة الشهيد (الحد الأقصى 1000 حرف).</span>
+            <span class="field-hint">تراجع جميع الكلمات إدارياً قبل نشرها في صفحة الشهيد (الحد الأقصى 1000 حرف).</span>
           </div>
 
           <div class="private-box">
             <div class="private-box-title">إشعار النشر ووسيلة التواصل (اختياري — سرية للإدارة فقط)</div>
-            <div class="private-box-note">لا تُنشر للعامة مطلقاً، ويمكنك اختيار طريقة إبلاغك عند اعتماد الكلمة.</div>
+            <div class="private-box-note">لا تنشر للعامة مطلقاً، ويمكنك اختيار طريقة إبلاغك عند اعتماد الكلمة.</div>
             <div class="form-group">
               <label for="tributeNotifyMethod">طريقة وصول إشعار الاعتماد</label>
               <select id="tributeNotifyMethod">
@@ -784,19 +785,19 @@
       <div class="methodology-body">
         <div class="methodology-section">
           <h3>١. طبيعة المشروع وهدفه</h3>
-          <p>أرشيف شهداء مدينة الرحيبة هو مبادرة توثيقية مجتمعية غير ربحية تهدف إلى حفظ أسماء وصور وسير شهداء المدينة ومن ارتقى على ثراها، ليبقى سجلّهم متاحاً للأجيال بأمانة وموضوعية.</p>
+          <p>أرشيف شهداء مدينة الرحيبة هو مبادرة توثيقية مجتمعية غير ربحية تهدف إلى حفظ أسماء وصور وسير شهداء المدينة ومن ارتقى على ثراها، ليبقى سجلهم متاحاً للأجيال بأمانة وموضوعية.</p>
         </div>
         <div class="methodology-section">
           <h3>٢. آلية المراجعة والتدقيق</h3>
           <ul>
             <li>تخضع جميع الإضافات والتعديلات الواردة من الزوار للمراجعة الإدارية قبل النشر العلني.</li>
-            <li>يُراعى التحقق من الاسم الثلاثي، تاريخ ومكان الاستشهاد، وتصنيف الشهيد، ومصدر التوثيق.</li>
-            <li>يُسمح بإضافة التعديل أو صورة أوضح لأي سجل منشور عبر زر «تصحيح معلومة / إضافة صورة» داخل صفحة الشهيد.</li>
+            <li>يراعى التحقق من الاسم الثلاثي، تاريخ ومكان الاستشهاد، وتصنيف الشهيد، ومصدر التوثيق.</li>
+            <li>يسمح بإضافة التعديل أو صورة أوضح لأي سجل منشور عبر زر «تصحيح معلومة / إضافة صورة» داخل صفحة الشهيد.</li>
           </ul>
         </div>
         <div class="methodology-section">
-          <h3>٣. سرية بيانات المُرسِلين</h3>
-          <p>بيانات مُرسِل الطلب (الاسم، صلة القرابة، وسيلة التواصل) تُحفظ في قسم إداري خاص لا يطّلع عليه الزوار ولا تُنشر على الموقع مطلقاً، وتُستخدم حصراً للتأكد من المعلومات عند الحاجة.</p>
+          <h3>٣. سرية بيانات المرسلين</h3>
+          <p>بيانات مرسل الطلب (الاسم، صلة القرابة، وسيلة التواصل) تحفظ في قسم إداري خاص لا يطلع عليه الزوار ولا تنشر على الموقع مطلقاً، وتستخدم حصراً للتأكد من المعلومات عند الحاجة.</p>
         </div>
         <div class="methodology-section">
           <h3>٤. حقوق ذوي الشهداء</h3>
@@ -806,25 +807,25 @@
     </div>
   </div>
 
-  <!-- نافذة إعدادات تصدير كتيّب PDF التوثيقي -->
+  <!-- نافذة إعدادات تصدير كتيب PDF التوثيقي -->
   <div id="bookletModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bookletModalTitle">
     <div class="modal-box modal-compact">
       <div class="modal-header">
-        <h2 id="bookletModalTitle">تصدير كتيّب PDF توثيقي</h2>
+        <h2 id="bookletModalTitle">تصدير كتيب PDF توثيقي</h2>
         <button id="closeBookletModalBtn" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
       </div>
 
       <div id="bookletSummaryPill" class="booklet-summary-pill"></div>
 
       <div class="form-group" style="margin-bottom:14px;">
-        <label for="bookletTitleInput">عنوان الكتيّب التوثيقي</label>
+        <label for="bookletTitleInput">عنوان الكتيب التوثيقي</label>
         <input id="bookletTitleInput" type="text" placeholder="مثال: سجل شهداء مدينة الرحيبة" />
       </div>
 
-      <div class="studio-section-title">نمط صفحات الكتيّب</div>
-      <div class="booklet-mode-grid" role="group" aria-label="اختيار نمط صفحات الكتيّب">
+      <div class="studio-section-title">نمط صفحات الكتيب</div>
+      <div class="booklet-mode-grid" role="group" aria-label="اختيار نمط صفحات الكتيب">
         <button type="button" class="studio-opt-btn active" data-booklet-mode="detailed">
-          مفصّل مع السيرة الكاملة
+          مفصل مع السيرة الكاملة
           <span>بطاقة توثيقية لكل شهيد بسيرته</span>
         </button>
         <button type="button" class="studio-opt-btn" data-booklet-mode="compact">
@@ -835,7 +836,7 @@
 
       <label class="studio-check-row">
         <input id="bookletIncludePhotos" type="checkbox" checked />
-        <span>تضمين صور الشهداء داخل الكتيّب</span>
+        <span>تضمين صور الشهداء داخل الكتيب</span>
       </label>
       <label class="studio-check-row">
         <input id="bookletIncludeCover" type="checkbox" checked />
@@ -843,14 +844,14 @@
       </label>
 
       <div class="booklet-tip">
-        <strong>طريقة الحفظ كملف PDF:</strong> بعد الضغط على الزر أدناه ستفتح نافذة الطباعة في جهازك؛ اختر <strong>«حفظ بتنسيق PDF / Save as PDF»</strong> لحفظ الكتيّب ومشاركته في واتساب وتيليجرام، أو اطبعه مباشرة على ورق <strong>A4</strong>.
+        <strong>طريقة الحفظ كملف PDF:</strong> بعد الضغط على الزر أدناه ستفتح نافذة الطباعة في جهازك؛ اختر <strong>«حفظ بتنسيق PDF / Save as PDF»</strong> لحفظ الكتيب ومشاركته في واتساب وتيليجرام، أو اطبعه مباشرة على ورق <strong>A4</strong>.
       </div>
 
       <div id="bookletStatus" class="feedback"></div>
 
       <div class="form-actions">
         <button id="cancelBookletBtn" class="btn btn-secondary" type="button">إلغاء</button>
-        <button id="confirmBookletPrintBtn" class="btn" type="button">طباعة / حفظ كتيّب PDF</button>
+        <button id="confirmBookletPrintBtn" class="btn" type="button">طباعة / حفظ كتيب PDF</button>
       </div>
     </div>
   </div>
@@ -858,7 +859,7 @@
   <!-- حاوية الطباعة وتصدير PDF (تظهر فقط أثناء الطباعة) -->
   <div id="printSheetRoot" aria-hidden="true"></div>
 
-  <script src="firebase-config.js"></script>
+  <script src="/firebase-config.js"></script>
   <script type="module" src="/archive-app.js"></script>
 </body>
 </html>
