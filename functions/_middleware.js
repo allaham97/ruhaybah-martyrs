@@ -27,6 +27,7 @@ const MAINTENANCE_ALLOWED_PREFIXES = [
 const MAINTENANCE_ALLOWED_EXACT = new Set([
   "/firebase-config.js",
   "/archive-utils.js",
+  "/canvas-qr-utils.js",
   "/sw.js",
   "/manifest.webmanifest",
   "/robots.txt"
