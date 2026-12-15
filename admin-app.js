@@ -23,6 +23,7 @@ import {
   isDetentionVictim,
   getRelationLabel,
   normalizeFamilyLinks,
+  findLikelySiblings,
   normalizeDigits,
   normalizeArabic,
   extractYear,
@@ -370,11 +371,78 @@ function findPossibleDuplicate(pendingItem) {
   return null;
 }
 
-/* === إدارة روابط العائلة داخل المحرر === */
+/* === إدارة روابط العائلة والاقتراح الذكي للأخوة داخل المحرر === */
+function ensureSuggestedSiblingsContainer() {
+  if (!edFamilyLinksList) return null;
+  let box = document.getElementById("edSuggestedSiblingsBox");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "edSuggestedSiblingsBox";
+    edFamilyLinksList.insertAdjacentElement("afterend", box);
+  }
+  return box;
+}
+
+function renderSuggestedSiblingsInEditor() {
+  const box = ensureSuggestedSiblingsContainer();
+  if (!box) return;
+
+  if (!editingRecord || !editingRecord.id) {
+    box.innerHTML = "";
+    box.style.display = "none";
+    return;
+  }
+
+  const alreadyIds = new Set(editorFamilyLinks.map((l) => l.martyrId));
+  const candidates = findLikelySiblings(editingRecord, approvedList).filter(
+    (s) => !alreadyIds.has(s.martyr.id)
+  );
+
+  if (!candidates.length) {
+    box.innerHTML = "";
+    box.style.display = "none";
+    return;
+  }
+
+  box.style.display = "flex";
+  box.style.flexDirection = "column";
+  box.style.gap = "6px";
+  box.style.marginTop = "10px";
+
+  box.innerHTML = `
+    <div style="font-size:0.82rem; font-weight:700; color:#e4c173;">اقتراحات ذكية لأخوة محتملين (بناءً على النسب):</div>
+    ${candidates
+      .map(
+        (c) => `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--bg-card); border:1px solid rgba(200,157,66,0.35); border-radius:8px; padding:6px 10px;">
+            <div style="font-size:0.84rem;">
+              <strong>${escapeHtml(c.martyr.fullName)}</strong>
+              <span style="display:block; font-size:0.75rem; color:var(--text-muted);">${escapeHtml(c.reason)}</span>
+            </div>
+            <button type="button" class="btn btn-sm" data-quick-sibling="${escapeHtml(c.martyr.id)}">+ اعتماد كشقيق</button>
+          </div>
+        `
+      )
+      .join("")}
+  `;
+
+  box.querySelectorAll("[data-quick-sibling]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const sibId = btn.dataset.quickSibling;
+      if (!editorFamilyLinks.some((l) => l.martyrId === sibId)) {
+        editorFamilyLinks.push({ martyrId: sibId, relation: "brother" });
+      }
+      renderEditorFamilyLinks();
+      renderSuggestedSiblingsInEditor();
+    });
+  });
+}
+
 function renderEditorFamilyLinks() {
   if (!edFamilyLinksList) return;
   if (!editorFamilyLinks.length) {
     edFamilyLinksList.innerHTML = '<span style="font-size:0.8rem; color:var(--text-muted);">لا توجد روابط عائلية مضافة لهذا السجل بعد.</span>';
+    renderSuggestedSiblingsInEditor();
     return;
   }
 
@@ -401,6 +469,8 @@ function renderEditorFamilyLinks() {
       renderFamilySearchDropdown();
     });
   });
+
+  renderSuggestedSiblingsInEditor();
 }
 
 function renderFamilySearchDropdown() {
