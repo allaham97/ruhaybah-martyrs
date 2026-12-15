@@ -21,6 +21,8 @@ import {
   escapeHtml,
   getHumanitarianRoleLabel,
   isDetentionVictim,
+  getRelationLabel,
+  normalizeFamilyLinks,
   normalizeDigits,
   normalizeArabic,
   extractYear,
@@ -115,6 +117,10 @@ const edBattle = document.getElementById("edBattle");
 const edCause = document.getElementById("edCause");
 const edVerificationSource = document.getElementById("edVerificationSource");
 const edStory = document.getElementById("edStory");
+const edFamilySearchInput = document.getElementById("edFamilySearchInput");
+const edFamilyRelationSelect = document.getElementById("edFamilyRelationSelect");
+const edFamilySearchResults = document.getElementById("edFamilySearchResults");
+const edFamilyLinksList = document.getElementById("edFamilyLinksList");
 const edPhotoInput = document.getElementById("edPhotoInput");
 const edPhotoPreviewWrap = document.getElementById("edPhotoPreviewWrap");
 const edPhotoPreviewImg = document.getElementById("edPhotoPreviewImg");
@@ -138,6 +144,7 @@ let unsubApproved = null;
 let editorMode = "create";
 let editingRecord = null;
 let editingCorrection = null;
+let editorFamilyLinks = [];
 let editorNewThumbDataUrl = "";
 let editorNewFullDataUrl = "";
 let editorAdoptedR2Photo = null;
@@ -363,6 +370,92 @@ function findPossibleDuplicate(pendingItem) {
   return null;
 }
 
+/* === إدارة روابط العائلة داخل المحرر === */
+function renderEditorFamilyLinks() {
+  if (!edFamilyLinksList) return;
+  if (!editorFamilyLinks.length) {
+    edFamilyLinksList.innerHTML = '<span style="font-size:0.8rem; color:var(--text-muted);">لا توجد روابط عائلية مضافة لهذا السجل بعد.</span>';
+    return;
+  }
+
+  const byId = new Map(approvedList.map((m) => [m.id, m]));
+  edFamilyLinksList.innerHTML = editorFamilyLinks
+    .map((lnk) => {
+      const target = byId.get(lnk.martyrId);
+      const name = target ? target.fullName : lnk.martyrId;
+      const rel = getRelationLabel(lnk.relation, target?.gender);
+      return `
+        <span class="badge-tag badge-native" style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px;">
+          <span>${escapeHtml(rel)}: <strong>${escapeHtml(name)}</strong></span>
+          <button type="button" data-rm-family="${escapeHtml(lnk.martyrId)}" style="background:none; border:none; color:inherit; font-weight:700; cursor:pointer; padding:0 2px;" title="إزالة الرابط">&times;</button>
+        </span>
+      `;
+    })
+    .join("");
+
+  edFamilyLinksList.querySelectorAll("[data-rm-family]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.dataset.rmFamily;
+      editorFamilyLinks = editorFamilyLinks.filter((l) => l.martyrId !== targetId);
+      renderEditorFamilyLinks();
+      renderFamilySearchDropdown();
+    });
+  });
+}
+
+function renderFamilySearchDropdown() {
+  if (!edFamilySearchInput || !edFamilySearchResults) return;
+  const qNorm = normalizeArabic(edFamilySearchInput.value);
+  if (!qNorm || qNorm.length < 2) {
+    edFamilySearchResults.innerHTML = "";
+    return;
+  }
+
+  const currentId = editingRecord ? editingRecord.id : "";
+  const alreadyIds = new Set(editorFamilyLinks.map((l) => l.martyrId));
+
+  const matches = approvedList
+    .filter((m) => {
+      if (!m || !m.id || m.id === currentId || alreadyIds.has(m.id)) return false;
+      const hay = normalizeArabic(`${m.fullName || ""} ${m.nickname || ""} ${m.martyrdomDate || ""}`);
+      return hay.includes(qNorm);
+    })
+    .slice(0, 5);
+
+  if (!matches.length) {
+    edFamilySearchResults.innerHTML = '<div style="font-size:0.8rem; color:var(--text-muted);">لا توجد نتائج مطابقة في الشهداء المعتمدين.</div>';
+    return;
+  }
+
+  edFamilySearchResults.innerHTML = matches
+    .map(
+      (m) => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:6px 10px;">
+          <span style="font-size:0.85rem; font-weight:600;">${escapeHtml(m.fullName)} ${m.martyrdomDate ? `(${escapeHtml(m.martyrdomDate)})` : ""}</span>
+          <button type="button" class="btn btn-sm" data-add-family="${escapeHtml(m.id)}">+ ربط</button>
+        </div>
+      `
+    )
+    .join("");
+
+  edFamilySearchResults.querySelectorAll("[data-add-family]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const pickedId = btn.dataset.addFamily;
+      const relation = edFamilyRelationSelect ? edFamilyRelationSelect.value : "relative";
+      if (!editorFamilyLinks.some((l) => l.martyrId === pickedId)) {
+        editorFamilyLinks.push({ martyrId: pickedId, relation });
+      }
+      edFamilySearchInput.value = "";
+      edFamilySearchResults.innerHTML = "";
+      renderEditorFamilyLinks();
+    });
+  });
+}
+
+if (edFamilySearchInput) {
+  edFamilySearchInput.addEventListener("input", renderFamilySearchDropdown);
+}
+
 /* === محرر الإضافة والتعديل === */
 function syncEditorOriginVisibility() {
   const isGuest = edCategory.value === "guest";
@@ -461,6 +554,10 @@ function openEditor(mode, record = null, correctionNote = null) {
   editorAdoptedR2Photo = null;
   editorAdoptedInlinePhoto = null;
   editorPhotoState = "unchanged";
+  editorFamilyLinks = record ? normalizeFamilyLinks(record.familyLinks) : [];
+  if (edFamilySearchInput) edFamilySearchInput.value = "";
+  if (edFamilySearchResults) edFamilySearchResults.innerHTML = "";
+  renderEditorFamilyLinks();
 
   if (correctionNote) {
     const contactParts = [
@@ -595,6 +692,7 @@ function closeEditor() {
   document.body.style.overflow = "";
   editingRecord = null;
   editingCorrection = null;
+  editorFamilyLinks = [];
   editorAdoptedR2Photo = null;
   editorAdoptedInlinePhoto = null;
   editorError.textContent = "";
@@ -624,6 +722,7 @@ function collectEditorPayload() {
     : edBattle.value.trim();
   const verificationSource = edVerificationSource.value.trim();
   const story = edStory.value.trim();
+  const cleanFamilyLinks = normalizeFamilyLinks(editorFamilyLinks);
 
   return {
     category,
@@ -639,7 +738,8 @@ function collectEditorPayload() {
     battle,
     cause,
     verificationSource,
-    story
+    story,
+    familyLinks: cleanFamilyLinks.length ? cleanFamilyLinks : null
   };
 }
 
@@ -1567,6 +1667,11 @@ function renderRecords() {
                 hasPhoto: Boolean(existing.photoUrl || existing.hasPhoto || existing.photo)
               };
 
+          const mergedLinks = normalizeFamilyLinks([
+            ...(Array.isArray(existing.familyLinks) ? existing.familyLinks : []),
+            ...(Array.isArray(record.familyLinks) ? record.familyLinks : [])
+          ]);
+
           const mergedRecord = {
             category: record.category || existing.category || "native",
             gender: record.gender || existing.gender || "male",
@@ -1584,6 +1689,7 @@ function renderRecords() {
             cause: pick(record.cause, existing.cause),
             verificationSource: pick(record.verificationSource, existing.verificationSource),
             story: pick(record.story, existing.story),
+            familyLinks: mergedLinks.length ? mergedLinks : null,
             ...photoFields,
             status: "approved",
             createdAt: existing.createdAt || record.createdAt || now,
@@ -2039,6 +2145,9 @@ onAuthStateChanged(auth, (user) => {
         .sort((a, b) => (b.approvedAt || b.createdAt || 0) - (a.approvedAt || a.createdAt || 0));
       updateSummaryStats();
       battlesManager.updateAdminDatalists();
+      if (editorModal.classList.contains("active")) {
+        renderEditorFamilyLinks();
+      }
       if (activeTab === "approved" || activeTab === "pending" || activeTab === "corrections") {
         renderRecords();
       }
