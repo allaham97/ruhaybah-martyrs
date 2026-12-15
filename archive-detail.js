@@ -4,6 +4,7 @@ import {
   SHARE_ICON_SVG,
   EDIT_ICON_SVG,
   escapeHtml,
+  isFemale,
   martyrTitle,
   getHumanitarianRoleLabel,
   isDetentionVictim,
