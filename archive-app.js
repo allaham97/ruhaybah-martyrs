@@ -11,6 +11,8 @@ import {
   escapeHtml,
   isFemale,
   martyrTitle,
+  getHumanitarianRoleLabel,
+  isDetentionVictim,
   normalizeArabic,
   canonicalBattleKey,
   getBattleDisplayMap,
@@ -18,6 +20,8 @@ import {
   parseDateParts,
   parseSortableTimestamp,
   calculateAgeAtMartyrdom,
+  calculateDetentionDuration,
+  findMartyredWith,
   isMissingPhoto,
   isMissingStory,
   needsCompletion,
@@ -155,12 +159,15 @@ const tributesCache = new Map();
 
 /* === 4. مراجع عناصر الواجهة === */
 const searchInput = document.getElementById("searchInput");
+const roleFilter = document.getElementById("roleFilter");
 const yearFilter = document.getElementById("yearFilter");
 const battleFilter = document.getElementById("battleFilter");
 const sortFilter = document.getElementById("sortFilter");
 const resultsCountText = document.getElementById("resultsCountText");
 const resetFiltersBtn = document.getElementById("resetFiltersBtn");
 const guestBanner = document.getElementById("guestBanner");
+const detainedBanner = document.getElementById("detainedBanner");
+const detainedTabCount = document.getElementById("detainedTabCount");
 const onThisDayBanner = document.getElementById("onThisDayBanner");
 const onThisDayTitle = document.getElementById("onThisDayTitle");
 const onThisDayList = document.getElementById("onThisDayList");
@@ -270,6 +277,7 @@ document.addEventListener("click", (e) => {
 function syncActiveFiltersBadge() {
   if (!activeFiltersBadge) return;
   let count = 0;
+  if (roleFilter && roleFilter.value) count += 1;
   if (yearFilter && yearFilter.value) count += 1;
   if (battleFilter && battleFilter.value) count += 1;
   if (sortFilter && sortFilter.value !== "created_desc") count += 1;
@@ -325,7 +333,59 @@ iosInstallModal.addEventListener("click", (e) => {
   if (e.target === iosInstallModal) closeIosInstallModal();
 });
 
-/* === 6. التصنيفات وطريقة العرض وجلب الصور === */
+/* === 6. التصنيفات وملف المعتقلات وطريقة العرض === */
+function renderDetainedBanner(approvedMartyrs) {
+  if (!detainedBanner) return;
+  if (selectedCategory !== "detained") {
+    detainedBanner.classList.remove("visible");
+    detainedBanner.innerHTML = "";
+    return;
+  }
+
+  const victims = approvedMartyrs.filter(isDetentionVictim);
+  const placeCounts = new Map();
+  victims.forEach((v) => {
+    const p = String(v.martyrdomPlace || "").trim();
+    if (p) placeCounts.set(p, (placeCounts.get(p) || 0) + 1);
+  });
+
+  const topPlaces = Array.from(placeCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6);
+
+  const placesChipsHtml = topPlaces.length
+    ? `
+      <div class="detained-places-row">
+        <span class="detained-places-label">أبرز السجون والفروع الموثّقة:</span>
+        ${topPlaces
+          .map(
+            ([place, cnt]) =>
+              `<button type="button" class="filter-link-chip" data-detained-place="${escapeHtml(place)}">${escapeHtml(place)} (${cnt})</button>`
+          )
+          .join("")}
+      </div>
+    `
+    : "";
+
+  detainedBanner.classList.add("visible");
+  detainedBanner.innerHTML = `
+    <div class="detained-banner-head">
+      <strong>ملف ضحايا المعتقلات والتعذيب</strong>
+      <span class="pill-count">${escapeHtml(formatMartyrsCountAr(victims.length))}</span>
+    </div>
+    <p>توثيق حقوقي وإنساني لأبناء المدينة الذين ارتقوا تحت التعذيب في السجون والفروع الأمنية، مع حفظ تاريخ الاعتقال والفرع الأمني ومدة التغييب.</p>
+    ${placesChipsHtml}
+  `;
+
+  detainedBanner.querySelectorAll("[data-detained-place]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      searchInput.value = btn.dataset.detainedPlace;
+      visibleLimit = getDefaultPageSize();
+      renderMartyrs();
+    });
+  });
+}
+
 categoryButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     categoryButtons.forEach((b) => b.classList.remove("active"));
@@ -333,6 +393,7 @@ categoryButtons.forEach((btn) => {
     selectedCategory = btn.dataset.category;
     visibleLimit = getDefaultPageSize();
     guestBanner.classList.toggle("visible", selectedCategory === "guest");
+    renderDetainedBanner(allMartyrs);
     renderMartyrs();
   });
 });
@@ -348,9 +409,7 @@ async function fetchFullPhoto(item) {
         photoCache.set(item.id, val);
         return val;
       }
-    } catch {
-      // تجاهل والعودة للصورة الاحتياطية
-    }
+    } catch {}
   }
   const fallback = item.photo || item.thumbUrl || item.thumb || "";
   if (fallback) photoCache.set(item.id, fallback);
@@ -480,6 +539,10 @@ function updateToolbarCounts(approvedMartyrs) {
   const incompleteTotal = approvedMartyrs.filter(needsCompletion).length;
   needsHelpCount.textContent = incompleteTotal;
 
+  if (detainedTabCount) {
+    detainedTabCount.textContent = approvedMartyrs.filter(isDetentionVictim).length;
+  }
+
   const battlesSet = new Set();
   approvedMartyrs.forEach((item) => {
     const key = canonicalBattleKey(item.battle);
@@ -549,6 +612,7 @@ function renderBattlesIndex() {
       needsCompletionOnly = false;
       categoryButtons.forEach((b) => b.classList.toggle("active", b.dataset.category === "all"));
       guestBanner.classList.remove("visible");
+      renderDetainedBanner(allMartyrs);
       needsHelpBtn.classList.remove("active");
       needsHelpBtn.setAttribute("aria-pressed", "false");
       incompleteBanner.classList.remove("visible");
@@ -775,25 +839,31 @@ function renderMartyrs() {
   martyrsContainer.setAttribute("aria-busy", "false");
   martyrsContainer.classList.toggle("wall-view", viewMode === "wall");
   const qNorm = normalizeArabic(searchInput.value);
+  const selectedRole = roleFilter ? roleFilter.value : "";
   const selectedYear = yearFilter.value;
   const selectedBattle = battleFilter.value;
   const selectedBattleKey = canonicalBattleKey(selectedBattle);
   const sortBy = sortFilter.value;
 
   const hasActiveFilters = Boolean(
-    qNorm || selectedYear || selectedBattle || selectedCategory !== "all" || needsCompletionOnly
+    qNorm || selectedRole || selectedYear || selectedBattle || selectedCategory !== "all" || needsCompletionOnly
   );
   resetFiltersBtn.classList.toggle("visible", hasActiveFilters);
   syncActiveFiltersBadge();
 
   const filtered = allMartyrs.filter((item) => {
     const cat = item.category || "native";
-    const matchesCat = selectedCategory === "all" || cat === selectedCategory;
+    const matchesCat =
+      selectedCategory === "all" ||
+      (selectedCategory === "detained" ? isDetentionVictim(item) : cat === selectedCategory);
+    const matchesRole =
+      !selectedRole ||
+      (selectedRole === "female" ? isFemale(item) : item.humanitarianRole === selectedRole);
     const matchesYear = !selectedYear || extractYear(item.martyrdomDate) === selectedYear;
     const matchesBattle = !selectedBattleKey || canonicalBattleKey(item.battle) === selectedBattleKey;
     const matchesIncomplete = !needsCompletionOnly || needsCompletion(item);
 
-    if (!matchesCat || !matchesYear || !matchesBattle || !matchesIncomplete) return false;
+    if (!matchesCat || !matchesRole || !matchesYear || !matchesBattle || !matchesIncomplete) return false;
     if (!qNorm) return true;
 
     const searchable = normalizeArabic([
@@ -803,7 +873,8 @@ function renderMartyrs() {
       item.battle,
       item.martyrdomPlace,
       item.cause,
-      item.verificationSource
+      item.verificationSource,
+      getHumanitarianRoleLabel(item.humanitarianRole, item.gender)
     ].join(" "));
     return searchable.includes(qNorm);
   });
@@ -891,6 +962,15 @@ function renderMartyrs() {
           ? `<span class="martyr-badge">${isFemale(item) ? "ارتقت" : "ارتقى"} على ثرى الرحيبة${item.originTown ? ` — من أبناء ${escapeHtml(item.originTown)}` : ""}</span>`
           : "";
 
+        const roleLabel = getHumanitarianRoleLabel(item.humanitarianRole, item.gender);
+        const roleBadge = roleLabel
+          ? `<span class="role-badge">${escapeHtml(roleLabel)}</span>`
+          : "";
+
+        const detainedBadge = isDetentionVictim(item)
+          ? `<span class="detained-badge">شهيد معتقل</span>`
+          : "";
+
         const verifyBadge = item.verificationSource
           ? `<span class="verify-badge">${escapeHtml(item.verificationSource)}</span>`
           : "";
@@ -902,15 +982,17 @@ function renderMartyrs() {
             ].join("")
           : "";
 
+        const placeLabel = isDetentionVictim(item) ? "المعتقل / الفرع" : "المكان";
+
         return `
           <article class="martyr-card" data-id="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="عرض سيرة ${martyrTitle(item)} ${escapeHtml(item.fullName)}">
             <div class="martyr-photo">${photoHtml}</div>
             <div class="martyr-body">
-              ${(guestBadge || verifyBadge || missingBadges) ? `<div class="martyr-badges-row">${guestBadge}${verifyBadge}${missingBadges}</div>` : ""}
+              ${(guestBadge || roleBadge || detainedBadge || verifyBadge || missingBadges) ? `<div class="martyr-badges-row">${guestBadge}${roleBadge}${detainedBadge}${verifyBadge}${missingBadges}</div>` : ""}
               <div class="martyr-name">${escapeHtml(item.fullName)}</div>
               ${item.nickname ? `<div class="martyr-nickname">${escapeHtml(item.nickname)}</div>` : ""}
               <div class="martyr-meta">الاستشهاد: ${escapeHtml(item.martyrdomDate || "-")}</div>
-              <div class="martyr-meta">المكان: ${escapeHtml(item.martyrdomPlace || "-")}</div>
+              <div class="martyr-meta">${placeLabel}: ${escapeHtml(item.martyrdomPlace || "-")}</div>
               ${item.battle ? `<div class="martyr-meta">المعركة: ${escapeHtml(item.battle)}</div>` : ""}
             </div>
           </article>
@@ -946,7 +1028,7 @@ loadMoreBtn.addEventListener("click", () => {
   renderMartyrs();
 });
 
-/* === 10. نافذة تفاصيل الشهيد والذكريات === */
+/* === 10. نافذة تفاصيل الشهيد و«استشهدوا معه» والذكريات === */
 async function fetchMartyrTributes(martyrId) {
   try {
     const snap = await get(ref(db, `martyr_tributes/${martyrId}`));
@@ -992,6 +1074,37 @@ function renderTributesInDetail(martyrId, list) {
     .join("");
 }
 
+function buildMartyredWithHtml(item) {
+  const { sameDay, sameBattle } = findMartyredWith(item, allMartyrs);
+  if (sameDay.length === 0 && sameBattle.length === 0) return "";
+
+  const renderGroup = (title, list) => {
+    if (!list.length) return "";
+    const shown = list.slice(0, 12);
+    const chips = shown
+      .map((m) => {
+        const yr = extractYear(m.martyrdomDate);
+        return `<button type="button" class="comrade-chip" data-comrade-id="${escapeHtml(m.id)}">${escapeHtml(m.fullName)}${yr ? ` <span>(${escapeHtml(yr)})</span>` : ""}</button>`;
+      })
+      .join("");
+    const extra = list.length > shown.length ? `<span class="comrade-more">+${list.length - shown.length} آخرون</span>` : "";
+    return `
+      <div class="comrades-group">
+        <div class="comrades-group-title">${escapeHtml(title)} (${list.length})</div>
+        <div class="comrades-chips">${chips}${extra}</div>
+      </div>
+    `;
+  };
+
+  return `
+    <section class="comrades-section" aria-label="استشهدوا معه">
+      <div class="comrades-head">استشهدوا معه</div>
+      ${renderGroup(`في نفس اليوم (${item.martyrdomDate || ""})`, sameDay)}
+      ${item.battle ? renderGroup(`في ${item.battle}`, sameBattle) : ""}
+    </section>
+  `;
+}
+
 function openDetailModal(item, updateUrl = true) {
   currentDetailItem = item;
   detailName.textContent = item.fullName || `تفاصيل ${martyrTitle(item)}`;
@@ -1005,6 +1118,17 @@ function openDetailModal(item, updateUrl = true) {
   const originRow = isGuest
     ? `<div class="detail-row"><span>البلدة الأصلية:</span> ${escapeHtml(item.originTown || "-")}</div>`
     : `<div class="detail-row"><span>التصنيف:</span> من أبناء مدينة الرحيبة</div>`;
+
+  const roleLabel = getHumanitarianRoleLabel(item.humanitarianRole, item.gender);
+  const roleRow = roleLabel
+    ? `<div class="detail-row"><span>الفئة الإنسانية:</span> <span class="role-badge">${escapeHtml(roleLabel)}</span></div>`
+    : "";
+
+  const detained = isDetentionVictim(item);
+  const detentionDuration = detained ? calculateDetentionDuration(item.detentionDate, item.martyrdomDate) : "";
+  const detentionRow = detained && item.detentionDate
+    ? `<div class="detail-row"><span>تاريخ الاعتقال:</span> ${escapeHtml(item.detentionDate)}${detentionDuration ? ` (${escapeHtml(detentionDuration)})` : ""}</div>`
+    : "";
 
   const yr = extractYear(item.martyrdomDate);
   const dateHtml = yr
@@ -1021,20 +1145,26 @@ function openDetailModal(item, updateUrl = true) {
   const waHref = `https://wa.me/?text=${encodeURIComponent(waMessage)}`;
   const fbHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(directUrl)}`;
 
+  const comradesHtml = buildMartyredWithHtml(item);
+
   detailContent.innerHTML = `
     ${photoBlock}
     <div class="detail-rows">
       ${originRow}
+      ${roleRow}
       <div class="detail-row"><span>الكنية / اللقب:</span> ${escapeHtml(item.nickname || "-")}</div>
       <div class="detail-row"><span>تاريخ الميلاد:</span> ${escapeHtml(item.birthDate || "-")}</div>
       <div class="detail-row"><span>العمر عند الاستشهاد:</span> ${escapeHtml(ageText || "-")}</div>
+      ${detentionRow}
       <div class="detail-row"><span>تاريخ الاستشهاد:</span> ${dateHtml}</div>
-      <div class="detail-row"><span>مكان الاستشهاد:</span> ${escapeHtml(item.martyrdomPlace || "-")}</div>
-      <div class="detail-row"><span>المعركة / الجبهة:</span> ${battleHtml}</div>
+      <div class="detail-row"><span>${detained ? "السجن أو الفرع الأمني:" : "مكان الاستشهاد:"}</span> ${escapeHtml(item.martyrdomPlace || "-")}</div>
+      ${!detained || item.battle ? `<div class="detail-row"><span>المعركة / الجبهة:</span> ${battleHtml}</div>` : ""}
       <div class="detail-row"><span>سبب الاستشهاد:</span> ${escapeHtml(item.cause || "-")}</div>
       <div class="detail-row" style="grid-column:1 / -1;"><span>مصدر التوثيق:</span> ${escapeHtml(item.verificationSource || "توثيق مجتمعي")}</div>
     </div>
     ${item.story ? `<div class="detail-story">${escapeHtml(item.story)}</div>` : ""}
+
+    ${comradesHtml}
 
     <div class="detail-action-groups">
       <div class="action-group-wrap icon-only-group">
@@ -1112,6 +1242,16 @@ function openDetailModal(item, updateUrl = true) {
       </div>
     </section>
   `;
+
+  detailContent.querySelectorAll("[data-comrade-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const comrade = allMartyrs.find((m) => m.id === btn.dataset.comradeId);
+      if (comrade) {
+        openDetailModal(comrade, true);
+        detailModal.querySelector(".modal-box")?.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+  });
 
   detailContent.querySelectorAll("[data-filter-year]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1338,6 +1478,7 @@ document.addEventListener("keydown", (e) => {
 
 resetFiltersBtn.addEventListener("click", () => {
   searchInput.value = "";
+  if (roleFilter) roleFilter.value = "";
   yearFilter.value = "";
   battleFilter.value = "";
   sortFilter.value = "created_desc";
@@ -1346,6 +1487,7 @@ resetFiltersBtn.addEventListener("click", () => {
   visibleLimit = getDefaultPageSize();
   categoryButtons.forEach((b) => b.classList.toggle("active", b.dataset.category === "all"));
   guestBanner.classList.remove("visible");
+  renderDetainedBanner(allMartyrs);
   needsHelpBtn.classList.remove("active");
   needsHelpBtn.setAttribute("aria-pressed", "false");
   incompleteBanner.classList.remove("visible");
@@ -1360,6 +1502,12 @@ const debouncedSearchRender = debounce(() => {
 }, 150);
 
 searchInput.addEventListener("input", debouncedSearchRender);
+if (roleFilter) {
+  roleFilter.addEventListener("change", () => {
+    visibleLimit = getDefaultPageSize();
+    renderMartyrs();
+  });
+}
 yearFilter.addEventListener("change", () => {
   visibleLimit = getDefaultPageSize();
   renderTimeline(allMartyrs);
@@ -1382,6 +1530,7 @@ onValue(
     allMartyrs = Object.entries(data).map(([id, val]) => ({ id, ...val }));
     updateStats(allMartyrs);
     updateToolbarCounts(allMartyrs);
+    renderDetainedBanner(allMartyrs);
     renderMemorySpotlight(allMartyrs, false);
     renderOnThisDay(allMartyrs);
     populateFilters(allMartyrs);
