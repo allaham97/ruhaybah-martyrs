@@ -13,6 +13,17 @@ export const ARABIC_MONTHS = [
   "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"
 ];
 
+export const FAMILY_RELATIONSHIPS = [
+  { value: "brother", label: "شقيق / شقيقة", inverse: "brother" },
+  { value: "father", label: "الوالد", inverse: "child" },
+  { value: "child", label: "الابن / الابنة", inverse: "father" },
+  { value: "uncle", label: "العم أو الخال", inverse: "nephew" },
+  { value: "nephew", label: "ابن الأخ أو الأخت / ابن العم أو الخال", inverse: "uncle" },
+  { value: "cousin", label: "ابن عم / ابن خال / قريب", inverse: "cousin" },
+  { value: "spouse", label: "الزوج / الزوجة", inverse: "spouse" },
+  { value: "relative", label: "من العائلة / قريب", inverse: "relative" }
+];
+
 export const placeholderFlagSvg = `
   <div class="photo-placeholder-flag" aria-hidden="true">
     <svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg">
@@ -70,6 +81,90 @@ export function getHumanitarianRoleLabel(role, gender = "male") {
 
 export function isDetentionVictim(item) {
   return Boolean(item && item.cause === "تحت التعذيب في المعتقل");
+}
+
+export function getInverseRelationCode(relCode) {
+  const found = FAMILY_RELATIONSHIPS.find((r) => r.value === relCode);
+  return found ? found.inverse : "relative";
+}
+
+export function getRelationLabel(relCode, relativeGender = "male") {
+  const female = relativeGender === "female";
+  switch (String(relCode || "relative").trim()) {
+    case "brother":
+      return female ? "شقيقته" : "شقيقه";
+    case "father":
+      return "والده";
+    case "child":
+      return female ? "ابنته" : "ابنه";
+    case "uncle":
+      return "عمه أو خاله";
+    case "nephew":
+      return female ? "ابنة أخيه/أخته أو عمه/خاله" : "ابن أخيه/أخته أو عمه/خاله";
+    case "cousin":
+      return female ? "ابنة عمه/خاله أو قريبته" : "ابن عمه/خاله أو قريبه";
+    case "spouse":
+      return female ? "زوجته" : "زوجها";
+    default:
+      return female ? "من العائلة" : "من العائلة";
+  }
+}
+
+export function normalizeFamilyLinks(rawLinks) {
+  if (!Array.isArray(rawLinks)) return [];
+  const seen = new Set();
+  const clean = [];
+  rawLinks.forEach((entry) => {
+    if (!entry || typeof entry !== "object") return;
+    const targetId = String(entry.martyrId || "").trim();
+    if (!targetId || seen.has(targetId)) return;
+    seen.add(targetId);
+    const validRel = FAMILY_RELATIONSHIPS.some((r) => r.value === entry.relation)
+      ? entry.relation
+      : "relative";
+    clean.push({ martyrId: targetId, relation: validRel });
+  });
+  return clean;
+}
+
+export function getFamilyRelatives(item, allMartyrs) {
+  if (!item || !Array.isArray(allMartyrs)) return [];
+  const byId = new Map();
+  allMartyrs.forEach((m) => {
+    if (m && m.id) byId.set(m.id, m);
+  });
+
+  const results = [];
+  const addedIds = new Set();
+
+  // 1. الروابط المباشرة المسجلة في سجل الشهيد الحالي
+  const directLinks = normalizeFamilyLinks(item.familyLinks);
+  directLinks.forEach((lnk) => {
+    if (lnk.martyrId === item.id || addedIds.has(lnk.martyrId)) return;
+    const relPerson = byId.get(lnk.martyrId);
+    if (!relPerson) return;
+    addedIds.add(lnk.martyrId);
+    results.push({
+      martyr: relPerson,
+      relationLabel: getRelationLabel(lnk.relation, relPerson.gender)
+    });
+  });
+
+  // 2. الروابط العكسية المسجلة في سجلات الأقارب الآخرين تجاه هذا الشهيد
+  allMartyrs.forEach((other) => {
+    if (!other || other.id === item.id || addedIds.has(other.id)) return;
+    const otherLinks = normalizeFamilyLinks(other.familyLinks);
+    const match = otherLinks.find((lnk) => lnk.martyrId === item.id);
+    if (!match) return;
+    addedIds.add(other.id);
+    const invCode = getInverseRelationCode(match.relation);
+    results.push({
+      martyr: other,
+      relationLabel: getRelationLabel(invCode, other.gender)
+    });
+  });
+
+  return results;
 }
 
 export function normalizeDigits(str) {
