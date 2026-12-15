@@ -58,6 +58,9 @@ export function initArchiveForms({
   const martyrdomPlaceLabel = document.getElementById("martyrdomPlaceLabel");
   const battleFormGroup = document.getElementById("battleFormGroup");
   const battleInputEl = document.getElementById("battle");
+  const detentionDateGroup = document.getElementById("detentionDateGroup");
+  const detentionDateInput = document.getElementById("detentionDate");
+  const humanitarianRoleSelect = document.getElementById("humanitarianRole");
   const causeSelect = document.getElementById("cause");
   const fullNameInput = document.getElementById("fullName");
   const duplicateWarningBox = document.getElementById("duplicateWarningBox");
@@ -124,7 +127,6 @@ export function initArchiveForms({
   let releaseCorrTrap = null;
   let releaseTributeTrap = null;
 
-  /* === دوال الإشعار عبر واتساب وتيليجرام === */
   function buildTelegramStartUrl(kind, recordId) {
     const prefixMap = { new_martyr: "n", correction: "c", tribute: "t" };
     const prefix = prefixMap[kind] || "n";
@@ -204,7 +206,6 @@ export function initArchiveForms({
     });
   }
 
-  /* === إدارة Cloudflare Turnstile === */
   function loadTurnstileApi() {
     if (!TURNSTILE_SITE_KEY) return Promise.resolve(false);
     if (window.turnstile) return Promise.resolve(true);
@@ -300,7 +301,6 @@ export function initArchiveForms({
     }
   }
 
-  /* === سلوك حقول التصنيف وسبب الاستشهاد === */
   function syncCategoryFieldVisibility() {
     const isGuest = martyrCategorySelect.value === "guest";
     originTownGroup.style.display = isGuest ? "flex" : "none";
@@ -314,12 +314,16 @@ export function initArchiveForms({
     if (!causeSelect || !battleFormGroup || !martyrdomPlaceLabel) return;
     const isDetained = causeSelect.value === "تحت التعذيب في المعتقل";
     battleFormGroup.style.display = isDetained ? "none" : "flex";
+    if (detentionDateGroup) {
+      detentionDateGroup.style.display = isDetained ? "flex" : "none";
+    }
     if (isDetained) {
       if (battleInputEl) battleInputEl.value = "";
       martyrdomPlaceLabel.textContent = "السجن أو الفرع الأمني *";
       martyrdomPlaceInput.placeholder = "اختر أو اكتب اسم السجن أو الفرع (مثل: صيدنايا، فرع 215...)";
       martyrdomPlaceInput.setAttribute("list", "detentionPlacesList");
     } else {
+      if (detentionDateInput) detentionDateInput.value = "";
       martyrdomPlaceLabel.textContent = "مكان الاستشهاد *";
       martyrdomPlaceInput.placeholder = "مثال: الرحيبة، القلمون الشرقي، الغوطة...";
       martyrdomPlaceInput.removeAttribute("list");
@@ -333,7 +337,6 @@ export function initArchiveForms({
     syncCauseFieldBehavior();
   }
 
-  /* === كشف التكرار التلقائي أثناء كتابة الاسم === */
   function findSimilarMartyrs(rawInput) {
     const allMartyrs = getAllMartyrs() || [];
     const qNorm = normalizeArabic(rawInput);
@@ -437,7 +440,6 @@ export function initArchiveForms({
     }, 180);
   });
 
-  /* === معالجة الصور في النماذج === */
   function clearSelectedPhoto() {
     compressedThumbDataUrl = "";
     compressedFullDataUrl = "";
@@ -493,7 +495,6 @@ export function initArchiveForms({
     }
   });
 
-  /* === فتح وإغلاق النوافذ مع Focus Trap === */
   function openAddModal() {
     submitFeedback.textContent = "";
     submitFeedback.className = "feedback";
@@ -613,7 +614,6 @@ export function initArchiveForms({
     if (e.target === tributeModal) closeTributeModal();
   });
 
-  /* === إرسال الطلبات حصراً عبر الخادم الآمن === */
   async function sendSubmitPackage(payload) {
     const res = await fetch("/api/submit-package", {
       method: "POST",
@@ -627,7 +627,6 @@ export function initArchiveForms({
     return data;
   }
 
-  /* 1. إرسال طلب إضافة شهيد */
   submitMartyrForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (isSubmitting) return;
@@ -638,6 +637,7 @@ export function initArchiveForms({
 
     const category = martyrCategorySelect.value;
     const gender = document.getElementById("martyrGender")?.value === "female" ? "female" : "male";
+    const humanitarianRole = humanitarianRoleSelect ? humanitarianRoleSelect.value : "";
     const originTown = originTownInput.value.trim();
     const fullName = fullNameInput.value.trim();
     const nickname = document.getElementById("nickname").value.trim();
@@ -645,7 +645,9 @@ export function initArchiveForms({
     const martyrdomDate = normalizeDigits(document.getElementById("martyrdomDate").value).trim();
     const martyrdomPlace = martyrdomPlaceInput.value.trim();
     const cause = causeSelect.value.trim();
-    const battle = cause === "تحت التعذيب في المعتقل" ? "" : (battleInputEl ? battleInputEl.value.trim() : "");
+    const isDetained = cause === "تحت التعذيب في المعتقل";
+    const detentionDate = isDetained && detentionDateInput ? normalizeDigits(detentionDateInput.value).trim() : "";
+    const battle = isDetained ? "" : (battleInputEl ? battleInputEl.value.trim() : "");
     const verificationSource = document.getElementById("verificationSource").value.trim();
     const story = document.getElementById("story").value.trim();
 
@@ -686,10 +688,12 @@ export function initArchiveForms({
       const meta = {
         category,
         gender,
+        humanitarianRole,
         originTown: category === "guest" ? originTown : "الرحيبة",
         fullName,
         nickname,
         birthDate,
+        detentionDate,
         martyrdomDate,
         martyrdomPlace,
         battle,
@@ -739,7 +743,6 @@ export function initArchiveForms({
     }
   });
 
-  /* 2. إرسال طلب تصحيح أو إضافة صورة */
   correctionForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (isSubmittingCorrection || !correctionTargetItem) return;
@@ -822,7 +825,6 @@ export function initArchiveForms({
     }
   });
 
-  /* 3. إرسال كلمة أو ذكرى عن الشهيد */
   tributeForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (isSubmittingTribute || !tributeTargetItem) return;
