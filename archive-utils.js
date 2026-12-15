@@ -50,6 +50,28 @@ export function martyrTitle(item) {
   return isFemale(item) ? "الشهيدة" : "الشهيد";
 }
 
+export function getHumanitarianRoleLabel(role, gender = "male") {
+  const female = gender === "female";
+  switch (String(role || "").trim()) {
+    case "civilian":
+      return female ? "مدنية" : "مدني";
+    case "child":
+      return female ? "طفلة" : "طفل";
+    case "medical":
+      return "كادر طبي وإسعافي";
+    case "media":
+      return female ? "إعلامية وموثّقة" : "إعلامي وموثّق";
+    case "fighter":
+      return "ثائر ومقاتل";
+    default:
+      return "";
+  }
+}
+
+export function isDetentionVictim(item) {
+  return Boolean(item && item.cause === "تحت التعذيب في المعتقل");
+}
+
 export function normalizeDigits(str) {
   return String(str || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
 }
@@ -110,7 +132,6 @@ export function extractYear(dateStr) {
 export function parseDateParts(dateStr) {
   const clean = normalizeDigits(dateStr).trim();
 
-  // الصيغة القياسية: YYYY-MM-DD أو YYYY/MM/DD
   const ymdMatch = clean.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
   if (ymdMatch) {
     const year = Number(ymdMatch[1]);
@@ -121,7 +142,6 @@ export function parseDateParts(dateStr) {
     }
   }
 
-  // الصيغة العربية الشائعة: DD-MM-YYYY أو DD/MM/YYYY
   const dmyMatch = clean.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
   if (dmyMatch) {
     const day = Number(dmyMatch[1]);
@@ -161,6 +181,69 @@ export function calculateAgeAtMartyrdom(birthStr, martyrdomStr) {
   }
   if (age < 0 || age > 115) return "";
   return `نحو ${age} سنة`;
+}
+
+export function calculateDetentionDuration(detentionStr, martyrdomStr) {
+  const d = parseDateParts(detentionStr);
+  const m = parseDateParts(martyrdomStr);
+  if (!d || !m) return "";
+
+  if (d.hasFull && m.hasFull) {
+    const totalMonths = (m.year - d.year) * 12 + (m.month - d.month);
+    if (totalMonths < 0) return "";
+    if (totalMonths === 0) return "أقل من شهر";
+    const yrs = Math.floor(totalMonths / 12);
+    const mos = totalMonths % 12;
+    const yPart = yrs === 0 ? "" : yrs === 1 ? "سنة" : yrs === 2 ? "سنتان" : yrs <= 10 ? `${yrs} سنوات` : `${yrs} سنة`;
+    const mPart = mos === 0 ? "" : mos === 1 ? "شهر" : mos === 2 ? "شهران" : mos <= 10 ? `${mos} أشهر` : `${mos} شهراً`;
+    if (yPart && mPart) return `${yPart} و${mPart}`;
+    return yPart || mPart;
+  }
+
+  const diffYears = m.year - d.year;
+  if (diffYears < 0) return "";
+  if (diffYears === 0) return "في نفس العام";
+  if (diffYears === 1) return "نحو سنة";
+  if (diffYears === 2) return "نحو سنتين";
+  return `نحو ${diffYears} سنوات`;
+}
+
+export function findMartyredWith(item, allMartyrs) {
+  if (!item || !Array.isArray(allMartyrs) || allMartyrs.length < 2) {
+    return { sameDay: [], sameBattle: [] };
+  }
+
+  const targetDate = parseDateParts(item.martyrdomDate);
+  const targetBattleKey = canonicalBattleKey(item.battle);
+
+  const sameDay = [];
+  const sameDayIds = new Set();
+
+  if (targetDate && targetDate.hasFull) {
+    allMartyrs.forEach((other) => {
+      if (!other || other.id === item.id) return;
+      const p = parseDateParts(other.martyrdomDate);
+      if (p && p.hasFull && p.year === targetDate.year && p.month === targetDate.month && p.day === targetDate.day) {
+        sameDay.push(other);
+        sameDayIds.add(other.id);
+      }
+    });
+  }
+
+  const sameBattle = [];
+  if (targetBattleKey) {
+    allMartyrs.forEach((other) => {
+      if (!other || other.id === item.id || sameDayIds.has(other.id)) return;
+      if (canonicalBattleKey(other.battle) === targetBattleKey) {
+        sameBattle.push(other);
+      }
+    });
+  }
+
+  sameDay.sort((a, b) => String(a.fullName || "").localeCompare(String(b.fullName || ""), "ar"));
+  sameBattle.sort((a, b) => parseSortableTimestamp(a.martyrdomDate) - parseSortableTimestamp(b.martyrdomDate));
+
+  return { sameDay, sameBattle };
 }
 
 export function isMissingPhoto(item) {
