@@ -1,7 +1,7 @@
-// غيّر القيمة إلى false عند الانتهاء من التدقيق لإعادة فتح الموقع للجميع فوراً
+// يبقى مفعّلاً افتراضياً (true)، ويمكن التحكم به أيضاً من متغير البيئة MAINTENANCE_MODE في Cloudflare
 const MAINTENANCE_MODE = true;
 
-// كلمة السر الافتراضية للمعاينة (يمكنك تغييرها هنا أو عبر متغير البيئة PREVIEW_SECRET في Cloudflare)
+// كلمة السر للمعاينة الخاصة بك (يمكنك تغييرها هنا أو من متغير البيئة PREVIEW_SECRET)
 const DEFAULT_PREVIEW_SECRET = "ruhaybah-2026-preview";
 const PREVIEW_COOKIE_NAME = "rm_preview_access";
 
@@ -53,6 +53,13 @@ const SECURITY_HEADERS = {
     "form-action 'self'"
   ].join("; ")
 };
+
+function isMaintenanceEnabled(env) {
+  const raw = String(env?.MAINTENANCE_MODE ?? "").trim().toLowerCase();
+  if (raw === "false" || raw === "0" || raw === "off") return false;
+  if (raw === "true" || raw === "1" || raw === "on") return true;
+  return MAINTENANCE_MODE;
+}
 
 function hasValidPreviewCookie(request, expectedSecret) {
   const cookieHeader = request.headers.get("Cookie") || "";
@@ -361,9 +368,10 @@ export async function onRequest(context) {
     });
   }
 
+  const maintenanceActive = isMaintenanceEnabled(env);
   const isPreviewUser = hasValidPreviewCookie(request, previewSecret);
 
-  if (MAINTENANCE_MODE && !isPreviewUser && !isAllowedDuringMaintenance(lowerPath)) {
+  if (maintenanceActive && !isPreviewUser && !isAllowedDuringMaintenance(lowerPath)) {
     const maintenanceRes = new Response(buildMaintenanceHtml(), {
       status: 503,
       headers: {
