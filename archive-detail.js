@@ -1,15 +1,15 @@
-/* === نافذة تفاصيل الشهيد، روابط العائلة، استشهدوا معه، وكلمات وذكريات الرفاق === */
+/* === نافذة تفاصيل الشهيد، روابط العائلة، استشهدوا معه، والبوابة الموجّهة للنواقص، والذكريات === */
 
 import {
   SHARE_ICON_SVG,
   EDIT_ICON_SVG,
   escapeHtml,
-  isFemale,
   martyrTitle,
   getHumanitarianRoleLabel,
   isDetentionVictim,
   isNativeMartyredOutside,
   getFamilyRelatives,
+  getMissingFields,
   canonicalBattleKey,
   getBattleDisplayMap,
   extractYear,
@@ -91,6 +91,38 @@ export function initArchiveDetail({
         `;
       })
       .join("");
+  }
+
+  function buildGuidedMissingGatewayHtml(item) {
+    const missing = getMissingFields(item);
+    if (!missing.length) return "";
+
+    const actionTextMap = {
+      photo: "إضافة صورة",
+      story: "إضافة سيرة",
+      martyrdomDate: "استكمال تاريخ الاستشهاد",
+      birthDate: "استكمال الميلاد",
+      place: "استكمال المكان / المعتقل",
+      battle: "استكمال المعركة",
+      originTown: "استكمال البلدة الأصلية"
+    };
+
+    const chips = missing
+      .map((m) => {
+        const btnLabel = actionTextMap[m.key] || m.label;
+        return `<button type="button" class="guided-missing-btn" data-guided-missing="${escapeHtml(m.key)}">+ ${escapeHtml(btnLabel)}</button>`;
+      })
+      .join("");
+
+    return `
+      <section class="guided-missing-box" aria-label="بوابة استكمال النواقص الموجهة">
+        <div class="guided-missing-head">
+          <strong>بوابة استكمال النواقص الموجهة</strong>
+          <span>ساهم بإكمال العنصر الناقص بدقة</span>
+        </div>
+        <div class="guided-missing-chips">${chips}</div>
+      </section>
+    `;
   }
 
   function buildFamilyRelativesHtml(item) {
@@ -176,7 +208,7 @@ export function initArchiveDetail({
     const martyredOutside = isNativeMartyredOutside(item);
     const originRow = isGuest
       ? `<div class="detail-row"><span>البلدة الأصلية:</span> ${escapeHtml(item.originTown || "-")}</div>`
-      : `<div class="detail-row"><span>التصنيف:</span> من أبناء مدينة الرحيبة${martyredOutside ? ` <span class="outside-badge">${isFemale(item) ? "ارتقت خارج المدينة" : "ارتقى خارج المدينة"}</span>` : ""}</div>`;
+      : `<div class="detail-row"><span>التصنيف:</span> من أبناء مدينة الرحيبة${martyredOutside ? ` <span class="outside-badge">${isFemale(item) ? "ارتقت خارج الرحيبة" : "ارتقى خارج الرحيبة"}</span>` : ""}</div>`;
 
     const roleLabel = getHumanitarianRoleLabel(item.humanitarianRole, item.gender);
     const roleRow = roleLabel
@@ -204,6 +236,7 @@ export function initArchiveDetail({
     const waHref = `https://wa.me/?text=${encodeURIComponent(waMessage)}`;
     const fbHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(directUrl)}`;
 
+    const guidedMissingHtml = buildGuidedMissingGatewayHtml(item);
     const familyHtml = buildFamilyRelativesHtml(item);
     const comradesHtml = buildMartyredWithHtml(item);
 
@@ -235,6 +268,7 @@ export function initArchiveDetail({
     detailContent.innerHTML = `
       ${photoBlock}
       ${orderedBodyHtml}
+      ${guidedMissingHtml}
 
       ${familyHtml}
       ${comradesHtml}
@@ -315,6 +349,13 @@ export function initArchiveDetail({
         </div>
       </section>
     `;
+
+    detailContent.querySelectorAll("[data-guided-missing]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const focusKind = btn.dataset.guidedMissing || "";
+        formsApi.openCorrectionModal(item, focusKind);
+      });
+    });
 
     detailContent.querySelectorAll("[data-family-id], [data-comrade-id]").forEach((btn) => {
       btn.addEventListener("click", () => {
