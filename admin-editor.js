@@ -1,10 +1,11 @@
-/* === محرر الإضافة والتعديل وروابط العائلة في لوحة الإدارة === */
+/* === محرر الإضافة والتعديل وروابط العائلة وحالة التدقيق وفحص الجودة في لوحة الإدارة === */
 
 import {
   escapeHtml,
   getRelationLabel,
   normalizeFamilyLinks,
   findLikelySiblings,
+  auditMartyrRecordQuality,
   normalizeDigits,
   normalizeArabic,
   activateFocusTrap,
@@ -31,6 +32,7 @@ export function initAdminEditor({
   const editorModal = document.getElementById("editorModal");
   const editorModalTitle = document.getElementById("editorModalTitle");
   const editorRefBanner = document.getElementById("editorRefBanner");
+  const editorQualityBox = document.getElementById("editorQualityBox");
   const closeEditorBtn = document.getElementById("closeEditorBtn");
   const cancelEditorBtn = document.getElementById("cancelEditorBtn");
   const editorForm = document.getElementById("editorForm");
@@ -42,6 +44,7 @@ export function initAdminEditor({
   const edCategory = document.getElementById("edCategory");
   const edGender = document.getElementById("edGender");
   const edHumanitarianRole = document.getElementById("edHumanitarianRole");
+  const edAuditStatus = document.getElementById("edAuditStatus");
   const edOriginGroup = document.getElementById("edOriginGroup");
   const edOriginTown = document.getElementById("edOriginTown");
   const edFullName = document.getElementById("edFullName");
@@ -77,6 +80,39 @@ export function initAdminEditor({
   let editorAdoptedInlinePhoto = null;
   let editorPhotoState = "unchanged";
   let releaseEditorTrap = null;
+
+  function renderQualityWarnings() {
+    if (!editorQualityBox) return;
+    const draft = {
+      category: edCategory.value,
+      originTown: edOriginTown.value,
+      fullName: edFullName.value,
+      nickname: edNickname.value,
+      birthDate: edBirthDate.value,
+      martyrdomDate: edMartyrdomDate.value,
+      martyrdomPlace: edMartyrdomPlace.value,
+      cause: edCause.value
+    };
+    const warnings = auditMartyrRecordQuality(draft);
+    if (!warnings.length) {
+      editorQualityBox.classList.remove("visible");
+      editorQualityBox.innerHTML = "";
+      return;
+    }
+    editorQualityBox.innerHTML = `
+      <strong>تنبيهات فحص الجودة والتنسيق (${warnings.length}):</strong>
+      <ul>${warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join("")}</ul>
+    `;
+    editorQualityBox.classList.add("visible");
+  }
+
+  [edCategory, edOriginTown, edFullName, edNickname, edBirthDate, edMartyrdomDate, edMartyrdomPlace, edCause].forEach(
+    (el) => {
+      if (!el) return;
+      el.addEventListener("input", renderQualityWarnings);
+      el.addEventListener("change", renderQualityWarnings);
+    }
+  );
 
   function ensureSuggestedSiblingsContainer() {
     if (!edFamilyLinksList) return null;
@@ -377,6 +413,7 @@ export function initAdminEditor({
       edCategory.value = "native";
       edGender.value = "male";
       if (edHumanitarianRole) edHumanitarianRole.value = "";
+      if (edAuditStatus) edAuditStatus.value = "";
       if (edDetentionDate) edDetentionDate.value = "";
       edVerificationSource.value = "موثق إدارياً";
       renderEditorPhotoPreview("");
@@ -390,6 +427,7 @@ export function initAdminEditor({
       edCategory.value = record.category === "guest" ? "guest" : "native";
       edGender.value = record.gender === "female" ? "female" : "male";
       if (edHumanitarianRole) edHumanitarianRole.value = record.humanitarianRole || "";
+      if (edAuditStatus) edAuditStatus.value = record.auditStatus || "";
       edOriginTown.value = record.category === "guest" ? record.originTown || "" : "";
       edFullName.value = record.fullName || "";
       edNickname.value = record.nickname || "";
@@ -458,6 +496,7 @@ export function initAdminEditor({
 
     syncEditorOriginVisibility();
     syncAdminCauseBehavior();
+    renderQualityWarnings();
     editorModal.classList.add("active");
     document.body.style.overflow = "hidden";
     if (releaseEditorTrap) releaseEditorTrap();
@@ -474,6 +513,10 @@ export function initAdminEditor({
     editorAdoptedR2Photo = null;
     editorAdoptedInlinePhoto = null;
     editorError.textContent = "";
+    if (editorQualityBox) {
+      editorQualityBox.classList.remove("visible");
+      editorQualityBox.innerHTML = "";
+    }
   }
 
   function collectEditorPayload() {
@@ -487,6 +530,7 @@ export function initAdminEditor({
     const category = edCategory.value === "guest" ? "guest" : "native";
     const gender = edGender.value === "female" ? "female" : "male";
     const humanitarianRole = edHumanitarianRole ? edHumanitarianRole.value : "";
+    const auditStatus = edAuditStatus ? edAuditStatus.value : "";
     const originTown = edOriginTown.value.trim();
     const nickname = edNickname.value.trim();
     const birthDate = normalizeDigits(edBirthDate.value).trim();
@@ -506,6 +550,7 @@ export function initAdminEditor({
       category,
       gender,
       humanitarianRole,
+      auditStatus,
       originTown: category === "guest" ? originTown : "الرحيبة",
       fullName,
       nickname,
