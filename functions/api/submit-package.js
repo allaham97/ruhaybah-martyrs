@@ -4,6 +4,15 @@ const RATE_WINDOW_MS = 60 * 1000;
 const RATE_MAX_REQUESTS = 10;
 const ipHits = new Map();
 
+const ALLOWED_HUMANITARIAN_ROLES = new Set(["", "civilian", "child", "medical", "media", "fighter"]);
+const ROLE_LABELS_TG = {
+  civilian: "مدني",
+  child: "طفل",
+  medical: "كادر طبي وإسعافي",
+  media: "إعلامي وموثق",
+  fighter: "ثائر ومقاتل"
+};
+
 function truncateText(text, maxLen = 320) {
   const clean = String(text || "").trim();
   if (clean.length <= maxLen) return clean;
@@ -29,7 +38,6 @@ function checkRateLimit(request) {
 
 async function verifyTurnstile(token, request, env) {
   const secret = String(env.TURNSTILE_SECRET_KEY || "").trim();
-  // Fail-Closed: رفض الطلب إذا لم يُضبط المفتاح السري في الخادم
   if (!secret) {
     return { ok: false, status: 503, error: "خدمة التحقق الأمني (Turnstile) غير مهيأة في الخادم حالياً." };
   }
@@ -261,6 +269,8 @@ function buildNewMartyrTelegramLines(meta, hasPhoto) {
       ? `ارتقى على ثرى الرحيبة (من أبناء ${escapeHtml(originTown)})`
       : "من أبناء مدينة الرحيبة";
 
+  const roleLabel = meta.humanitarianRole ? (ROLE_LABELS_TG[meta.humanitarianRole] || "") : "";
+
   const submitterParts = [
     meta.submitterName ? `الاسم: ${escapeHtml(meta.submitterName)}` : "",
     meta.submitterRelation ? `الصفة: ${escapeHtml(meta.submitterRelation)}` : "",
@@ -274,7 +284,9 @@ function buildNewMartyrTelegramLines(meta, hasPhoto) {
     `<b>الاسم:</b> ${escapeHtml(meta.fullName)}`,
     meta.nickname ? `<b>الكنية / اللقب:</b> ${escapeHtml(meta.nickname)}` : "",
     `<b>التصنيف:</b> ${categoryLabel}`,
+    roleLabel ? `<b>الفئة الإنسانية:</b> ${escapeHtml(roleLabel)}` : "",
     meta.birthDate ? `<b>الميلاد:</b> ${escapeHtml(meta.birthDate)}` : "",
+    meta.detentionDate ? `<b>تاريخ الاعتقال:</b> ${escapeHtml(meta.detentionDate)}` : "",
     `<b>تاريخ الاستشهاد:</b> ${escapeHtml(meta.martyrdomDate)}`,
     `<b>مكان الاستشهاد:</b> ${escapeHtml(meta.martyrdomPlace)}`,
     meta.battle ? `<b>المعركة / الجبهة:</b> ${escapeHtml(meta.battle)}` : "",
@@ -362,17 +374,27 @@ export async function onRequest(context) {
       return jsonResponse({ ok: false, error: "الحقول الأساسية للشهيد ناقصة." }, 400);
     }
     const category = rawMeta.category === "guest" ? "guest" : "native";
+    const cause = String(rawMeta.cause || "").trim().slice(0, 100);
+    const rawRole = String(rawMeta.humanitarianRole || "").trim();
+    const humanitarianRole = ALLOWED_HUMANITARIAN_ROLES.has(rawRole) ? rawRole : "";
+    const detentionDate =
+      cause === "تحت التعذيب في المعتقل"
+        ? String(rawMeta.detentionDate || "").trim().slice(0, 40)
+        : "";
+
     cleanMeta = {
       category,
       gender: rawMeta.gender === "female" ? "female" : "male",
+      humanitarianRole,
       originTown: category === "guest" ? String(rawMeta.originTown || "").trim().slice(0, 100) : "الرحيبة",
       fullName,
       nickname: String(rawMeta.nickname || "").trim().slice(0, 100),
       birthDate: String(rawMeta.birthDate || "").trim().slice(0, 40),
+      detentionDate,
       martyrdomDate,
       martyrdomPlace,
       battle: String(rawMeta.battle || "").trim().slice(0, 150),
-      cause: String(rawMeta.cause || "").trim().slice(0, 100),
+      cause,
       verificationSource: String(rawMeta.verificationSource || "توثيق مجتمعي").trim().slice(0, 100),
       story: String(rawMeta.story || "").trim().slice(0, 8000),
       submitterName: String(rawMeta.submitterName || "").trim().slice(0, 100),
@@ -429,7 +451,6 @@ export async function onRequest(context) {
     }
   }
 
-  // حفظ السجل في Firebase من الخادم حصراً بعد نجاح Turnstile ورفع الصورة
   let savedRecordId = "";
   try {
     if (type === "new_martyr") {
