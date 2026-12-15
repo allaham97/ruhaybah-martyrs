@@ -99,6 +99,14 @@ export function isDetentionVictim(item) {
   return Boolean(item && item.cause === "تحت التعذيب في المعتقل");
 }
 
+export function isNativeMartyredOutside(item) {
+  if (!item || typeof item !== "object") return false;
+  if ((item.category || "native") !== "native") return false;
+  const place = normalizeArabic(item.martyrdomPlace || "");
+  if (!place) return false;
+  return !place.includes("رحيبه");
+}
+
 export function getInverseRelationCode(relCode) {
   const found = FAMILY_RELATIONSHIPS.find((r) => r.value === relCode);
   return found ? found.inverse : "relative";
