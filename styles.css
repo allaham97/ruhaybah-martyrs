@@ -518,7 +518,6 @@ header {
   display: block;
 }
 
-/* === الدفعة 2: تنسيقات شهداء الرحيبة خارج المدينة وكثافة البطاقة === */
 .outside-badge {
   display: inline-block;
   background: rgba(155, 114, 207, 0.16);
@@ -1123,6 +1122,101 @@ label {
   background: rgba(25, 36, 30, 0.45);
   border-inline-start: 3px solid var(--accent);
   border-radius: 8px;
+}
+
+/* === الدفعة 4: بوابة استكمال النواقص الموجهة وعرض أسر الشهداء === */
+.guided-missing-box {
+  margin: 14px 0 18px;
+  padding: 12px 14px;
+  background: rgba(200, 157, 66, 0.09);
+  border: 1px solid rgba(200, 157, 66, 0.42);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.guided-missing-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.86rem;
+}
+
+.guided-missing-head strong {
+  color: var(--accent);
+}
+
+.guided-missing-head span {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.guided-missing-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.guided-missing-btn {
+  background: var(--bg-card);
+  color: #f4d68c;
+  border: 1px solid rgba(200, 157, 66, 0.48);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.guided-missing-btn:hover {
+  background: rgba(200, 157, 66, 0.22);
+  border-color: var(--accent);
+}
+
+.families-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.family-group-card {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.family-group-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.family-group-title {
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.family-group-meta {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.family-group-members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
 }
 
 .detail-action-groups {
@@ -2476,7 +2570,6 @@ footer {
   color: var(--text-muted);
 }
 
-/* === الدفعة 1: تنسيقات الفرز الدقيق للنواقص في الواجهة العامة === */
 .popover-field-row {
   display: flex;
   align-items: center;
@@ -2765,3 +2858,960 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+```[cite: 4, 9]
+
+---
+
+### 2. `index.html` (كامل وجاهز للنسخ)
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>أرشيف شهداء مدينة الرحيبة</title>
+  <meta name="description" content="سجل توثيقي مجتمعي لحفظ أسماء وسير شهداء مدينة الرحيبة ومن ارتقى على ثراها." />
+  <meta name="theme-color" content="#0c120f" />
+
+  <!-- إعدادات تطبيق الجوال PWA للآيفون والأندرويد -->
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="شهداء الرحيبة" />
+
+  <!-- وسوم المشاركة على مواقع التواصل -->
+  <meta property="og:site_name" content="أرشيف شهداء مدينة الرحيبة" />
+  <meta property="og:title" content="أرشيف شهداء مدينة الرحيبة" />
+  <meta property="og:description" content="سجل توثيقي مجتمعي لحفظ أسماء وسير شهداء مدينة الرحيبة ومن ارتقى على ثراها." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ar_SY" />
+  <meta property="og:image" content="https://ruhaybah-martyrs.pages.dev/assets/og-default.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="أرشيف شهداء مدينة الرحيبة" />
+  <meta name="twitter:description" content="سجل توثيقي مجتمعي لحفظ أسماء وسير شهداء مدينة الرحيبة ومن ارتقى على ثراها." />
+  <meta name="twitter:image" content="https://ruhaybah-martyrs.pages.dev/assets/og-default.jpg" />
+
+  <!-- أيقونة المتصفح بعلم الثورة السورية -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 60'%3E%3Crect width='90' height='20' fill='%23007a3d'/%3E%3Crect y='20' width='90' height='20' fill='%23f5f7f5'/%3E%3Crect y='40' width='90' height='20' fill='%23141414'/%3E%3Cg fill='%23c9302c'%3E%3Cpolygon points='22,23.5 23.53,27.9 28.18,27.99 24.47,30.8 25.82,35.26 22,32.6 18.18,35.26 19.53,30.8 15.82,27.99 20.47,27.9'/%3E%3Cpolygon points='45,23.5 46.53,27.9 51.18,27.99 47.47,30.8 48.82,35.26 45,32.6 41.18,35.26 42.53,30.8 38.82,27.99 43.47,27.9'/%3E%3Cpolygon points='68,23.5 69.53,27.9 74.18,27.99 70.47,30.8 71.82,35.26 68,32.6 64.18,35.26 65.53,30.8 61.82,27.99 66.47,27.9'/%3E%3C/g%3E%3C/svg%3E" />
+
+  <!-- الخطوط العربية -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- ملف التنسيقات الرئيسي وملف تنسيقات الطباعة وكتيب PDF -->
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/print.css" media="print" />
+
+  <!-- تطبيق حجم الخط المحفوظ من ملف خارجي متوافق مع CSP الصارم -->
+  <script src="/font-init.js"></script>
+</head>
+<body>
+  <div class="flag-top-bar" aria-hidden="true">
+    <span class="stripe-green"></span>
+    <span class="stripe-white"></span>
+    <span class="stripe-black"></span>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-flag" aria-label="علم الثورة السورية">
+          <svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="علم الثورة السورية الأخضر ذو النجمات الثلاث">
+            <rect width="90" height="20" y="0" fill="#007a3d" />
+            <rect width="90" height="20" y="20" fill="#f5f7f5" />
+            <rect width="90" height="20" y="40" fill="#141414" />
+            <g fill="#c9302c">
+              <polygon points="22,23.5 23.53,27.9 28.18,27.99 24.47,30.8 25.82,35.26 22,32.6 18.18,35.26 19.53,30.8 15.82,27.99 20.47,27.9" />
+              <polygon points="45,23.5 46.53,27.9 51.18,27.99 47.47,30.8 48.82,35.26 45,32.6 41.18,35.26 42.53,30.8 38.82,27.99 43.47,27.9" />
+              <polygon points="68,23.5 69.53,27.9 74.18,27.99 70.47,30.8 71.82,35.26 68,32.6 64.18,35.26 65.53,30.8 61.82,27.99 66.47,27.9" />
+            </g>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>أرشيف شهداء مدينة الرحيبة</h1>
+          <p>سجل توثيقي لحفظ أسماء وسير شهداء مدينة الرحيبة ومن ارتقى على ثراها</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="font-size-control" role="group" aria-label="التحكم بحجم الخط">
+          <button id="fontDecBtn" class="font-size-btn" type="button" title="تصغير الخط" aria-label="تصغير الخط">أ-</button>
+          <button id="fontResetBtn" class="font-size-btn active" type="button" title="الحجم الافتراضي" aria-label="حجم الخط العادي">أ</button>
+          <button id="fontIncBtn" class="font-size-btn" type="button" title="تكبير الخط" aria-label="تكبير الخط">أ+</button>
+        </div>
+
+        <button id="installAppBtn" class="btn btn-install" type="button" aria-label="تثبيت التطبيق على الجوال">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3a1 1 0 0 1 1 1v9.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 1.4-1.42L11 13.59V4a1 1 0 0 1 1-1zm-7 15a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z" />
+          </svg>
+          <span>تثبيت التطبيق</span>
+        </button>
+
+        <button id="openAddModalBtn" class="btn" type="button">+ إضافة شهيد</button>
+      </div>
+    </header>
+
+    <section class="stats-grid" aria-label="الإحصائيات">
+      <div class="stat-card">
+        <div id="statTotalMartyrs" class="stat-value"><span class="skeleton-box stat-skeleton" aria-hidden="true"></span></div>
+        <div class="stat-label">إجمالي الشهداء الموثقين</div>
+      </div>
+      <div class="stat-card">
+        <div id="statGuestMartyrs" class="stat-value"><span class="skeleton-box stat-skeleton" aria-hidden="true"></span></div>
+        <div class="stat-label">شهداء ارتقوا على ثرى الرحيبة</div>
+      </div>
+      <div id="statBattlesCard" class="stat-card stat-card-clickable" role="button" tabindex="0" title="اضغط لفتح فهرس المعارك والجبهات">
+        <div id="statBattles" class="stat-value"><span class="skeleton-box stat-skeleton" aria-hidden="true"></span></div>
+        <div class="stat-label">معارك وجبهات موثقة</div>
+        <div class="stat-subhint">اضغط لعرض الفهرس</div>
+      </div>
+      <div class="stat-card">
+        <div id="statYearRange" class="stat-value"><span class="skeleton-box stat-skeleton" aria-hidden="true"></span></div>
+        <div class="stat-label">المدى الزمني للتوثيق</div>
+      </div>
+    </section>
+
+    <section id="timelineSection" class="timeline-card" aria-label="التوزيع الزمني للشهداء">
+      <div class="timeline-head">
+        <div class="timeline-title">التوزيع الزمني للشهداء حسب السنوات</div>
+        <div class="timeline-hint">اضغط على أي سنة لتصفية الأرشيف مباشرة</div>
+      </div>
+      <div id="timelineBars" class="timeline-bars"></div>
+    </section>
+
+    <section id="onThisDayBanner" class="on-this-day" aria-label="في مثل هذا اليوم">
+      <div class="on-this-day-head">
+        <div id="onThisDayTitle" class="on-this-day-title">في مثل هذا اليوم — ذكرى استشهاد</div>
+        <button id="otdGenerateCardBtn" class="btn btn-sm" type="button">توليد بطاقة ذكرى اليوم</button>
+      </div>
+      <div id="onThisDayList" class="on-this-day-list"></div>
+    </section>
+
+    <section id="memorySpotlight" class="memory-spotlight" aria-label="شهيد من الذاكرة"></section>
+
+    <div class="archive-toolbar">
+      <nav class="category-tabs" aria-label="تصنيف الشهداء">
+        <button class="cat-btn active" type="button" data-category="all">جميع الشهداء</button>
+        <button class="cat-btn" type="button" data-category="native">أبناء مدينة الرحيبة</button>
+        <button class="cat-btn" type="button" data-category="outside_native">شهداء ارتقوا خارج الرحيبة (<span id="outsideTabCount">0</span>)</button>
+        <button class="cat-btn" type="button" data-category="guest">شهداء ارتقوا على ثرى الرحيبة</button>
+        <button class="cat-btn" type="button" data-category="detained">شهداء المعتقلات (<span id="detainedTabCount">0</span>)</button>
+      </nav>
+
+      <div class="toolbar-icon-actions">
+        <div class="toolbar-popover-wrap">
+          <button
+            id="filtersPopoverBtn"
+            class="toolbar-icon-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="filtersPopover"
+            aria-label="فلاتر وترتيب النتائج"
+            title="فلاتر وترتيب النتائج"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6h16v2H4V6zm3 5h10v2H7v-2zm3 5h4v2h-4v-2z" />
+            </svg>
+            <span>فلاتر وفرز</span>
+            <span id="activeFiltersBadge" class="toolbar-badge">0</span>
+          </button>
+
+          <div id="filtersPopover" class="toolbar-popover" role="region" aria-label="خيارات الفلترة والترتيب">
+            <div class="popover-field">
+              <label for="roleFilter">الفئة الإنسانية</label>
+              <select id="roleFilter" aria-label="فلتر الفئة الإنسانية">
+                <option value="">كل الفئات</option>
+                <option value="civilian">مدنيون</option>
+                <option value="child">أطفال</option>
+                <option value="female">نساء</option>
+                <option value="medical">كوادر طبية وإسعافية</option>
+                <option value="media">إعلاميون وموثقون</option>
+                <option value="fighter">ثوار ومقاتلون</option>
+              </select>
+            </div>
+            <div class="popover-field">
+              <label for="yearFilter">السنة</label>
+              <select id="yearFilter" aria-label="فلتر السنة">
+                <option value="">كل السنوات</option>
+              </select>
+            </div>
+            <div class="popover-field">
+              <label for="battleFilter">المعركة أو الجبهة</label>
+              <select id="battleFilter" aria-label="فلتر المعركة">
+                <option value="">كل المعارك والجبهات</option>
+              </select>
+            </div>
+            <div class="popover-field">
+              <div class="popover-field-row">
+                <label for="missingFieldFilter">فرز النواقص حسب العنصر</label>
+                <label class="popover-inline-toggle">
+                  <input id="missingOnlyToggle" type="checkbox" />
+                  <span>تفعيل</span>
+                </label>
+              </div>
+              <select id="missingFieldFilter" aria-label="فرز السجلات حسب نوع النقص">
+                <option value="any">أي نقص (صورة أو سيرة)</option>
+                <option value="photo">نقص صورة</option>
+                <option value="story">نقص سيرة أو قصة</option>
+                <option value="martyrdomDate">نقص تاريخ أو سنة الاستشهاد</option>
+                <option value="birthDate">نقص تاريخ أو سنة الميلاد</option>
+                <option value="place">نقص مكان أو معتقل</option>
+                <option value="battle">نقص المعركة أو الجبهة</option>
+                <option value="originTown">نقص البلدة الأصلية (للضيوف)</option>
+              </select>
+            </div>
+            <div class="popover-field">
+              <label for="sortFilter">الترتيب</label>
+              <select id="sortFilter" aria-label="ترتيب النتائج">
+                <option value="created_desc">الأحدث إضافة</option>
+                <option value="date_desc">الأحدث استشهاداً</option>
+                <option value="date_asc">الأقدم استشهاداً</option>
+                <option value="name_asc">الترتيب الأبجدي</option>
+              </select>
+            </div>
+            <div class="popover-footer-row">
+              <button id="resetFiltersBtn" class="reset-filters-btn" type="button">إعادة ضبط الفلاتر</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar-popover-wrap">
+          <button
+            id="archiveToolsPopoverBtn"
+            class="toolbar-icon-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="archiveToolsPopover"
+            aria-label="أدوات الأرشيف والعرض والتصدير"
+            title="أدوات الأرشيف والعرض والتصدير"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
+            </svg>
+            <span>أدوات</span>
+          </button>
+
+          <div id="archiveToolsPopover" class="toolbar-popover" role="region" aria-label="أدوات الأرشيف">
+            <div class="popover-section-label">طريقة العرض</div>
+            <div class="view-toggle" role="group" aria-label="طريقة عرض الأرشيف">
+              <button id="viewCardsBtn" class="view-toggle-btn active" type="button" aria-pressed="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5zm10 0a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V5zM4 15a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4zm10 0a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-4z"/></svg>
+                <span>بطاقات</span>
+              </button>
+              <button id="viewWallBtn" class="view-toggle-btn" type="button" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4zm7 0a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V4zm7 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V4zM3 11a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4zm7 0a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4zm7 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-4zM3 18a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2zm7 0a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-2zm7 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2z"/></svg>
+                <span>جدار الشهداء</span>
+              </button>
+            </div>
+
+            <div class="popover-section-label">كثافة البطاقات</div>
+            <div class="view-toggle" role="group" aria-label="كثافة عرض البطاقات">
+              <button id="densityCompactBtn" class="view-toggle-btn active" type="button" aria-pressed="true">مدمج</button>
+              <button id="densityDetailedBtn" class="view-toggle-btn" type="button" aria-pressed="false">تفصيلي</button>
+            </div>
+
+            <div class="popover-section-label">ترتيب صفحة الشهيد</div>
+            <div class="view-toggle" role="group" aria-label="ترتيب عناصر صفحة الشهيد">
+              <button id="layoutMetaFirstBtn" class="view-toggle-btn active" type="button" aria-pressed="true">البيانات أولاً</button>
+              <button id="layoutStoryFirstBtn" class="view-toggle-btn" type="button" aria-pressed="false">السيرة أولاً</button>
+            </div>
+
+            <button id="openFamiliesIndexBtn" class="popover-action-btn" type="button">
+              <span>أسر الشهداء</span>
+              <span id="familiesIndexCount" class="pill-count">0</span>
+            </button>
+
+            <button id="openBattlesIndexBtn" class="popover-action-btn" type="button">
+              <span>فهرس المعارك</span>
+              <span id="battlesIndexCount" class="pill-count">0</span>
+            </button>
+
+            <button id="needsHelpBtn" class="popover-action-btn" type="button" aria-pressed="false">
+              <span>تحتاج صورة أو سيرة</span>
+              <span id="needsHelpCount" class="pill-count">0</span>
+            </button>
+
+            <button id="exportBookletBtn" class="popover-action-btn primary-pop-btn" type="button" title="تصدير السجلات المعروضة حالياً ككتيب PDF منسق للطباعة والمشاركة">
+              <span>تصدير كتيب PDF</span>
+              <span>PDF</span>
+            </button>
+
+            <button id="groupCardBtn" class="popover-action-btn" type="button" hidden>
+              <span>توليد بطاقة جماعية</span>
+              <span>PNG</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="guestBanner" class="guest-banner">
+      وفاءً لمن امتزجت دماؤهم بتراب مدينة الرحيبة دفاعاً عنها ومؤازرةً لأهلها، يوثق هذا القسم أسماء وسير الشهداء من أبناء المدن والبلدات السورية الذين ارتقوا على أرضها.
+    </div>
+
+    <section id="outsideBanner" class="outside-banner" aria-label="شهداء ارتقوا خارج الرحيبة"></section>
+
+    <section id="detainedBanner" class="detained-banner" aria-label="ملف ضحايا المعتقلات والتعذيب"></section>
+
+    <div id="incompleteBanner" class="incomplete-banner">
+      <strong>ساهم معنا في استكمال الأرشيف:</strong> <span id="incompleteBannerText">هذه السجلات تنقصها صورة أو نبذة عن سيرة الشهيد. إذا كنت تملك صورة أو معلومة موثقة، اضغط على بطاقة الشهيد ثم اختر <strong>«تصحيح معلومة / إضافة صورة»</strong>.</span>
+    </div>
+
+    <section id="filtersAnchor" class="filters-bar" aria-label="البحث في الأرشيف">
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="ابحث بالاسم، اللقب، المعركة، السجن، أو المكان..."
+      />
+    </section>
+
+    <div class="results-meta">
+      <span id="resultsCountText"></span>
+    </div>
+
+    <main id="martyrsContainer" class="martyrs-grid" aria-busy="true">
+      <div class="skeleton-card" aria-hidden="true">
+        <div class="skeleton-box skeleton-photo"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-box skeleton-line badge"></div>
+          <div class="skeleton-box skeleton-line title"></div>
+          <div class="skeleton-box skeleton-line short"></div>
+          <div class="skeleton-box skeleton-line medium"></div>
+        </div>
+      </div>
+      <div class="skeleton-card" aria-hidden="true">
+        <div class="skeleton-box skeleton-photo"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-box skeleton-line badge"></div>
+          <div class="skeleton-box skeleton-line title"></div>
+          <div class="skeleton-box skeleton-line short"></div>
+          <div class="skeleton-box skeleton-line medium"></div>
+        </div>
+      </div>
+      <div class="skeleton-card" aria-hidden="true">
+        <div class="skeleton-box skeleton-photo"></div>
+        <div class="skeleton-body">
+          <div class="skeleton-box skeleton-line badge"></div>
+          <div class="skeleton-box skeleton-line title"></div>
+          <div class="skeleton-box skeleton-line short"></div>
+          <div class="skeleton-box skeleton-line medium"></div>
+        </div>
+      </div>
+    </main>
+
+    <div id="loadMoreWrap" class="load-more-wrap">
+      <button id="loadMoreBtn" class="btn btn-secondary" type="button">عرض المزيد</button>
+    </div>
+
+    <footer>
+      <div>أرشيف شهداء مدينة الرحيبة — مشروع توثيقي مجتمعي غير ربحي</div>
+      <div class="footer-links">
+        <button id="footerMethodologyBtn" class="footer-link-btn" type="button">منهجية التوثيق وسياسة الخصوصية</button>
+      </div>
+      <div class="footer-credit">تصميم وتطوير: <span>محمد خالد اللحام</span></div>
+      <a
+        class="footer-whatsapp"
+        href="https://wa.me/963933116322"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16.01 3.2c-7.07 0-12.8 5.73-12.8 12.8 0 2.26.59 4.46 1.71 6.4L3.1 28.9l6.67-1.75a12.74 12.74 0 0 0 6.24 1.63h.01c7.07 0 12.8-5.73 12.8-12.8S23.08 3.2 16.01 3.2zm0 23.43h-.01a10.6 10.6 0 0 1-5.41-1.48l-.39-.23-3.96 1.04 1.06-3.86-.25-.4a10.6 10.6 0 0 1-1.63-5.66c0-5.87 4.78-10.64 10.65-10.64 2.84 0 5.51 1.11 7.52 3.12a10.57 10.57 0 0 1 3.11 7.52c0 5.87-4.78 10.64-10.69 10.59zm5.84-7.97c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.51-.16-.72.16-.21.32-.83 1.04-1.01 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.9-1.78-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.99-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66s1.15 3.09 1.31 3.3c.16.21 2.26 3.45 5.47 4.84.76.33 1.36.53 1.82.67.77.24 1.46.21 2.01.13.61-.09 1.89-.77 2.16-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37z" />
+        </svg>
+        <span>للاقتراحات والتطوير:</span>
+        <span class="phone-ltr">+963 933 116 322</span>
+      </a>
+    </footer>
+  </div>
+
+  <!-- نافذة أسر الشهداء المجمّعة -->
+  <div id="familiesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="familiesModalTitle">
+    <div class="modal-box modal-studio">
+      <div class="modal-header">
+        <h2 id="familiesModalTitle">أسر الشهداء (عرض مجمّع)</h2>
+        <button id="closeFamiliesModalBtn" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="battles-search-wrap">
+        <input id="familiesSearchInput" type="search" placeholder="ابحث باسم العائلة أو أحد أفرادها..." />
+      </div>
+      <div id="familiesIndexList" class="families-grid"></div>
+    </div>
+  </div>
+
+  <!-- نافذة إرشاد التثبيت على الآيفون (iOS Safari) -->
+  <div id="iosInstallModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
+    <div class="modal-box modal-compact">
+      <div class="modal-header">
+        <h2 id="iosInstallTitle">تثبيت الأرشيف على شاشة الآيفون</h2>
+        <button id="closeIosInstallBtn" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
+      </div>
+      <p style="font-size:0.94rem; color:var(--text-muted);">
+        يمكنك إضافة أيقونة <strong>«شهداء الرحيبة»</strong> إلى الشاشة الرئيسية في الآيفون ليفتح معك كتطبيق مستقل بملء الشاشة:
+      </p>
+      <div class="ios-steps-list">
+        <div class="ios-step">
+          <span class="ios-step-num">١</span>
+          <div>
+            اضغط على زر <strong>المشاركة</strong>
+            <span class="ios-share-icon" aria-hidden="true">⬆️</span>
+            الموجود في أسفل متصفح <strong>Safari</strong>.
+          </div>
+        </div>
+        <div class="ios-step">
+          <span class="ios-step-num">٢</span>
+          <div>
+            مرر القائمة للأسفل واختر <strong>«إضافة إلى الشاشة الرئيسية»</strong> (Add to Home Screen).
+          </div>
+        </div>
+        <div class="ios-step">
+          <span class="ios-step-num">٣</span>
+          <div>
+            اضغط <strong>«إضافة»</strong> في أعلى الشاشة، وستظهر أيقونة الأرشيف بين تطبيقاتك مباشرة.
+          </div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button id="okIosInstallBtn" class="btn btn-sm" type="button">حسناً، فهمت</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة شهيد -->
+  <div id="addModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="addModalTitle">إضافة بيانات شهيد للتوثيق</h2>
+        <button id="closeAddModalBtn" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
+      </div>
+
+      <form id="submitMartyrForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="martyrCategory">تصنيف الشهيد *</label>
+            <select id="martyrCategory" name="martyrCategory">
+              <option value="native">من أبناء مدينة الرحيبة</option>
+              <option value="guest">ارتقى على ثرى الرحيبة (من خارج المدينة)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="martyrGender">الجنس *</label>
+            <select id="martyrGender" name="gender">
+              <option value="male">ذكر</option>
+              <option value="female">أنثى</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label for="humanitarianRole">الفئة الإنسانية (اختياري)</label>
+            <select id="humanitarianRole" name="humanitarianRole">
+              <option value="">غير محدد</option>
+              <option value="civilian">مدني</option>
+              <option value="child">طفل</option>
+              <option value="medical">كادر طبي وإسعافي</option>
+              <option value="media">إعلامي وموثق</option>
+              <option value="fighter">ثائر ومقاتل</option>
+            </select>
+          </div>
+
+          <div id="originTownGroup" class="form-group full" style="display:none;">
+            <label for="originTown">المدينة أو البلدة الأصلية للشهيد *</label>
+            <input id="originTown" name="originTown" type="text" placeholder="مثال: جيرود، الضمير، دوما، دمشق، حمص..." />
+          </div>
+
+          <div class="form-group">
+            <label for="fullName">الاسم الثلاثي للشهيد *</label>
+            <input id="fullName" name="fullName" type="text" required placeholder="مثال: سامر يوسف ..." />
+          </div>
+
+          <div class="form-group">
+            <label for="nickname">الكنية أو اللقب (اختياري)</label>
+            <input id="nickname" name="nickname" type="text" placeholder="مثال: أبو ..." />
+          </div>
+
+          <div id="duplicateWarningBox" class="duplicate-warning" role="status" aria-live="polite"></div>
+
+          <div class="form-group">
+            <label for="birthDate">تاريخ أو سنة الميلاد (اختياري)</label>
+            <input id="birthDate" name="birthDate" type="text" inputmode="numeric" placeholder="مثال: 1989 أو 1989-05-14" />
+            <span class="field-hint">يمكن كتابة السنة فقط أو التاريخ الكامل بصيغة سنة-شهر-يوم</span>
+          </div>
+
+          <div class="form-group">
+            <label for="martyrdomDate">تاريخ الاستشهاد *</label>
+            <input id="martyrdomDate" name="martyrdomDate" type="text" required placeholder="مثال: 2016-12-11 أو 2016" />
+            <span class="field-hint">اكتب التاريخ يدوياً بصيغة سنة-شهر-يوم أو السنة فقط</span>
+          </div>
+
+          <div id="detentionDateGroup" class="form-group full" style="display:none;">
+            <label for="detentionDate">تاريخ أو سنة الاعتقال (اختياري)</label>
+            <input id="detentionDate" name="detentionDate" type="text" placeholder="مثال: 2013-04-10 أو 2013" />
+            <span class="field-hint">يُستخدم لتوثيق مدة الاعتقال قبل الاستشهاد أو التبليغ عن الوفاة</span>
+          </div>
+
+          <div class="form-group">
+            <label id="martyrdomPlaceLabel" for="martyrdomPlace">مكان الاستشهاد *</label>
+            <input id="martyrdomPlace" name="martyrdomPlace" type="text" required placeholder="مثال: الرحيبة، القلمون الشرقي، الغوطة..." />
+          </div>
+
+          <div id="battleFormGroup" class="form-group">
+            <label for="battle">المعركة أو الواقعة</label>
+            <input id="battle" name="battle" type="text" list="knownBattlesList" placeholder="اسم المعركة أو الجبهة" />
+          </div>
+
+          <datalist id="knownBattlesList"></datalist>
+          <datalist id="detentionPlacesList">
+            <option value="سجن صيدنايا العسكري"></option>
+            <option value="فرع 215 (سرية المداهمة)"></option>
+            <option value="فرع المنطقة 227"></option>
+            <option value="فرع فلسطين 235"></option>
+            <option value="فرع التحقيق العسكري 248"></option>
+            <option value="فرع الخطيب 251 (أمن الدولة)"></option>
+            <option value="فرع التحقيق 285 (أمن الدولة)"></option>
+            <option value="فرع المخابرات الجوية (مطار المزة)"></option>
+            <option value="مطار الضمير العسكري"></option>
+            <option value="سجن عدرا المركزي"></option>
+            <option value="سجن تدمر العسكري"></option>
+            <option value="سجن البالونة (حمص)"></option>
+            <option value="مشفى تشرين العسكري"></option>
+            <option value="مشفى حرستا العسكري"></option>
+            <option value="مشفى 601 العسكري (المزة)"></option>
+            <option value="فرع سعسع 220"></option>
+            <option value="فرع الأمن السياسي (دمشق / ريف دمشق)"></option>
+          </datalist>
+
+          <div class="form-group">
+            <label for="cause">سبب الاستشهاد</label>
+            <select id="cause" name="cause">
+              <option value="اشتباك في معركة">اشتباك في معركة</option>
+              <option value="مؤازرة ورباط">مؤازرة ورباط</option>
+              <option value="قصف مدفعي أو جوي">قصف مدفعي أو جوي</option>
+              <option value="قنص">قنص</option>
+              <option value="تحت التعذيب في المعتقل">تحت التعذيب في المعتقل</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="verificationSource">مصدر التوثيق</label>
+            <select id="verificationSource" name="verificationSource">
+              <option value="توثيق من ذوي الشهيد">توثيق من ذوي الشهيد</option>
+              <option value="شاهد عيان أو رفيق سلاح">شاهد عيان أو رفيق سلاح</option>
+              <option value="توثيق مجتمعي">توثيق مجتمعي</option>
+              <option value="مصدر تاريخي أو إعلامي">مصدر تاريخي أو إعلامي</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label for="story">قصة عن بطولاته وسيرته</label>
+            <textarea id="story" name="story" rows="4" placeholder="اكتب نبذة عن حياته، أخلاقه، ومواقفه البطولية..."></textarea>
+          </div>
+
+          <div class="form-group full">
+            <label for="photoInput">صورة واحدة للشهيد (اختياري — تُضغط تلقائياً)</label>
+            <input id="photoInput" name="photoInput" type="file" accept="image/*" />
+            <div id="photoPreviewWrap" class="photo-preview-wrap">
+              <img id="photoPreviewImg" src="" alt="معاينة الصورة" />
+              <div style="flex:1; font-size:0.86rem; color:var(--text-muted);">تم تجهيز الصورة وضغطها بنجاح</div>
+              <button id="removePhotoBtn" class="btn btn-secondary btn-sm" type="button">إزالة</button>
+            </div>
+          </div>
+
+          <div class="private-box">
+            <div class="private-box-title">بيانات مرسل الطلب وإشعار الاعتماد (اختياري — سرية للإدارة فقط)</div>
+            <div class="private-box-note">لا تنشر هذه البيانات أبداً على الموقع، ويمكنك اختيار طريقة إبلاغك عند قبول الطلب.</div>
+            <div class="form-group">
+              <label for="submitterName">اسم المرسل</label>
+              <input id="submitterName" type="text" placeholder="الاسم (اختياري)" />
+            </div>
+            <div class="form-group">
+              <label for="submitterRelation">صلة القرابة أو الصفة</label>
+              <input id="submitterRelation" type="text" placeholder="مثال: أخوه، ابن عمه، صديقه..." />
+            </div>
+            <div class="form-group">
+              <label for="addNotifyMethod">طريقة وصول إشعار الاعتماد</label>
+              <select id="addNotifyMethod">
+                <option value="none">بدون إشعار</option>
+                <option value="whatsapp">عبر واتساب (يدوي عبر المشرف)</option>
+                <option value="telegram">إشعار تلقائي عبر تيليجرام</option>
+              </select>
+            </div>
+            <div id="addContactGroup" class="form-group">
+              <label id="addContactLabel" for="submitterContact">وسيلة تواصل (واتساب أو تيليجرام)</label>
+              <input id="submitterContact" type="text" placeholder="اختياري — مثال: 0933116322" />
+            </div>
+            <div id="addTelegramOptBox" class="form-group full" style="display:none; margin-top:4px; padding:10px 12px; border-radius:8px; background:rgba(38,165,228,0.1); border:1px solid rgba(38,165,228,0.35);">
+              <div style="font-size:0.84rem; color:#8fd3f4;">
+                بعد إرسال الطلب بنجاح سيظهر لك زر تفعيل الإشعار الفوري عبر بوت التيليجرام دون الحاجة لكتابة رقم هاتف.
+              </div>
+            </div>
+          </div>
+
+          <div id="addTurnstileSlot" class="turnstile-slot">
+            <div id="addTurnstileContainer"></div>
+          </div>
+        </div>
+
+        <div id="submitFeedback" class="feedback" role="status" aria-live="polite"></div>
+        <div id="addTelegramPrompt" style="display:none; margin-top:10px; padding:12px; border-radius:10px; background:rgba(38,165,228,0.12); border:1px solid rgba(38,165,228,0.45);">
+          <div style="font-size:0.88rem; margin-bottom:8px; color:#d8f1fc;">
+            لتلقي إشعار تلقائي عند اعتماد هذا الطلب، اضغط الزر التالي ثم اضغط <strong>«ابدأ / Start»</strong> في محادثة البوت:
+          </div>
+          <a id="addTelegramLinkBtn" class="btn btn-sm" href="#" target="_blank" rel="noopener noreferrer">تفعيل إشعار تيليجرام الآن</a>
+        </div>
+
+        <div class="form-actions">
+          <button id="cancelAddBtn" class="btn btn-secondary" type="button">إلغاء</button>
+          <button id="submitMartyrBtn" class="btn" type="submit">إرسال للمراجعة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة عرض تفاصيل الشهيد -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailName">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="detailName">تفاصيل الشهيد</h2>
+        <button id="closeDetailModalBtn" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
+      </div>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- نافذة تصحيح معلومة أو إضافة صورة -->
+  <div id="correctionModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="correctionModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="correctionModalTitle">تصحيح معلومة أو إضافة صورة</h2>
+        <button id="closeCorrectionModalBtn" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
+      </div>
+
+      <div id="correctionTargetBanner" class="correction-target-banner"></div>
+
+      <form id="correctionForm">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="correctionType">نوع الطلب *</label>
+            <select id="correctionType">
+              <option value="تصحيح معلومة">تصحيح معلومة (الاسم، التاريخ، المكان...)</option>
+              <option value="إضافة أو تحسين صورة">إضافة أو تحسين صورة للشهيد</option>
+              <option value="إضافة قصة أو تفصيل">إضافة قصة أو تفصيل عن سيرته</option>
+              <option value="طلب مراجعة من ذوي الشهيد">طلب مراجعة أو تعديل من ذوي الشهيد</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label for="correctionDetails">التفاصيل المطلوب تعديلها أو إضافتها *</label>
+            <textarea id="correctionDetails" rows="4" required placeholder="اكتب التصحيح بدقة أو المعلومات الإضافية الموثقة..."></textarea>
+          </div>
+
+          <div class="form-group full">
+            <label for="corrPhotoInput">إرفاق صورة مقترحة جديدة (اختياري)</label>
+            <input id="corrPhotoInput" type="file" accept="image/*" />
+            <div id="corrPhotoPreviewWrap" class="photo-preview-wrap">
+              <img id="corrPhotoPreviewImg" src="" alt="معاينة الصورة المقترحة" />
+              <div style="flex:1; font-size:0.86rem; color:var(--text-muted);">تم تجهيز الصورة المقترحة بنجاح</div>
+              <button id="corrRemovePhotoBtn" class="btn btn-secondary btn-sm" type="button">إزالة</button>
+            </div>
+          </div>
+
+          <div class="private-box">
+            <div class="private-box-title">بيانات المرسل وإشعار المعالجة (اختياري — سرية للإدارة فقط)</div>
+            <div class="private-box-note">تساعدنا في التحقق السريع ولا تعرض للعامة، ويمكنك اختيار طريقة إشعارك عند المعالجة.</div>
+            <div class="form-group">
+              <label for="corrSubmitterName">الاسم</label>
+              <input id="corrSubmitterName" type="text" placeholder="الاسم (اختياري)" />
+            </div>
+            <div class="form-group">
+              <label for="corrSubmitterRelation">صلة القرابة أو الصفة</label>
+              <input id="corrSubmitterRelation" type="text" placeholder="مثال: من ذوي الشهيد، صديقه..." />
+            </div>
+            <div class="form-group">
+              <label for="corrNotifyMethod">طريقة وصول إشعار المعالجة</label>
+              <select id="corrNotifyMethod">
+                <option value="none">بدون إشعار</option>
+                <option value="whatsapp">عبر واتساب (يدوي عبر المشرف)</option>
+                <option value="telegram">إشعار تلقائي عبر تيليجرام</option>
+              </select>
+            </div>
+            <div id="corrContactGroup" class="form-group">
+              <label id="corrContactLabel" for="corrSubmitterContact">وسيلة تواصل</label>
+              <input id="corrSubmitterContact" type="text" placeholder="واتساب أو تيليجرام (اختياري)" />
+            </div>
+          </div>
+
+          <div id="corrTurnstileSlot" class="turnstile-slot">
+            <div id="corrTurnstileContainer"></div>
+          </div>
+        </div>
+
+        <div id="correctionFeedback" class="feedback" role="status" aria-live="polite"></div>
+        <div id="corrTelegramPrompt" style="display:none; margin-top:10px; padding:12px; border-radius:10px; background:rgba(38,165,228,0.12); border:1px solid rgba(38,165,228,0.45);">
+          <div style="font-size:0.88rem; margin-bottom:8px; color:#d8f1fc;">
+            لتلقي إشعار تلقائي عند معالجة طلب التصحيح، اضغط الزر التالي ثم اضغط <strong>«ابدأ / Start»</strong> في محادثة البوت:
+          </div>
+          <a id="corrTelegramLinkBtn" class="btn btn-sm" href="#" target="_blank" rel="noopener noreferrer">تفعيل إشعار تيليجرام الآن</a>
+        </div>
+
+        <div class="form-actions">
+          <button id="cancelCorrectionBtn" class="btn btn-secondary" type="button">إلغاء</button>
+          <button id="submitCorrectionBtn" class="btn" type="submit">إرسال التصحيح للمراجعة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة فهرس المعارك والجبهات التفاعلي -->
+  <div id="battlesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="battlesModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="battlesModalTitle">فهرس المعارك والجبهات</h2>
+        <button id="closeBattlesModalBtn" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="battles-search-wrap">
+        <input id="battlesSearchInput" type="search" placeholder="ابحث عن اسم معركة أو جبهة..." />
+      </div>
+      <div id="battlesIndexList" class="battles-grid"></div>
+    </div>
+  </div>
+
+  <!-- نافذة استوديو بطاقات التوثيق والمشاركة -->
+  <div id="cardStudioModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cardStudioTitle">
+    <div class="modal-box modal-studio">
+      <div class="modal-header">
+        <h2 id="cardStudioTitle">استوديو بطاقة التوثيق والمشاركة</h2>
+        <button id="closeCardStudioBtn" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
+      </div>
+
+      <div class="studio-layout">
+        <div class="studio-controls">
+          <div>
+            <div class="studio-section-title">١. مقاس البطاقة</div>
+            <div class="studio-options-grid" role="group" aria-label="اختيار مقاس البطاقة">
+              <button type="button" class="studio-opt-btn active" data-card-size="post">
+                بوست فيسبوك وإنستغرام
+                <span>1080 × 1350 — مثالي للمنشورات والمجموعات</span>
+              </button>
+              <button type="button" class="studio-opt-btn" data-card-size="story">
+                ستوري واتساب وفيسبوك
+                <span>1080 × 1920 — ملء شاشة الجوال دون قص</span>
+              </button>
+              <button type="button" class="studio-opt-btn" data-card-size="square">
+                مربع متوازن للمنصات
+                <span>1080 × 1080 — مناسب لجميع التطبيقات</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="studio-section-title">٢. نمط التصميم</div>
+            <div class="studio-theme-grid" role="group" aria-label="اختيار نمط التصميم">
+              <button type="button" class="studio-opt-btn active" data-card-theme="dark">
+                داكن بالذهبي
+                <span>فخم للمنصات</span>
+              </button>
+              <button type="button" class="studio-opt-btn" data-card-theme="light">
+                فاتح كلاسيكي
+                <span>للطباعة والتأطير</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="studio-section-title">٣. خيارات إضافية</div>
+            <label id="studioExcerptLabel" class="studio-check-row">
+              <input id="studioIncludeExcerpt" type="checkbox" checked />
+              <span>تضمين مقتطف من سيرة الشهيد</span>
+            </label>
+            <label class="studio-check-row">
+              <input id="studioIncludeQr" type="checkbox" checked />
+              <span>إضافة رمز QR للوصول المباشر للسجل</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="studio-preview-pane">
+          <div class="studio-preview-frame">
+            <img id="studioPreviewImg" class="studio-preview-img" src="" alt="معاينة بطاقة التوثيق" />
+            <div id="studioLoadingBadge" class="studio-loading-badge">جاري تصميم البطاقة...</div>
+          </div>
+
+          <div class="studio-actions">
+            <button id="studioShareBtn" class="btn btn-whatsapp" type="button">مشاركة الصورة مباشرة</button>
+            <button id="studioDownloadBtn" class="btn" type="button">تحميل الصورة (PNG)</button>
+          </div>
+          <div id="studioStatus" class="studio-status" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة كلمة أو ذكرى عن الشهيد -->
+  <div id="tributeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tributeModalTitle">
+    <div class="modal-box modal-compact">
+      <div class="modal-header">
+        <h2 id="tributeModalTitle">إضافة كلمة أو ذكرى عن الشهيد</h2>
+        <button id="closeTributeModalBtn" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
+      </div>
+
+      <div id="tributeTargetBanner" class="correction-target-banner"></div>
+
+      <form id="tributeForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="tributeAuthorName">الاسم أو الكنية *</label>
+            <input id="tributeAuthorName" type="text" required maxlength="80" placeholder="مثال: أحمد، أبو سامر..." />
+          </div>
+
+          <div class="form-group">
+            <label for="tributeAuthorRelation">صلة القرابة أو الصفة (اختياري)</label>
+            <input id="tributeAuthorRelation" type="text" maxlength="60" placeholder="مثال: رفيق سلاح، أخوه، صديقه، جاره..." />
+          </div>
+
+          <div class="form-group full">
+            <label for="tributeMessage">الكلمة أو الموقف الذي تذكره عنه *</label>
+            <textarea id="tributeMessage" rows="4" required maxlength="1000" placeholder="اكتب شهادة صادقة، موقفاً عشته معه، أو كلمة وفاء لذكراه..."></textarea>
+            <span class="field-hint">تراجع جميع الكلمات إدارياً قبل نشرها في صفحة الشهيد (الحد الأقصى 1000 حرف).</span>
+          </div>
+
+          <div class="private-box">
+            <div class="private-box-title">إشعار النشر ووسيلة التواصل (اختياري — سرية للإدارة فقط)</div>
+            <div class="private-box-note">لا تنشر للعامة مطلقاً، ويمكنك اختيار طريقة إبلاغك عند اعتماد الكلمة.</div>
+            <div class="form-group">
+              <label for="tributeNotifyMethod">طريقة وصول إشعار الاعتماد</label>
+              <select id="tributeNotifyMethod">
+                <option value="none">بدون إشعار</option>
+                <option value="whatsapp">عبر واتساب (يدوي عبر المشرف)</option>
+                <option value="telegram">إشعار تلقائي عبر تيليجرام</option>
+              </select>
+            </div>
+            <div id="tributeContactGroup" class="form-group">
+              <label id="tributeContactLabel" for="tributeSubmitterContact">واتساب أو تيليجرام</label>
+              <input id="tributeSubmitterContact" type="text" maxlength="80" placeholder="اختياري" />
+            </div>
+          </div>
+
+          <div id="tributeTurnstileSlot" class="turnstile-slot">
+            <div id="tributeTurnstileContainer"></div>
+          </div>
+        </div>
+
+        <div id="tributeFeedback" class="feedback" role="status" aria-live="polite"></div>
+        <div id="tributeTelegramPrompt" style="display:none; margin-top:10px; padding:12px; border-radius:10px; background:rgba(38,165,228,0.12); border:1px solid rgba(38,165,228,0.45);">
+          <div style="font-size:0.88rem; margin-bottom:8px; color:#d8f1fc;">
+            لتلقي إشعار تلقائي عند اعتماد كلمتك، اضغط الزر التالي ثم اضغط <strong>«ابدأ / Start»</strong> في محادثة البوت:
+          </div>
+          <a id="tributeTelegramLinkBtn" class="btn btn-sm" href="#" target="_blank" rel="noopener noreferrer">تفعيل إشعار تيليجرام الآن</a>
+        </div>
+
+        <div class="form-actions">
+          <button id="cancelTributeBtn" class="btn btn-secondary" type="button">إلغاء</button>
+          <button id="submitTributeBtn" class="btn" type="submit">إرسال الذكرى للمراجعة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة منهجية التوثيق وسياسة الخصوصية -->
+  <div id="methodologyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="methodologyTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="methodologyTitle">منهجية التوثيق وسياسة الخصوصية</h2>
+        <button id="closeMethodologyBtn" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="methodology-body">
+        <div class="methodology-section">
+          <h3>١. طبيعة المشروع وهدفه</h3>
+          <p>أرشيف شهداء مدينة الرحيبة هو مبادرة توثيقية مجتمعية غير ربحية تهدف إلى حفظ أسماء وصور وسير شهداء المدينة ومن ارتقى على ثراها، ليبقى سجلهم متاحاً للأجيال بأمانة وموضوعية.</p>
+        </div>
+        <div class="methodology-section">
+          <h3>٢. آلية المراجعة والتدقيق</h3>
+          <ul>
+            <li>تخضع جميع الإضافات والتعديلات الواردة من الزوار للمراجعة الإدارية قبل النشر العلني.</li>
+            <li>يراعى التحقق من الاسم الثلاثي، تاريخ ومكان الاستشهاد، وتصنيف الشهيد، ومصدر التوثيق.</li>
+            <li>يسمح بإضافة التعديل أو صورة أوضح لأي سجل منشور عبر زر «تصحيح معلومة / إضافة صورة» داخل صفحة الشهيد.</li>
+          </ul>
+        </div>
+        <div class="methodology-section">
+          <h3>٣. سرية بيانات المرسلين</h3>
+          <p>بيانات مرسل الطلب (الاسم، صلة القرابة، وسيلة التواصل) تحفظ في قسم إداري خاص لا يطلع عليه الزوار ولا تنشر على الموقع مطلقاً، وتستخدم حصراً للتأكد من المعلومات عند الحاجة.</p>
+        </div>
+        <div class="methodology-section">
+          <h3>٤. حقوق ذوي الشهداء</h3>
+          <p>نحترم بالكامل رغبة عائلة كل شهيد في تعديل أي تفصيل أو استبدال الصورة أو إزالتها، ويمكن تقديم الطلب مباشرة عبر زر التصحيح أو التواصل عبر واتساب الموجود في أسفل الموقع.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إعدادات تصدير كتيب PDF التوثيقي -->
+  <div id="bookletModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bookletModalTitle">
+    <div class="modal-box modal-compact">
+      <div class="modal-header">
+        <h2 id="bookletModalTitle">تصدير كتيب PDF توثيقي</h2>
+        <button id="closeBookletModalBtn" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
+      </div>
+
+      <div id="bookletSummaryPill" class="booklet-summary-pill"></div>
+
+      <div class="form-group" style="margin-bottom:14px;">
+        <label for="bookletTitleInput">عنوان الكتيب التوثيقي</label>
+        <input id="bookletTitleInput" type="text" placeholder="مثال: سجل شهداء مدينة الرحيبة" />
+      </div>
+
+      <div class="studio-section-title">نمط صفحات الكتيب</div>
+      <div class="booklet-mode-grid" role="group" aria-label="اختيار نمط صفحات الكتيب">
+        <button type="button" class="studio-opt-btn active" data-booklet-mode="detailed">
+          مفصل مع السيرة الكاملة
+          <span>بطاقة توثيقية لكل شهيد بسيرته</span>
+        </button>
+        <button type="button" class="studio-opt-btn" data-booklet-mode="compact">
+          فهرس موجز (جدول أسماء)
+          <span>مناسب لطباعة عشرات الأسماء</span>
+        </button>
+      </div>
+
+      <label class="studio-check-row">
+        <input id="bookletIncludePhotos" type="checkbox" checked />
+        <span>تضمين صور الشهداء داخل الكتيب</span>
+      </label>
+      <label class="studio-check-row">
+        <input id="bookletIncludeCover" type="checkbox" checked />
+        <span>تضمين صفحة غلاف رسمية بالإحصائيات ورمز QR</span>
+      </label>
+
+      <div class="booklet-tip">
+        <strong>طريقة الحفظ كملف PDF:</strong> بعد الضغط على الزر أدناه ستفتح نافذة الطباعة في جهازك؛ اختر <strong>«حفظ بتنسيق PDF / Save as PDF»</strong> لحفظ الكتيب ومشاركته في واتساب وتيليجرام، أو اطبعه مباشرة على ورق <strong>A4</strong>.
+      </div>
+
+      <div id="bookletStatus" class="feedback" role="status" aria-live="polite"></div>
+
+      <div class="form-actions">
+        <button id="cancelBookletBtn" class="btn btn-secondary" type="button">إلغاء</button>
+        <button id="confirmBookletPrintBtn" class="btn" type="button">طباعة / حفظ كتيب PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- حاوية الطباعة وتصدير PDF (تظهر فقط أثناء الطباعة) -->
+  <div id="printSheetRoot" aria-hidden="true"></div>
+
+  <script src="/firebase-config.js"></script>
+  <script type="module" src="/archive-app.js"></script>
+</body>
+</html>
+```[cite: 4]
+
+---
+
+بهذا اكتملت **الدفعة 4** بالكامل. ارفع ملفاتها الستة (`archive-utils.js`، `archive-forms.js`، `archive-detail.js`، `archive-app.js`، `styles.css`، `index.html`) واختبر:
+1. خيار **«أسر الشهداء»** داخل قائمة «أدوات» وعرض المجموعات العائلية والانتقال السريع بين أفراد الأسرة[cite: 4, 18].
+2. ظهور **«بوابة استكمال النواقص الموجهة»** داخل صفحة تفاصيل الشهيد عند وجود نقص وفتح نموذج التصحيح موجّهاً إلى ذلك النقص[cite: 18, 19].
+
+متى ما اختبرتها واعتمدتها، أخبرني لننتقل إلى **الدفعة 5 (الطباعة الجماعية لمجموعة مختارة + دعم العمل دون اتصال والبحث السريع عبر PWA)**.
