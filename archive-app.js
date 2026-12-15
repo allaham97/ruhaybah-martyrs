@@ -13,6 +13,7 @@ import {
   martyrTitle,
   getHumanitarianRoleLabel,
   isDetentionVictim,
+  getFamilyRelatives,
   normalizeArabic,
   canonicalBattleKey,
   getBattleDisplayMap,
@@ -1028,7 +1029,7 @@ loadMoreBtn.addEventListener("click", () => {
   renderMartyrs();
 });
 
-/* === 10. نافذة تفاصيل الشهيد و«استشهدوا معه» والذكريات === */
+/* === 10. نافذة تفاصيل الشهيد والعائلة و«استشهدوا معه» والذكريات === */
 async function fetchMartyrTributes(martyrId) {
   try {
     const snap = await get(ref(db, `martyr_tributes/${martyrId}`));
@@ -1072,6 +1073,38 @@ function renderTributesInDetail(martyrId, list) {
       `;
     })
     .join("");
+}
+
+function buildFamilyRelativesHtml(item) {
+  const relatives = getFamilyRelatives(item, allMartyrs);
+  if (!relatives.length) return "";
+
+  const cards = relatives
+    .map(({ martyr, relationLabel }) => {
+      const thumbSrc = martyr.thumbUrl || martyr.photoUrl || martyr.thumb || martyr.photo || "";
+      const avatarHtml = thumbSrc
+        ? `<img class="family-avatar" src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(martyr.fullName)}" loading="lazy" decoding="async" />`
+        : `<span class="family-avatar-fallback" aria-hidden="true">🕊️</span>`;
+      const yr = extractYear(martyr.martyrdomDate);
+      return `
+        <button type="button" class="family-member-btn" data-family-id="${escapeHtml(martyr.id)}">
+          ${avatarHtml}
+          <span class="family-member-info">
+            <span class="family-member-rel">${escapeHtml(relationLabel)}</span>
+            <span class="family-member-name">${escapeHtml(martyr.fullName)}</span>
+            ${yr ? `<span class="family-member-year">الاستشهاد: ${escapeHtml(yr)}</span>` : ""}
+          </span>
+        </button>
+      `;
+    })
+    .join("");
+
+  return `
+    <section class="family-section" aria-label="من شهداء العائلة أيضاً">
+      <div class="family-head">من شهداء العائلة أيضاً (${relatives.length})</div>
+      <div class="family-grid">${cards}</div>
+    </section>
+  `;
 }
 
 function buildMartyredWithHtml(item) {
@@ -1145,6 +1178,7 @@ function openDetailModal(item, updateUrl = true) {
   const waHref = `https://wa.me/?text=${encodeURIComponent(waMessage)}`;
   const fbHref = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(directUrl)}`;
 
+  const familyHtml = buildFamilyRelativesHtml(item);
   const comradesHtml = buildMartyredWithHtml(item);
 
   detailContent.innerHTML = `
@@ -1164,6 +1198,7 @@ function openDetailModal(item, updateUrl = true) {
     </div>
     ${item.story ? `<div class="detail-story">${escapeHtml(item.story)}</div>` : ""}
 
+    ${familyHtml}
     ${comradesHtml}
 
     <div class="detail-action-groups">
@@ -1243,11 +1278,12 @@ function openDetailModal(item, updateUrl = true) {
     </section>
   `;
 
-  detailContent.querySelectorAll("[data-comrade-id]").forEach((btn) => {
+  detailContent.querySelectorAll("[data-family-id], [data-comrade-id]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const comrade = allMartyrs.find((m) => m.id === btn.dataset.comradeId);
-      if (comrade) {
-        openDetailModal(comrade, true);
+      const targetId = btn.dataset.familyId || btn.dataset.comradeId;
+      const target = allMartyrs.find((m) => m.id === targetId);
+      if (target) {
+        openDetailModal(target, true);
         detailModal.querySelector(".modal-box")?.scrollTo({ top: 0, behavior: "smooth" });
       }
     });
