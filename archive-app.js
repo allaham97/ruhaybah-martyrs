@@ -3,22 +3,17 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import {
-  PLACEHOLDER_FLAG_SVG,
+  placeholderFlagSvg,
   escapeHtml,
-  isFemale,
   martyrTitle,
   isDetentionVictim,
   isNativeMartyredOutside,
-  getFamilyRelatives,
   buildMartyrFamilies,
   getMissingFields,
-  hasMissingInfo,
+  hasMissingField,
   canonicalBattleKey,
   getBattleDisplayMap,
   extractYear,
-  extractMonthDay,
-  getTodayMonthDay,
-  formatMonthDayAr,
   calculateAgeAtMartyrdom,
   formatMartyrsCountAr,
   buildDirectUrl,
@@ -26,10 +21,10 @@ import {
 } from "/archive-utils.js";
 import { initArchiveForms } from "/archive-forms.js";
 import { initArchiveDetail } from "/archive-detail.js";
-import { initCardStudio } from "/canvas-qr-utils.js";
+import { initCardStudio } from "/studio-export.js";
 import { initPrintAndBooklet } from "/print-booklet.js";
 
-const firebaseConfig = window.RUHAYBAH_FIREBASE_CONFIG || {};
+const firebaseConfig = window.FIREBASE_CONFIG || {};
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
@@ -40,6 +35,36 @@ const VIEW_MODE_KEY = "ruhaybah_view_mode";
 const CARD_DENSITY_KEY = "ruhaybah_card_density";
 const DETAIL_LAYOUT_KEY = "ruhaybah_detail_layout";
 const OFFLINE_CACHE_KEY = "ruhaybah_martyrs_offline_v5";
+
+const ARABIC_MONTHS = [
+  "كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران",
+  "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"
+];
+
+function getTodayArabicLabel() {
+  const now = new Date();
+  return `${now.getDate()} ${ARABIC_MONTHS[now.getMonth()]}`;
+}
+
+function extractMonthDay(dateStr) {
+  const match = String(dateStr || "").match(/(\d{1,2})[-/](\d{1,2})$/);
+  if (!match) return "";
+  return `${String(Number(match[1])).padStart(2, "0")}-${String(Number(match[2])).padStart(2, "0")}`;
+}
+
+function getTodayMonthDay() {
+  const now = new Date();
+  return `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+function formatMonthDayAr(md) {
+  const parts = String(md || "").split("-");
+  if (parts.length !== 2) return md || "";
+  const mIdx = Number(parts[0]) - 1;
+  const day = Number(parts[1]);
+  if (mIdx < 0 || mIdx > 11 || !day) return md;
+  return `${day} ${ARABIC_MONTHS[mIdx]}`;
+}
 
 const martyrsContainer = document.getElementById("martyrsContainer");
 const searchInput = document.getElementById("searchInput");
@@ -446,17 +471,6 @@ function updateGroupCardButton() {
   }
 }
 
-function toggleSelectMartyr(id, forceState) {
-  if (!id) return;
-  const nextState = typeof forceState === "boolean" ? forceState : !selectedMartyrIds.has(id);
-  if (nextState) {
-    selectedMartyrIds.add(id);
-  } else {
-    selectedMartyrIds.delete(id);
-  }
-  updateGroupCardButton();
-}
-
 async function fetchFullPhoto(item) {
   if (!item) return "";
   if (item.photoUrl) return item.photoUrl;
@@ -468,7 +482,7 @@ async function fetchFullPhoto(item) {
   if (!item.hasPhoto) return item.thumbUrl || item.thumb || "";
   if (pendingPhotoFetches.has(item.id)) return pendingPhotoFetches.get(item.id);
 
-  const promise = get(ref(db, `martyrs_photos/${item.id}`))
+  const promise = get(ref(db, `martyr_photos/${item.id}`))
     .then((snap) => {
       const val = snap.val();
       const fullSrc = typeof val === "string" ? val : (val && val.photo) || item.thumbUrl || item.thumb || "";
@@ -620,6 +634,11 @@ function renderTimeline(list) {
   });
 }
 
+function getCurrentOtdMatches() {
+  const todayMd = getTodayMonthDay();
+  return allMartyrs.filter((m) => extractMonthDay(m.martyrdomDate) === todayMd);
+}
+
 function renderOnThisDay(list) {
   const todayMd = getTodayMonthDay();
   const matches = list.filter((m) => extractMonthDay(m.martyrdomDate) === todayMd);
@@ -691,7 +710,7 @@ function renderMemorySpotlight(list) {
   const thumbSrc = picked.thumbUrl || picked.photoUrl || picked.thumb || picked.photo || "";
   const thumbHtml = thumbSrc
     ? `<img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(picked.fullName)}" loading="lazy" decoding="async" />`
-    : `<div class="photo-placeholder-flag">${PLACEHOLDER_FLAG_SVG}</div>`;
+    : `<div class="photo-placeholder-flag">${placeholderFlagSvg}</div>`;
 
   const yr = extractYear(picked.martyrdomDate);
   const metaParts = [];
@@ -730,7 +749,7 @@ function renderMemorySpotlight(list) {
 }
 
 function updateNeedsHelpCounter(list) {
-  const count = list.filter((m) => hasMissingInfo(m)).length;
+  const count = list.filter((m) => hasMissingField(m, "any")).length;
   needsHelpCount.textContent = count;
   needsHelpBtn.classList.toggle("active", needsCompletionOnly);
   needsHelpBtn.setAttribute("aria-pressed", needsCompletionOnly ? "true" : "false");
@@ -965,7 +984,7 @@ function renderMartyrs() {
         const isGuest = item.category === "guest";
         const mediaHtml = thumbSrc
           ? `<img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(item.fullName)}" loading="lazy" decoding="async" />`
-          : `<div class="wall-tile-placeholder"><div class="photo-placeholder-flag">${PLACEHOLDER_FLAG_SVG}</div></div>`;
+          : `<div class="wall-tile-placeholder"><div class="photo-placeholder-flag">${placeholderFlagSvg}</div></div>`;
 
         return `
           <article class="wall-tile" data-id="${escapeHtml(item.id)}" tabindex="0" role="button" aria-label="${escapeHtml(item.fullName)}">
@@ -990,7 +1009,7 @@ function renderMartyrs() {
         const thumbSrc = item.thumbUrl || item.photoUrl || item.thumb || item.photo || "";
         const photoHtml = thumbSrc
           ? `<img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(item.fullName)}" loading="lazy" decoding="async" />`
-          : `<div class="photo-placeholder-flag">${PLACEHOLDER_FLAG_SVG}</div><span>لا توجد صورة مرفقة</span>`;
+          : `<div class="photo-placeholder-flag">${placeholderFlagSvg}</div><span>لا توجد صورة مرفقة</span>`;
 
         const missingTagsHtml = needsCompletionOnly
           ? getMissingFields(item)
@@ -1240,8 +1259,8 @@ function renderFamiliesIndexModal(filterText = "") {
   const allFamilies = buildMartyrFamilies(allMartyrs);
   const filtered = allFamilies.filter((fam) => {
     if (!q) return true;
-    if (String(fam.familyLabel || "").toLowerCase().includes(q)) return true;
-    return fam.members.some((m) => String(m.martyr.fullName || "").toLowerCase().includes(q));
+    if (String(fam.title || "").toLowerCase().includes(q)) return true;
+    return fam.members.some((member) => String(member.fullName || "").toLowerCase().includes(q));
   });
 
   if (!filtered.length) {
@@ -1252,7 +1271,7 @@ function renderFamiliesIndexModal(filterText = "") {
   familiesIndexList.innerHTML = filtered
     .map((fam) => {
       const yrs = fam.members
-        .map((m) => Number(extractYear(m.martyr.martyrdomDate)))
+        .map((member) => Number(extractYear(member.martyrdomDate)))
         .filter((n) => !Number.isNaN(n) && n > 0);
       const yrText = yrs.length
         ? (Math.min(...yrs) === Math.max(...yrs)
@@ -1261,9 +1280,9 @@ function renderFamiliesIndexModal(filterText = "") {
         : "";
 
       const chipsHtml = fam.members
-        .map((m) => {
-          const yr = extractYear(m.martyr.martyrdomDate);
-          return `<button type="button" class="comrade-chip" data-fam-martyr-id="${escapeHtml(m.martyr.id)}">${escapeHtml(m.martyr.fullName)}${yr ? ` <span>(${escapeHtml(yr)})</span>` : ""}</button>`;
+        .map((member) => {
+          const yr = extractYear(member.martyrdomDate);
+          return `<button type="button" class="comrade-chip" data-fam-martyr-id="${escapeHtml(member.id)}">${escapeHtml(member.fullName)}${yr ? ` <span>(${escapeHtml(yr)})</span>` : ""}</button>`;
         })
         .join("");
 
@@ -1271,7 +1290,7 @@ function renderFamiliesIndexModal(filterText = "") {
         <article class="family-group-card">
           <div class="family-group-head">
             <div>
-              <div class="family-group-title">${escapeHtml(fam.familyLabel)}</div>
+              <div class="family-group-title">${escapeHtml(fam.title)}</div>
               <div class="family-group-meta">${fam.members.length} شهداء من الأسرة${yrText ? ` • ${escapeHtml(yrText)}` : ""}</div>
             </div>
             <span class="pill-count">${fam.members.length}</span>
@@ -1330,25 +1349,19 @@ let studioApi = null;
 let printBookletApi = null;
 
 formsApi = initArchiveForms({
-  db,
-  ref,
-  get,
   getAllMartyrs: () => allMartyrs,
-  openDetailById: (id) => {
-    const found = allMartyrs.find((m) => m.id === id);
-    if (found) detailApi.openDetailModal(found);
-  },
+  getSelectedCategory: () => selectedCategory,
+  openDetailModal: (item, updateUrl = true) => detailApi.openDetailModal(item, updateUrl),
   updateBodyScrollLock
 });
 
 studioApi = initCardStudio({
+  extractYear,
+  formatMartyrsCountAr,
+  buildDirectUrl,
   fetchFullPhoto,
-  fetchMartyrTributes: (id) => detailApi.fetchMartyrTributes(id),
-  getOnThisDayItems: () => {
-    const todayMd = getTodayMonthDay();
-    return allMartyrs.filter((m) => extractMonthDay(m.martyrdomDate) === todayMd);
-  },
-  getSelectedMartyrs,
+  getTodayArabicLabel,
+  getCurrentOtdMatches,
   getCurrentFilteredMartyrs: () => currentFilteredList,
   getFilterState: () => ({
     selectedYear: yearFilter.value,
@@ -1405,12 +1418,64 @@ detailApi = initArchiveDetail({
 if (groupCardBtn) {
   groupCardBtn.addEventListener("click", () => {
     setPopoverOpen("");
-    studioApi.openCardStudio({ mode: "group" });
+    const { selectedYear, selectedBattle } = getFilterStateForGroupCard();
+    const filtered = currentFilteredList;
+    if ((!selectedYear && !selectedBattle) || !filtered.length) return;
+
+    let title = "";
+    let kicker = "توثيق جماعي — أرشيف شهداء مدينة الرحيبة";
+    let slug = "شهداء-الرحيبة";
+
+    if (selectedBattle && selectedYear) {
+      title = `شهداء ${selectedBattle} (${selectedYear})`;
+      kicker = `معركة ${selectedBattle} • سنة ${selectedYear}`;
+      slug = `شهداء-${selectedBattle}-${selectedYear}`.replace(/\s+/g, "-");
+    } else if (selectedBattle) {
+      title = `شهداء ${selectedBattle}`;
+      kicker = "سجل شهداء المعارك والجبهات";
+      slug = `معركة-${selectedBattle}`.replace(/\s+/g, "-");
+    } else {
+      title = `شهداء سنة ${selectedYear}`;
+      kicker = `السجل السنوي — عام ${selectedYear}`;
+      slug = `شهداء-سنة-${selectedYear}`;
+    }
+
+    studioApi.openCardStudio({
+      mode: "group",
+      modalTitle: `بطاقة ${title}`,
+      kicker,
+      title,
+      subtitle: `إجمالي الموثّقين في هذه القائمة: ${formatMartyrsCountAr(filtered.length)}`,
+      items: filtered,
+      fileSlug: slug,
+      qrUrl: window.location.origin,
+      prayer: "المجد والخلود لشهداء مدينة الرحيبة ومن ارتقى على ثراها"
+    });
   });
 }
 
+function getFilterStateForGroupCard() {
+  return {
+    selectedYear: yearFilter.value,
+    selectedBattle: battleFilter.value
+  };
+}
+
 otdGenerateCardBtn.addEventListener("click", () => {
-  studioApi.openCardStudio({ mode: "on_this_day" });
+  const matches = getCurrentOtdMatches();
+  if (!matches.length) return;
+  const todayLabel = getTodayArabicLabel();
+  studioApi.openCardStudio({
+    mode: "otd",
+    modalTitle: `بطاقة ذكرى يوم ${todayLabel}`,
+    kicker: `في مثل هذا اليوم — ${todayLabel}`,
+    title: "ذكرى استشهاد كوكبة من شهداء الرحيبة",
+    subtitle: `إجمالي الذكرى اليوم: ${formatMartyrsCountAr(matches.length)}`,
+    items: matches,
+    fileSlug: `ذكرى-${todayLabel.replace(/\s+/g, "-")}`,
+    qrUrl: window.location.origin,
+    prayer: "رحم الله شهداءنا الأبرار وأسكنهم فسيح جناته"
+  });
 });
 
 document.addEventListener("keydown", (e) => {
@@ -1424,7 +1489,7 @@ document.addEventListener("keydown", (e) => {
       openPop.classList.remove("open");
       return;
     }
-    if (studioApi.isStudioOpen()) studioApi.closeCardStudio();
+    if (studioApi.isCardStudioOpen()) studioApi.closeCardStudio();
     else if (formsApi.isTributeOpen()) formsApi.closeTributeModal();
     else if (formsApi.isCorrectionOpen()) formsApi.closeCorrectionModal();
     else if (detailApi.isDetailOpen()) detailApi.closeDetailModal();
