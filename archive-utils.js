@@ -24,6 +24,11 @@ export const FAMILY_RELATIONSHIPS = [
   { value: "relative", label: "من العائلة / قريب", inverse: "relative" }
 ];
 
+const NON_NAME_WORDS = new Set([
+  "الشهيد", "الشهيدة", "ابو", "ابا", "ابي", "ام", "ابن", "بنت", "بن",
+  "المرحوم", "المرحومه", "الحاج", "الشيخ", "الدكتور", "الاستاذ"
+]);
+
 export const placeholderFlagSvg = `
   <div class="photo-placeholder-flag" aria-hidden="true">
     <svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg">
@@ -137,7 +142,6 @@ export function getFamilyRelatives(item, allMartyrs) {
   const results = [];
   const addedIds = new Set();
 
-  // 1. الروابط المباشرة المسجلة في سجل الشهيد الحالي
   const directLinks = normalizeFamilyLinks(item.familyLinks);
   directLinks.forEach((lnk) => {
     if (lnk.martyrId === item.id || addedIds.has(lnk.martyrId)) return;
@@ -150,7 +154,6 @@ export function getFamilyRelatives(item, allMartyrs) {
     });
   });
 
-  // 2. الروابط العكسية المسجلة في سجلات الأقارب الآخرين تجاه هذا الشهيد
   allMartyrs.forEach((other) => {
     if (!other || other.id === item.id || addedIds.has(other.id)) return;
     const otherLinks = normalizeFamilyLinks(other.familyLinks);
@@ -182,6 +185,96 @@ export function normalizeArabic(text) {
     .replace(/\s+/g, " ")
     .trim()
     .toLowerCase();
+}
+
+function extractPatronymicChain(fullName) {
+  const norm = normalizeArabic(fullName || "");
+  if (!norm) return { first: "", chain: [], chainKey: "" };
+
+  const tokens = norm
+    .split(" ")
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 2 && !NON_NAME_WORDS.has(t));
+
+  if (tokens.length < 2) {
+    return { first: tokens[0] || "", chain: [], chainKey: "" };
+  }
+
+  return {
+    first: tokens[0],
+    chain: tokens.slice(1),
+    chainKey: tokens.slice(1).join(" ")
+  };
+}
+
+export function findLikelySiblings(item, allMartyrs) {
+  if (!item || !item.id || !Array.isArray(allMartyrs) || allMartyrs.length < 2) {
+    return [];
+  }
+
+  const base = extractPatronymicChain(item.fullName);
+  if (base.chain.length < 2 || !base.chainKey) return [];
+
+  const existingRelIds = new Set(
+    getFamilyRelatives(item, allMartyrs).map((r) => r.martyr && r.martyr.id).filter(Boolean)
+  );
+
+  const baseTown = normalizeArabic(item.originTown || "الرحيبة");
+  const baseYear = extractYear(item.martyrdomDate);
+  const suggestions = [];
+
+  allMartyrs.forEach((other) => {
+    if (!other || !other.id || other.id === item.id || existingRelIds.has(other.id)) return;
+
+    const cand = extractPatronymicChain(other.fullName);
+    if (cand.chain.length < 2 || !cand.chainKey) return;
+
+    if (base.first && cand.first && base.first === cand.first && base.chainKey === cand.chainKey) {
+      return;
+    }
+
+    let score = 0;
+    const reasons = [];
+
+    if (base.chainKey === cand.chainKey) {
+      score += base.chain.length >= 3 ? 75 : 55;
+      const chainDisplay = String(other.fullName || "")
+        .trim()
+        .split(/\s+/)
+        .slice(1)
+        .join(" ");
+      reasons.push(chainDisplay ? `تطابق سلسلة النسب (${chainDisplay})` : "تطابق سلسلة النسب");
+    } else if (base.chain[0] === cand.chain[0] && base.chain.length >= 2 && cand.chain.length >= 2) {
+      score += 32;
+      reasons.push("اشتراك في اسم الأب");
+    }
+
+    if (score === 0) return;
+
+    const otherTown = normalizeArabic(other.originTown || "الرحيبة");
+    if (baseTown && otherTown && baseTown === otherTown) {
+      score += 12;
+    }
+
+    const otherYear = extractYear(other.martyrdomDate);
+    if (baseYear && otherYear && baseYear === otherYear) {
+      score += 10;
+      reasons.push(`نفس العام (${baseYear})`);
+    }
+
+    if (score >= 55) {
+      suggestions.push({
+        martyr: other,
+        score,
+        confidence: score >= 75 ? "high" : "medium",
+        reason: reasons.join(" • ")
+      });
+    }
+  });
+
+  return suggestions
+    .sort((a, b) => b.score - a.score || String(a.martyr.fullName || "").localeCompare(String(b.martyr.fullName || ""), "ar"))
+    .slice(0, 6);
 }
 
 export function canonicalBattleKey(raw) {
