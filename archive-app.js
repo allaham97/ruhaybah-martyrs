@@ -6,6 +6,7 @@ import { initStudioAndExport } from "/studio-export.js";
 import { initArchiveDetail } from "/archive-detail.js";
 import {
   CORE_BATTLES,
+  MISSING_FIELD_OPTIONS,
   placeholderFlagSvg,
   escapeHtml,
   isFemale,
@@ -22,6 +23,8 @@ import {
   isMissingPhoto,
   isMissingStory,
   needsCompletion,
+  getMissingFields,
+  hasMissingField,
   formatMartyrsCountAr,
   truncateText,
   getTodayArabicLabel,
@@ -132,6 +135,7 @@ const WALL_PAGE_SIZE = 48;
 let allMartyrs = [];
 let selectedCategory = "all";
 let needsCompletionOnly = false;
+let missingFieldKey = "any";
 let viewMode = "cards";
 try {
   const savedView = localStorage.getItem("ruhaybah_view_mode");
@@ -155,6 +159,8 @@ const searchInput = document.getElementById("searchInput");
 const roleFilter = document.getElementById("roleFilter");
 const yearFilter = document.getElementById("yearFilter");
 const battleFilter = document.getElementById("battleFilter");
+const missingOnlyToggle = document.getElementById("missingOnlyToggle");
+const missingFieldFilter = document.getElementById("missingFieldFilter");
 const sortFilter = document.getElementById("sortFilter");
 const resultsCountText = document.getElementById("resultsCountText");
 const resetFiltersBtn = document.getElementById("resetFiltersBtn");
@@ -181,6 +187,7 @@ const memorySpotlight = document.getElementById("memorySpotlight");
 const needsHelpBtn = document.getElementById("needsHelpBtn");
 const needsHelpCount = document.getElementById("needsHelpCount");
 const incompleteBanner = document.getElementById("incompleteBanner");
+const incompleteBannerText = document.getElementById("incompleteBannerText");
 const openBattlesIndexBtn = document.getElementById("openBattlesIndexBtn");
 const battlesIndexCount = document.getElementById("battlesIndexCount");
 const statBattlesCard = document.getElementById("statBattlesCard");
@@ -269,6 +276,21 @@ document.addEventListener("click", (e) => {
     document.getElementById("editMenuTriggerBtn")?.setAttribute("aria-expanded", "false");
   }
 });
+
+function syncMissingUi() {
+  if (missingOnlyToggle) missingOnlyToggle.checked = needsCompletionOnly;
+  if (missingFieldFilter) missingFieldFilter.value = missingFieldKey;
+  needsHelpBtn.classList.toggle("active", needsCompletionOnly);
+  needsHelpBtn.setAttribute("aria-pressed", needsCompletionOnly ? "true" : "false");
+  incompleteBanner.classList.toggle("visible", needsCompletionOnly);
+
+  if (incompleteBannerText && needsCompletionOnly) {
+    const opt = MISSING_FIELD_OPTIONS.find((o) => o.value === missingFieldKey);
+    const label = opt ? opt.label : "أي نقص";
+    incompleteBannerText.innerHTML =
+      `تعرض هذه القائمة السجلات المطابقة لـ <strong>«${escapeHtml(label)}»</strong>. إذا كنت تملك صورة أو معلومة موثقة، اضغط على بطاقة الشهيد ثم اختر <strong>«تصحيح معلومة / إضافة صورة»</strong>.`;
+  }
+}
 
 function syncActiveFiltersBadge() {
   if (!activeFiltersBadge) return;
@@ -606,12 +628,11 @@ function renderBattlesIndex() {
       const picked = btn.dataset.battlePick;
       selectedCategory = "all";
       needsCompletionOnly = false;
+      missingFieldKey = "any";
       categoryButtons.forEach((b) => b.classList.toggle("active", b.dataset.category === "all"));
       guestBanner.classList.remove("visible");
       renderDetainedBanner(allMartyrs);
-      needsHelpBtn.classList.remove("active");
-      needsHelpBtn.setAttribute("aria-pressed", "false");
-      incompleteBanner.classList.remove("visible");
+      syncMissingUi();
 
       yearFilter.value = "";
       battleFilter.value = picked;
@@ -658,13 +679,31 @@ battlesSearchInput.addEventListener("input", renderBattlesIndex);
 
 needsHelpBtn.addEventListener("click", () => {
   needsCompletionOnly = !needsCompletionOnly;
-  needsHelpBtn.classList.toggle("active", needsCompletionOnly);
-  needsHelpBtn.setAttribute("aria-pressed", needsCompletionOnly ? "true" : "false");
-  incompleteBanner.classList.toggle("visible", needsCompletionOnly);
+  if (needsCompletionOnly) missingFieldKey = "any";
+  syncMissingUi();
   visibleLimit = getDefaultPageSize();
   setToolbarPopover("");
   renderMartyrs();
 });
+
+if (missingOnlyToggle) {
+  missingOnlyToggle.addEventListener("change", () => {
+    needsCompletionOnly = missingOnlyToggle.checked;
+    syncMissingUi();
+    visibleLimit = getDefaultPageSize();
+    renderMartyrs();
+  });
+}
+
+if (missingFieldFilter) {
+  missingFieldFilter.addEventListener("change", () => {
+    missingFieldKey = missingFieldFilter.value || "any";
+    needsCompletionOnly = true;
+    syncMissingUi();
+    visibleLimit = getDefaultPageSize();
+    renderMartyrs();
+  });
+}
 
 /* === 8. الإحصائيات والشريط الزمني وفي مثل هذا اليوم === */
 function updateStats(approvedMartyrs) {
@@ -857,7 +896,7 @@ function renderMartyrs() {
       (selectedRole === "female" ? isFemale(item) : item.humanitarianRole === selectedRole);
     const matchesYear = !selectedYear || extractYear(item.martyrdomDate) === selectedYear;
     const matchesBattle = !selectedBattleKey || canonicalBattleKey(item.battle) === selectedBattleKey;
-    const matchesIncomplete = !needsCompletionOnly || needsCompletion(item);
+    const matchesIncomplete = !needsCompletionOnly || hasMissingField(item, missingFieldKey);
 
     if (!matchesCat || !matchesRole || !matchesYear || !matchesBattle || !matchesIncomplete) return false;
     if (!qNorm) return true;
@@ -972,10 +1011,9 @@ function renderMartyrs() {
           : "";
 
         const missingBadges = needsCompletionOnly
-          ? [
-              isMissingPhoto(item) ? `<span class="missing-tag">بحاجة لصورة</span>` : "",
-              isMissingStory(item) ? `<span class="missing-tag">بحاجة لسيرة</span>` : ""
-            ].join("")
+          ? getMissingFields(item)
+              .map((m) => `<span class="missing-tag">${escapeHtml(m.label)}</span>`)
+              .join("")
           : "";
 
         const placeLabel = isDetentionVictim(item) ? "المعتقل / الفرع" : "المكان";
@@ -1114,13 +1152,12 @@ resetFiltersBtn.addEventListener("click", () => {
   sortFilter.value = "created_desc";
   selectedCategory = "all";
   needsCompletionOnly = false;
+  missingFieldKey = "any";
   visibleLimit = getDefaultPageSize();
   categoryButtons.forEach((b) => b.classList.toggle("active", b.dataset.category === "all"));
   guestBanner.classList.remove("visible");
   renderDetainedBanner(allMartyrs);
-  needsHelpBtn.classList.remove("active");
-  needsHelpBtn.setAttribute("aria-pressed", "false");
-  incompleteBanner.classList.remove("visible");
+  syncMissingUi();
   setToolbarPopover("");
   renderTimeline(allMartyrs);
   renderMartyrs();
