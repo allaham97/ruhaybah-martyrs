@@ -209,7 +209,8 @@ export function initPrintAndBooklet({
 
     await triggerPrintDocument(markup, `وثيقة-${titleLabel}-${item.fullName || "الرحيبة"}`);
   }
-let bookletMode = "detailed";
+
+  let bookletMode = "detailed";
   let bookletSourceList = [];
 
   function resolveSourceList() {
@@ -521,5 +522,3 @@ let bookletMode = "detailed";
     closeBookletModal
   };
 }
-
-
