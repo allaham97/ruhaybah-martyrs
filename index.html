@@ -240,7 +240,7 @@
       <a class="btn-primary" href="https://survey.arruhaybah.com/martyr" target="_blank" rel="noopener noreferrer">
         الانتقال إلى استبيان التوثيق الرسمي
       </a>
-      <button class="btn-secondary" id="copyBtn" type="button" onclick="copySurveyLink()">
+      <button class="btn-secondary" id="copyBtn" type="button">
         نسخ رابط الاستبيان
       </button>
     </div>
@@ -254,18 +254,6 @@
     </footer>
   </main>
 
-  <script>
-    function copySurveyLink() {
-      const url = "https://survey.arruhaybah.com/martyr";
-      const btn = document.getElementById("copyBtn");
-      navigator.clipboard.writeText(url).then(() => {
-        btn.textContent = "تم نسخ الرابط بنجاح ✓";
-        setTimeout(() => {
-          btn.textContent = "نسخ رابط الاستبيان";
-        }, 2500);
-      });
-    }
-  </script>
-
+  <script src="copy-link.js" defer></script>
 </body>
 </html>
