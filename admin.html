@@ -159,6 +159,15 @@
           <option value="battle">نقص المعركة أو الجبهة</option>
           <option value="originTown">نقص البلدة الأصلية (للضيوف)</option>
         </select>
+        <select id="adminAuditFilter" aria-label="فلتر حالة التدقيق">
+          <option value="">كل حالات التدقيق</option>
+          <option value="none">بدون حالة تدقيق</option>
+          <option value="verified_final">مدقّق نهائياً</option>
+          <option value="verified_family">مؤكد من الأهل</option>
+          <option value="needs_date">بحاجة لمراجعة تاريخ</option>
+          <option value="needs_photo">بانتظار صورة أوضح</option>
+          <option value="needs_info">بحاجة لاستكمال بيانات</option>
+        </select>
       </div>
     </div>
 
@@ -220,7 +229,7 @@
             </select>
           </div>
 
-          <div class="form-group full">
+          <div class="form-group">
             <label for="edHumanitarianRole">الفئة الإنسانية</label>
             <select id="edHumanitarianRole">
               <option value="">غير محدد</option>
@@ -229,6 +238,18 @@
               <option value="medical">كادر طبي وإسعافي</option>
               <option value="media">إعلامي وموثق</option>
               <option value="fighter">ثائر ومقاتل</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="edAuditStatus">حالة التدقيق الإداري</label>
+            <select id="edAuditStatus">
+              <option value="">بدون حالة</option>
+              <option value="verified_final">مدقّق نهائياً</option>
+              <option value="verified_family">مؤكد من الأهل</option>
+              <option value="needs_date">بحاجة لمراجعة تاريخ</option>
+              <option value="needs_photo">بانتظار صورة أوضح</option>
+              <option value="needs_info">بحاجة لاستكمال بيانات</option>
             </select>
           </div>
 
@@ -341,6 +362,21 @@
           <button id="saveEditorBtn" class="btn" type="submit">حفظ</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- نافذة المقارنة السريعة للتكرار المحتمل -->
+  <div id="compareModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+    <div class="modal-box modal-studio">
+      <div class="modal-header">
+        <h3 id="compareModalTitle">مقارنة سريعة: الطلب المعلق مقابل السجل المعتمد</h3>
+        <button id="closeCompareModalBtn" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
+      </div>
+      <div id="compareModalBody"></div>
+      <div class="modal-actions">
+        <button id="cancelCompareBtn" class="btn btn-secondary" type="button">إغلاق</button>
+        <button id="confirmMergeFromCompareBtn" class="btn btn-merge" type="button">دمج الطلب داخل السجل المعتمد</button>
+      </div>
     </div>
   </div>
 
