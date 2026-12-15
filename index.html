@@ -133,6 +133,7 @@
         <button class="cat-btn active" type="button" data-category="all">جميع الشهداء</button>
         <button class="cat-btn" type="button" data-category="native">أبناء مدينة الرحيبة</button>
         <button class="cat-btn" type="button" data-category="guest">شهداء ارتقوا على ثرى الرحيبة</button>
+        <button class="cat-btn" type="button" data-category="detained">شهداء المعتقلات (<span id="detainedTabCount">0</span>)</button>
       </nav>
 
       <div class="toolbar-icon-actions">
@@ -154,6 +155,18 @@
           </button>
 
           <div id="filtersPopover" class="toolbar-popover" role="region" aria-label="خيارات الفلترة والترتيب">
+            <div class="popover-field">
+              <label for="roleFilter">الفئة الإنسانية</label>
+              <select id="roleFilter" aria-label="فلتر الفئة الإنسانية">
+                <option value="">كل الفئات</option>
+                <option value="civilian">مدنيون</option>
+                <option value="child">أطفال</option>
+                <option value="female">نساء</option>
+                <option value="medical">كوادر طبية وإسعافية</option>
+                <option value="media">إعلاميون وموثقون</option>
+                <option value="fighter">ثوار ومقاتلون</option>
+              </select>
+            </div>
             <div class="popover-field">
               <label for="yearFilter">السنة</label>
               <select id="yearFilter" aria-label="فلتر السنة">
@@ -238,6 +251,8 @@
       وفاءً لمن امتزجت دماؤهم بتراب مدينة الرحيبة دفاعاً عنها ومؤازرةً لأهلها، يوثق هذا القسم أسماء وسير الشهداء من أبناء المدن والبلدات السورية الذين ارتقوا على أرضها.
     </div>
 
+    <section id="detainedBanner" class="detained-banner" aria-label="ملف ضحايا المعتقلات والتعذيب"></section>
+
     <div id="incompleteBanner" class="incomplete-banner">
       <strong>ساهم معنا في استكمال الأرشيف:</strong> هذه السجلات تنقصها صورة أو نبذة عن سيرة الشهيد. إذا كنت تملك صورة أو معلومة موثقة، اضغط على بطاقة الشهيد ثم اختر <strong>«تصحيح معلومة / إضافة صورة»</strong>.
     </div>
@@ -246,7 +261,7 @@
       <input
         id="searchInput"
         type="search"
-        placeholder="ابحث بالاسم، اللقب، المعركة، أو المكان..."
+        placeholder="ابحث بالاسم، اللقب، المعركة، السجن، أو المكان..."
       />
     </section>
 
@@ -373,6 +388,18 @@
             </select>
           </div>
 
+          <div class="form-group full">
+            <label for="humanitarianRole">الفئة الإنسانية (اختياري)</label>
+            <select id="humanitarianRole" name="humanitarianRole">
+              <option value="">غير محدد</option>
+              <option value="civilian">مدني</option>
+              <option value="child">طفل</option>
+              <option value="medical">كادر طبي وإسعافي</option>
+              <option value="media">إعلامي وموثق</option>
+              <option value="fighter">ثائر ومقاتل</option>
+            </select>
+          </div>
+
           <div id="originTownGroup" class="form-group full" style="display:none;">
             <label for="originTown">المدينة أو البلدة الأصلية للشهيد *</label>
             <input id="originTown" name="originTown" type="text" placeholder="مثال: جيرود، الضمير، دوما، دمشق، حمص..." />
@@ -400,6 +427,12 @@
             <label for="martyrdomDate">تاريخ الاستشهاد *</label>
             <input id="martyrdomDate" name="martyrdomDate" type="text" required placeholder="مثال: 2016-12-11 أو 2016" />
             <span class="field-hint">اكتب التاريخ يدوياً بصيغة سنة-شهر-يوم أو السنة فقط</span>
+          </div>
+
+          <div id="detentionDateGroup" class="form-group full" style="display:none;">
+            <label for="detentionDate">تاريخ أو سنة الاعتقال (اختياري)</label>
+            <input id="detentionDate" name="detentionDate" type="text" placeholder="مثال: 2013-04-10 أو 2013" />
+            <span class="field-hint">يُستخدم لتوثيق مدة الاعتقال قبل الاستشهاد أو التبليغ عن الوفاة</span>
           </div>
 
           <div class="form-group">
