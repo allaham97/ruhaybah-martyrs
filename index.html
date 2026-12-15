@@ -37,8 +37,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- ملف التنسيقات الرئيسي وملف تنسيقات الطباعة وكتيب PDF -->
-  <link rel="stylesheet" href="/styles.css" />
+  <!-- ملفات التنسيق المقسّمة من الجذر وملف الطباعة -->
+  <link rel="stylesheet" href="/tokens-base.css" />
+  <link rel="stylesheet" href="/layout-chrome.css" />
+  <link rel="stylesheet" href="/components-modals.css" />
+  <link rel="stylesheet" href="/responsive.css" />
   <link rel="stylesheet" href="/print.css" media="print" />
 
   <!-- تطبيق حجم الخط المحفوظ من ملف خارجي متوافق مع CSP الصارم -->
@@ -255,6 +258,11 @@
               <button id="layoutStoryFirstBtn" class="view-toggle-btn" type="button" aria-pressed="false">السيرة أولاً</button>
             </div>
 
+            <button id="openFamiliesIndexBtn" class="popover-action-btn" type="button">
+              <span>أسر الشهداء</span>
+              <span id="familiesIndexCount" class="pill-count">0</span>
+            </button>
+
             <button id="openBattlesIndexBtn" class="popover-action-btn" type="button">
               <span>فهرس المعارك</span>
               <span id="battlesIndexCount" class="pill-count">0</span>
@@ -356,6 +364,20 @@
         <span class="phone-ltr">+963 933 116 322</span>
       </a>
     </footer>
+  </div>
+
+  <!-- نافذة أسر الشهداء المجمّعة -->
+  <div id="familiesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="familiesModalTitle">
+    <div class="modal-box modal-studio">
+      <div class="modal-header">
+        <h2 id="familiesModalTitle">أسر الشهداء (عرض مجمّع)</h2>
+        <button id="closeFamiliesModalBtn" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="battles-search-wrap">
+        <input id="familiesSearchInput" type="search" placeholder="ابحث باسم العائلة أو أحد أفرادها..." />
+      </div>
+      <div id="familiesIndexList" class="families-grid"></div>
+    </div>
   </div>
 
   <!-- نافذة إرشاد التثبيت على الآيفون (iOS Safari) -->
