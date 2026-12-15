@@ -28,6 +28,7 @@ const MAINTENANCE_ALLOWED_EXACT = new Set([
   "/firebase-config.js",
   "/archive-utils.js",
   "/canvas-qr-utils.js",
+  "/copy-link.js",
   "/sw.js",
   "/manifest.webmanifest",
   "/robots.txt"
@@ -75,112 +76,198 @@ function buildMaintenanceHtml() {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>أرشيف شهداء مدينة الرحيبة — إغلاق مؤقت للتدقيق</title>
+  <title>استبيان توثيق شهداء مدينة الرحيبة الرسمي</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg-main: #0c100c;
+      --card-bg: #151b15;
+      --gold: #c9a654;
+      --gold-light: #e0c376;
+      --gold-dim: rgba(201, 166, 84, 0.28);
+      --gold-bg: rgba(201, 166, 84, 0.08);
+      --text-main: #eceee9;
+      --text-muted: #a6afa5;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif;
-      background: #0c120f;
-      color: #f2f7f3;
+      font-family: 'Cairo', Tahoma, Arial, sans-serif;
+      background-color: var(--bg-main);
+      background-image: radial-gradient(circle at top center, #1b241b 0%, var(--bg-main) 65%);
+      color: var(--text-main);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    .flag-bar { width: 100%; height: 6px; display: flex; flex-direction: column; }
-    .flag-bar span { flex: 1; display: block; }
-    .g { background: #007a3d; }
-    .w { background: #f5f7f5; }
-    .b { background: #141414; }
-    main {
-      flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px;
+      padding: 20px 14px;
+      line-height: 1.8;
     }
     .card {
       width: 100%;
-      max-width: 560px;
-      background: #131c17;
-      border: 1px solid rgba(200, 157, 66, 0.45);
-      border-radius: 16px;
-      padding: 36px 26px;
+      max-width: 520px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--gold-dim);
+      border-radius: 22px;
+      padding: 36px 26px 28px;
       text-align: center;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
-    .flag-icon {
-      width: 74px;
-      height: 50px;
-      margin: 0 auto 18px;
-      border-radius: 7px;
+    .flag {
+      width: 82px;
+      height: 52px;
+      margin: 0 auto 22px;
+      border-radius: 8px;
       overflow: hidden;
-      border: 1px solid rgba(200, 157, 66, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
     }
-    .flag-icon svg { width: 100%; height: 100%; display: block; }
+    .flag-green { flex: 1; background: #007a3d; }
+    .flag-white {
+      flex: 1;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 0 8px;
+    }
+    .flag-black { flex: 1; background: #000000; }
+    .star { color: #ce1126; font-size: 11px; line-height: 1; }
     .badge {
       display: inline-block;
-      background: rgba(200, 157, 66, 0.14);
-      border: 1px solid rgba(200, 157, 66, 0.45);
-      color: #e4c173;
-      font-size: 0.86rem;
+      padding: 6px 18px;
+      border-radius: 50px;
+      border: 1px solid var(--gold-dim);
+      background: var(--gold-bg);
+      color: var(--gold-light);
+      font-size: 0.88rem;
       font-weight: 700;
-      padding: 4px 14px;
-      border-radius: 999px;
-      margin-bottom: 14px;
+      margin-bottom: 18px;
     }
     h1 {
-      font-family: "Amiri", serif;
-      font-size: 1.95rem;
-      color: #c89d42;
-      margin-bottom: 14px;
-      line-height: 1.35;
+      color: var(--gold);
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.45;
+      margin-bottom: 18px;
     }
-    p {
-      color: #dce6df;
-      font-size: 1.04rem;
-      line-height: 1.85;
+    .lead {
+      font-size: 1rem;
+      color: var(--text-main);
       margin-bottom: 22px;
     }
-    .note {
-      font-size: 0.88rem;
-      color: #9eb0a5;
-      padding-top: 14px;
-      border-top: 1px solid #25362c;
+    .details {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(201, 166, 84, 0.18);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 24px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .detail-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.94rem;
+      color: var(--text-main);
+    }
+    .detail-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 2px; }
+    .highlight { color: var(--gold-light); font-weight: 700; }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .btn-primary {
+      display: block;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold) 0%, #b08d3c 100%);
+      color: #0e120e;
+      font-size: 1.02rem;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 18px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid var(--gold-dim);
+      color: var(--gold-light);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .prayer {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+    .footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 16px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    @media (max-width: 480px) {
+      .card { padding: 28px 18px 22px; }
+      h1 { font-size: 1.42rem; }
+      .lead { font-size: 0.95rem; }
     }
   </style>
 </head>
 <body>
-  <div class="flag-bar" aria-hidden="true">
-    <span class="g"></span>
-    <span class="w"></span>
-    <span class="b"></span>
-  </div>
-  <main>
-    <section class="card">
-      <div class="flag-icon" aria-hidden="true">
-        <svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg">
-          <rect width="90" height="20" y="0" fill="#007a3d" />
-          <rect width="90" height="20" y="20" fill="#f5f7f5" />
-          <rect width="90" height="20" y="40" fill="#141414" />
-          <g fill="#c9302c">
-            <polygon points="22,23.5 23.53,27.9 28.18,27.99 24.47,30.8 25.82,35.26 22,32.6 18.18,35.26 19.53,30.8 15.82,27.99 20.47,27.9" />
-            <polygon points="45,23.5 46.53,27.9 51.18,27.99 47.47,30.8 48.82,35.26 45,32.6 41.18,35.26 42.53,30.8 38.82,27.99 43.47,27.9" />
-            <polygon points="68,23.5 69.53,27.9 74.18,27.99 70.47,30.8 71.82,35.26 68,32.6 64.18,35.26 65.53,30.8 61.82,27.99 66.47,27.9" />
-          </g>
-        </svg>
+  <main class="card">
+    <div class="flag" aria-label="العلم السوري">
+      <div class="flag-green"></div>
+      <div class="flag-white">
+        <span class="star">★</span>
+        <span class="star">★</span>
+        <span class="star">★</span>
       </div>
-      <div class="badge">إغلاق مؤقت للتدقيق</div>
-      <h1>أرشيف شهداء مدينة الرحيبة</h1>
-      <p>
-        حرصاً منا على تقديم معلومات دقيقة وموثوقة تليق بتضحيات الشهداء وتحفظ أمانة التوثيق، تم إغلاق الموقع بشكل مؤقت لإجراء مراجعة شاملة وتدقيق للبيانات، وسوف يُعاد فتحه مرة أخرى فور الانتهاء إن شاء الله.
-      </p>
-      <div class="note">نشكركم على تفهمكم وتعاونكم — أرشيف شهداء مدينة الرحيبة</div>
-    </section>
+      <div class="flag-black"></div>
+    </div>
+    <div class="badge">نقلاً عن مجلس مدينة الرحيبة</div>
+    <h1>استبيان توثيق شهداء مدينة الرحيبة الرسمي</h1>
+    <p class="lead">
+      يُعلن مجلس مدينة الرحيبة عن إطلاق الاستبيان الرسمي لتوثيق أسماء شهداء المدينة وظروف استشهادهم، حفظاً لذاكرة مدينتهم وتاريخها. نرجو من كلّ أسرةٍ تعبئة بيانات شهيدها بدقّة، ومشاركة الإعلان مع كلّ أسرةٍ لم يصلها الخبر.
+    </p>
+    <div class="details">
+      <div class="detail-item">
+        <span class="detail-icon">🗓️</span>
+        <div>التسجيل متاحٌ حتى تاريخ <span class="highlight">31 ديسمبر</span>.</div>
+      </div>
+      <div class="detail-item">
+        <span class="detail-icon">🤝</span>
+        <div>في حال واجهتم أيّ صعوبةٍ في التعبئة، يمكنكم الاستعانة <span class="highlight">بمختار الحي</span>.</div>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn-primary" href="https://survey.arruhaybah.com/martyr" target="_blank" rel="noopener noreferrer">
+        الانتقال إلى استبيان التوثيق الرسمي
+      </a>
+      <button class="btn-secondary" id="copyBtn" type="button">
+        نسخ رابط الاستبيان
+      </button>
+    </div>
+    <p class="prayer">
+      رحم الله شهداءَنا وتقبّلهم عنده، وجزاكم الله خيراً على تعاونكم.
+    </p>
+    <footer class="footer">
+      نُشر للفائدة والتعميم — أرشيف شهداء مدينة الرحيبة
+    </footer>
   </main>
+  <script src="/copy-link.js" defer></script>
 </body>
 </html>`;
 }
