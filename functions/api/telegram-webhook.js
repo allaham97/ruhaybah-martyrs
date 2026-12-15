@@ -5,7 +5,7 @@ import {
   sendSubscriberNotification
 } from "../_shared.js";
 
-const SUBSCRIBER_TTL_SECONDS = 60 * 60 * 24 * 90; // 90 يوماً
+const SUBSCRIBER_TTL_SECONDS = 60 * 60 * 24 * 90;
 
 async function tgApi(env, method, payload) {
   const token = env.TELEGRAM_BOT_TOKEN;
@@ -32,17 +32,8 @@ function parseSubscriberStartPayload(rawPayload) {
   const match = clean.match(/^([nct])_([A-Za-z0-9_-]{4,120})$/);
   if (!match) return null;
 
-  const prefixMap = {
-    n: "new_martyr",
-    c: "correction",
-    t: "tribute"
-  };
-
-  return {
-    key: clean,
-    type: prefixMap[match[1]],
-    recordId: match[2]
-  };
+  const prefixMap = { n: "new_martyr", c: "correction", t: "tribute" };
+  return { key: clean, type: prefixMap[match[1]], recordId: match[2] };
 }
 
 async function handleSubscriberStart(env, msg, startParam, originUrl) {
@@ -105,9 +96,7 @@ async function deleteR2Photos(env, record) {
   for (const key of keys) {
     try {
       await env.PHOTOS_BUCKET.delete(key);
-    } catch {
-      // تجاهل فشل الحذف الثانوي
-    }
+    } catch {}
   }
 }
 
@@ -123,10 +112,12 @@ async function approvePendingMartyr(env, id) {
   const publicRecord = {
     category: pending.category === "guest" ? "guest" : "native",
     gender: pending.gender === "female" ? "female" : "male",
+    humanitarianRole: pending.humanitarianRole || "",
     originTown: pending.originTown || "الرحيبة",
     fullName: pending.fullName || "",
     nickname: pending.nickname || "",
     birthDate: pending.birthDate || "",
+    detentionDate: pending.detentionDate || "",
     martyrdomDate: pending.martyrdomDate || "",
     martyrdomPlace: pending.martyrdomPlace || "",
     battle: pending.battle || "",
@@ -184,7 +175,6 @@ async function resolveCorrection(env, id) {
   const corr = await fbRequest(env, `correction_requests/${id}`, "GET");
   if (!corr) return { ok: false, notFound: true };
 
-  // توحيد السلوك مع لوحة الإدارة: إزالة الطلب بعد الإنجاز حتى لا يبقى ظاهراً في اللوحة
   await fbRequest(env, "", "PATCH", {
     [`correction_requests/${id}`]: null,
     [`pending_photos/corr_${id}`]: null
@@ -336,6 +326,7 @@ async function sendPendingList(env, chatId, originUrl) {
       "<b>⏳ طلب توثيق معلّق</b>",
       `<b>الاسم:</b> ${escapeHtml(item.fullName || "-")}`,
       item.nickname ? `<b>اللقب:</b> ${escapeHtml(item.nickname)}` : "",
+      item.detentionDate ? `<b>تاريخ الاعتقال:</b> ${escapeHtml(item.detentionDate)}` : "",
       `<b>تاريخ الاستشهاد:</b> ${escapeHtml(item.martyrdomDate || "-")}`,
       `<b>المكان:</b> ${escapeHtml(item.martyrdomPlace || "-")}`,
       item.battle ? `<b>المعركة:</b> ${escapeHtml(item.battle)}` : "",
@@ -823,7 +814,6 @@ export async function onRequest(context) {
     return jsonResponse({ ok: false, error: "Method not allowed" }, 405);
   }
 
-  // Fail-Closed: رفض الطلب إذا لم يكن TELEGRAM_WEBHOOK_SECRET مضبوطاً في الخادم
   const expectedSecret = String(env.TELEGRAM_WEBHOOK_SECRET || "").trim();
   if (!expectedSecret) {
     return jsonResponse({ ok: false, error: "Webhook secret is not configured" }, 503);
