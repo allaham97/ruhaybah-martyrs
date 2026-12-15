@@ -21,7 +21,7 @@ import {
 } from "/archive-utils.js";
 import { initArchiveForms } from "/archive-forms.js";
 import { initArchiveDetail } from "/archive-detail.js";
-import { initCardStudio } from "/studio-export.js";
+import { initStudioAndExport } from "/studio-export.js";
 import { initPrintAndBooklet } from "/print-booklet.js";
 
 const firebaseConfig = window.FIREBASE_CONFIG || {};
@@ -1355,7 +1355,7 @@ formsApi = initArchiveForms({
   updateBodyScrollLock
 });
 
-studioApi = initCardStudio({
+studioApi = initStudioAndExport({
   extractYear,
   formatMartyrsCountAr,
   buildDirectUrl,
@@ -1415,6 +1415,13 @@ detailApi = initArchiveDetail({
   updateBodyScrollLock
 });
 
+function getFilterStateForGroupCard() {
+  return {
+    selectedYear: yearFilter.value,
+    selectedBattle: battleFilter.value
+  };
+}
+
 if (groupCardBtn) {
   groupCardBtn.addEventListener("click", () => {
     setPopoverOpen("");
@@ -1454,13 +1461,6 @@ if (groupCardBtn) {
   });
 }
 
-function getFilterStateForGroupCard() {
-  return {
-    selectedYear: yearFilter.value,
-    selectedBattle: battleFilter.value
-  };
-}
-
 otdGenerateCardBtn.addEventListener("click", () => {
   const matches = getCurrentOtdMatches();
   if (!matches.length) return;
@@ -1489,7 +1489,8 @@ document.addEventListener("keydown", (e) => {
       openPop.classList.remove("open");
       return;
     }
-    if (studioApi.isCardStudioOpen()) studioApi.closeCardStudio();
+    const cardStudioModal = document.getElementById("cardStudioModal");
+    if (cardStudioModal && cardStudioModal.classList.contains("active")) studioApi.closeCardStudio();
     else if (formsApi.isTributeOpen()) formsApi.closeTributeModal();
     else if (formsApi.isCorrectionOpen()) formsApi.closeCorrectionModal();
     else if (detailApi.isDetailOpen()) detailApi.closeDetailModal();
