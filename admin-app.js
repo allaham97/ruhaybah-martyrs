@@ -31,8 +31,17 @@ import {
   hasMissingField,
   calculateArchiveCompletionStats,
   buildMissingReportText,
-  debounce
+  debounce,
+  activateFocusTrap
 } from "/archive-utils.js";
+
+const AUDIT_STATUS_MAP = {
+  verified_final: { label: "مدقّق نهائياً", cls: "badge-audit-ok" },
+  verified_family: { label: "مؤكد من الأهل", cls: "badge-audit-family" },
+  needs_date: { label: "بحاجة لمراجعة تاريخ", cls: "badge-audit-pending" },
+  needs_photo: { label: "بانتظار صورة أوضح", cls: "badge-audit-pending" },
+  needs_info: { label: "بحاجة لاستكمال بيانات", cls: "badge-audit-pending" }
+};
 
 const loginError = document.getElementById("loginError");
 
@@ -89,8 +98,15 @@ const subApprovedTributesCount = document.getElementById("subApprovedTributesCou
 const adminSearchInput = document.getElementById("adminSearchInput");
 const adminCategoryFilter = document.getElementById("adminCategoryFilter");
 const adminMissingFilter = document.getElementById("adminMissingFilter");
+const adminAuditFilter = document.getElementById("adminAuditFilter");
 const recordsContainer = document.getElementById("recordsContainer");
 const statusToast = document.getElementById("statusToast");
+
+const compareModal = document.getElementById("compareModal");
+const closeCompareModalBtn = document.getElementById("closeCompareModalBtn");
+const cancelCompareBtn = document.getElementById("cancelCompareBtn");
+const compareModalBody = document.getElementById("compareModalBody");
+const confirmMergeFromCompareBtn = document.getElementById("confirmMergeFromCompareBtn");
 
 let activeTab = "pending";
 let tributesSubTab = "pending";
@@ -106,6 +122,10 @@ let unsubPendingTributes = null;
 let unsubApprovedTributes = null;
 let unsubApproved = null;
 let toastTimer = null;
+
+let comparePendingRecord = null;
+let compareApprovedRecord = null;
+let releaseCompareTrap = null;
 
 function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
@@ -340,9 +360,100 @@ const editorApi = initAdminEditor({
   showToast
 });
 
+/* === نافذة المقارنة السريعة للتكرار المحتمل === */
+function openCompareModal(pendingRec, approvedRec) {
+  if (!compareModal || !compareModalBody || !pendingRec || !approvedRec) return;
+  comparePendingRecord = pendingRec;
+  compareApprovedRecord = approvedRec;
+
+  const pPhoto = pendingRec.thumbUrl || pendingRec.photoUrl || pendingRec.thumb || pendingRec.photo || "";
+  const aPhoto = approvedRec.thumbUrl || approvedRec.photoUrl || approvedRec.thumb || approvedRec.photo || "";
+
+  const rows = [
+    ["الاسم الثلاثي", pendingRec.fullName || "-", approvedRec.fullName || "-"],
+    ["الكنية / اللقب", pendingRec.nickname || "-", approvedRec.nickname || "-"],
+    ["التصنيف / البلدة", `${pendingRec.category === "guest" ? `ضيف (${pendingRec.originTown || "-"})` : "أبناء الرحيبة"}`, `${approvedRec.category === "guest" ? `ضيف (${approvedRec.originTown || "-"})` : "أبناء الرحيبة"}`],
+    ["تاريخ الميلاد", pendingRec.birthDate || "-", approvedRec.birthDate || "-"],
+    ["تاريخ الاستشهاد", pendingRec.martyrdomDate || "-", approvedRec.martyrdomDate || "-"],
+    ["المكان / المعتقل", pendingRec.martyrdomPlace || "-", approvedRec.martyrdomPlace || "-"],
+    ["المعركة", pendingRec.battle || "-", approvedRec.battle || "-"],
+    ["السبب", pendingRec.cause || "-", approvedRec.cause || "-"],
+    ["السيرة / القصة", pendingRec.story || "لا توجد قصة", approvedRec.story || "لا توجد قصة"]
+  ];
+
+  compareModalBody.innerHTML = `
+    <div class="compare-photos-row">
+      <div class="compare-photo-card">
+        <strong>الطلب المعلق الجديد</strong>
+        ${pPhoto ? `<img src="${escapeHtml(pPhoto)}" alt="صورة الطلب المعلق" />` : '<div class="field-hint">بدون صورة</div>'}
+      </div>
+      <div class="compare-photo-card">
+        <strong>السجل المعتمد الحالي</strong>
+        ${aPhoto ? `<img src="${escapeHtml(aPhoto)}" alt="صورة السجل المعتمد" />` : '<div class="field-hint">بدون صورة</div>'}
+      </div>
+    </div>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>الحقل</th>
+          <th>الطلب المعلق</th>
+          <th>السجل المعتمد</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows
+          .map(([label, pVal, aVal]) => {
+            const isDiff = String(pVal).trim() !== String(aVal).trim();
+            return `
+              <tr class="${isDiff ? "compare-diff" : ""}">
+                <td class="field-col">${escapeHtml(label)}</td>
+                <td>${escapeHtml(pVal)}</td>
+                <td>${escapeHtml(aVal)}</td>
+              </tr>
+            `;
+          })
+          .join("")}
+      </tbody>
+    </table>
+  `;
+
+  compareModal.classList.add("active");
+  document.body.style.overflow = "hidden";
+  if (releaseCompareTrap) releaseCompareTrap();
+  releaseCompareTrap = activateFocusTrap(compareModal);
+}
+
+function closeCompareModal() {
+  if (!compareModal) return;
+  compareModal.classList.remove("active");
+  if (releaseCompareTrap) { releaseCompareTrap(); releaseCompareTrap = null; }
+  document.body.style.overflow = "";
+  comparePendingRecord = null;
+  compareApprovedRecord = null;
+}
+
+if (closeCompareModalBtn) closeCompareModalBtn.addEventListener("click", closeCompareModal);
+if (cancelCompareBtn) cancelCompareBtn.addEventListener("click", closeCompareModal);
+if (compareModal) {
+  compareModal.addEventListener("click", (e) => {
+    if (e.target === compareModal) closeCompareModal();
+  });
+}
+if (confirmMergeFromCompareBtn) {
+  confirmMergeFromCompareBtn.addEventListener("click", async () => {
+    if (!comparePendingRecord || !compareApprovedRecord) return;
+    const pId = comparePendingRecord.id;
+    const aId = compareApprovedRecord.id;
+    closeCompareModal();
+    const mergeBtn = recordsContainer.querySelector(`button[data-action="merge"][data-id="${pId}"][data-dup-id="${aId}"]`);
+    if (mergeBtn) mergeBtn.click();
+  });
+}
+
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
-    if (battlesManager.isBattlesModalOpen()) battlesManager.closeBattlesManager();
+    if (compareModal && compareModal.classList.contains("active")) closeCompareModal();
+    else if (battlesManager.isBattlesModalOpen()) battlesManager.closeBattlesManager();
     else if (statsInfographic.isStatsModalOpen()) statsInfographic.closeStatsCardModal();
     else if (editorApi.isEditorOpen()) editorApi.closeEditor();
   }
@@ -921,6 +1032,7 @@ function renderRecords() {
   const qNorm = normalizeArabic(adminSearchInput.value);
   const catFilter = adminCategoryFilter.value;
   const missingFilter = adminMissingFilter ? adminMissingFilter.value : "";
+  const auditFilter = adminAuditFilter ? adminAuditFilter.value : "";
 
   const filtered = sourceList.filter((item) => {
     const cat = item.category || "native";
@@ -932,6 +1044,10 @@ function renderRecords() {
     if (missingFilter && !hasMissingField(item, missingFilter)) {
       return false;
     }
+
+    const st = String(item.auditStatus || "").trim();
+    if (auditFilter === "none" && st) return false;
+    if (auditFilter && auditFilter !== "none" && st !== auditFilter) return false;
 
     if (!qNorm) return true;
 
@@ -965,6 +1081,11 @@ function renderRecords() {
       const roleLabel = getHumanitarianRoleLabel(item.humanitarianRole, item.gender);
       const roleTag = roleLabel ? `<span class="badge-tag badge-r2">${escapeHtml(roleLabel)}</span>` : "";
       const detainedTag = isDetentionVictim(item) ? `<span class="badge-tag badge-warn">شهيد معتقل</span>` : "";
+
+      const auditInfo = AUDIT_STATUS_MAP[item.auditStatus] || null;
+      const auditTag = auditInfo
+        ? `<span class="badge-tag ${auditInfo.cls}">تدقيق: ${escapeHtml(auditInfo.label)}</span>`
+        : "";
 
       const r2Tag = item.photoUrl ? `<span class="badge-tag badge-r2">صورة R2</span>` : "";
       const tgTag = activeTab === "pending" && item.notifyMethod === "telegram"
@@ -1003,10 +1124,29 @@ function renderRecords() {
           ? `<button class="btn btn-approve btn-sm" data-action="approve" data-id="${escapeHtml(item.id)}">قبول ونشر</button>`
           : "";
 
+      const compareBtn =
+        activeTab === "pending" && dupMatch
+          ? `<button class="btn btn-secondary btn-sm" data-action="compare" data-id="${escapeHtml(item.id)}" data-dup-id="${escapeHtml(dupMatch.id)}">مقارنة سريعة</button>`
+          : "";
+
       const mergeBtn =
         activeTab === "pending" && dupMatch
           ? `<button class="btn btn-merge btn-sm" data-action="merge" data-id="${escapeHtml(item.id)}" data-dup-id="${escapeHtml(dupMatch.id)}">دمج التكرار</button>`
           : "";
+
+      const curAudit = item.auditStatus || "";
+      const quickAuditSelectHtml = activeTab === "approved"
+        ? `
+          <select class="quick-audit-select" data-quick-audit-id="${escapeHtml(item.id)}" aria-label="تحديث حالة التدقيق">
+            <option value="" ${curAudit === "" ? "selected" : ""}>حالة التدقيق: بدون</option>
+            <option value="verified_final" ${curAudit === "verified_final" ? "selected" : ""}>مدقّق نهائياً</option>
+            <option value="verified_family" ${curAudit === "verified_family" ? "selected" : ""}>مؤكد من الأهل</option>
+            <option value="needs_date" ${curAudit === "needs_date" ? "selected" : ""}>بحاجة لمراجعة تاريخ</option>
+            <option value="needs_photo" ${curAudit === "needs_photo" ? "selected" : ""}>بانتظار صورة أوضح</option>
+            <option value="needs_info" ${curAudit === "needs_info" ? "selected" : ""}>بحاجة لاستكمال بيانات</option>
+          </select>
+        `
+        : "";
 
       return `
         <article class="record-card">
@@ -1014,7 +1154,7 @@ function renderRecords() {
 
           <div class="record-info">
             ${dupHtml}
-            <div class="badge-row">${catTag}${roleTag}${detainedTag}${r2Tag}${tgTag}${missingTags}</div>
+            <div class="badge-row">${catTag}${roleTag}${detainedTag}${auditTag}${r2Tag}${tgTag}${missingTags}</div>
             <h3>${escapeHtml(item.fullName || "بدون اسم")} ${item.nickname ? `(${escapeHtml(item.nickname)})` : ""}</h3>
             <div class="record-meta-grid">
               <span>الجنس: <strong>${item.gender === "female" ? "أنثى" : "ذكر"}</strong></span>
@@ -1032,8 +1172,10 @@ function renderRecords() {
 
           <div class="record-actions">
             ${approveBtn}
+            ${compareBtn}
             ${mergeBtn}
             ${contactBtnsHtml}
+            ${quickAuditSelectHtml}
             <button class="btn btn-edit btn-sm" data-action="edit" data-id="${escapeHtml(item.id)}">تعديل</button>
             <button class="btn btn-delete btn-sm" data-action="delete" data-id="${escapeHtml(item.id)}">حذف</button>
           </div>
@@ -1042,6 +1184,24 @@ function renderRecords() {
     })
     .join("");
 
+  recordsContainer.querySelectorAll("select[data-quick-audit-id]").forEach((sel) => {
+    sel.addEventListener("change", async () => {
+      const mId = sel.dataset.quickAuditId;
+      const newStatus = sel.value;
+      sel.disabled = true;
+      try {
+        await update(ref(db, `martyrs/${mId}`), {
+          auditStatus: newStatus,
+          updatedAt: Date.now()
+        });
+        showToast("تم تحديث حالة التدقيق للسجل.");
+      } catch (err) {
+        showToast("تعذر تحديث حالة التدقيق: " + (err.message || ""), true);
+        sel.disabled = false;
+      }
+    });
+  });
+
   recordsContainer.querySelectorAll("button[data-action]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const id = btn.dataset.id;
@@ -1049,6 +1209,17 @@ function renderRecords() {
       const currentList = activeTab === "pending" ? pendingList : approvedList;
       const record = currentList.find((r) => r.id === id);
       if (!record) return;
+
+      if (action === "compare") {
+        const dupId = btn.dataset.dupId;
+        const existing = approvedList.find((r) => r.id === dupId);
+        if (!existing) {
+          showToast("لم يعثر على السجل المعتمد للمقارنة.", true);
+          return;
+        }
+        openCompareModal(record, existing);
+        return;
+      }
 
       if (action === "edit") {
         editorApi.openEditor(activeTab === "pending" ? "edit_pending" : "edit_approved", record);
@@ -1105,6 +1276,7 @@ function renderRecords() {
             category: record.category || existing.category || "native",
             gender: record.gender || existing.gender || "male",
             humanitarianRole: pick(record.humanitarianRole, existing.humanitarianRole),
+            auditStatus: pick(record.auditStatus, existing.auditStatus),
             originTown: (record.category || existing.category) === "guest"
               ? pick(record.originTown, existing.originTown)
               : "الرحيبة",
@@ -1191,6 +1363,7 @@ function renderRecords() {
             ...cleanPublicData,
             gender: cleanPublicData.gender === "female" ? "female" : "male",
             humanitarianRole: cleanPublicData.humanitarianRole || "",
+            auditStatus: cleanPublicData.auditStatus || "",
             detentionDate: cleanPublicData.detentionDate || "",
             status: "approved",
             approvedAt: now
@@ -1294,6 +1467,7 @@ function setActiveTab(tab) {
   const hideFilters = tab === "corrections" || tab === "tributes";
   adminCategoryFilter.style.display = hideFilters ? "none" : "block";
   if (adminMissingFilter) adminMissingFilter.style.display = hideFilters ? "none" : "block";
+  if (adminAuditFilter) adminAuditFilter.style.display = hideFilters ? "none" : "block";
   renderCompletionPanel();
   renderRecords();
 }
@@ -1325,6 +1499,9 @@ if (adminMissingFilter) {
     renderCompletionPanel();
     renderRecords();
   });
+}
+if (adminAuditFilter) {
+  adminAuditFilter.addEventListener("change", renderRecords);
 }
 
 /* === الاشتراك اللحظي مع Firebase === */
