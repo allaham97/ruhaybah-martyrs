@@ -1,0 +1,62 @@
+:root {
+  --bg-main: #0c120f;
+  --bg-card: #131c17;
+  --bg-input: #19241e;
+  --border: #25362c;
+  --text-main: #f2f7f3;
+  --text-muted: #adc0b6;
+  --accent: #c89d42;
+  --accent-hover: #d8af56;
+  --flag-green: #007a3d;
+  --flag-white: #f5f7f5;
+  --flag-black: #121212;
+  --flag-red: #c9302c;
+  --guest-badge-bg: rgba(60, 163, 107, 0.16);
+  --guest-badge-border: rgba(60, 163, 107, 0.45);
+  --guest-badge-text: #7be0a7;
+  --danger: #d9534f;
+  --success: #3ca36b;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+html[data-font-scale="md"] {
+  font-size: 18px;
+}
+
+html[data-font-scale="lg"] {
+  font-size: 20px;
+}
+
+body {
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  font-weight: 500;
+  background: var(--bg-main);
+  color: var(--text-main);
+  line-height: 1.72;
+  min-height: 100vh;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
