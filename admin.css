@@ -306,6 +306,111 @@ input:focus, select:focus, textarea:focus {
   color: var(--text-muted);
 }
 
+/* === الدفعة 1: مؤشر اكتمال الأرشيف، فلتر النواقص، وفحص الجودة === */
+.completion-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.completion-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.completion-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.completion-rate-pill {
+  background: rgba(60, 163, 107, 0.16);
+  border: 1px solid rgba(60, 163, 107, 0.45);
+  color: #8ee5b4;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.completion-bar-track {
+  width: 100%;
+  height: 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.completion-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--flag-green), var(--accent));
+  transition: width 0.3s ease;
+}
+
+.completion-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.completion-chip-btn {
+  background: var(--bg-input);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+
+.completion-chip-btn:hover,
+.completion-chip-btn.active {
+  border-color: var(--accent);
+  color: #f4d68c;
+  background: rgba(200, 157, 66, 0.14);
+}
+
+.quality-audit-box {
+  display: none;
+  margin-bottom: 14px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-text);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 0.85rem;
+}
+
+.quality-audit-box.visible {
+  display: block;
+}
+
+.quality-audit-box strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.quality-audit-box ul {
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
 .toolbar {
   display: flex;
   justify-content: space-between;
@@ -341,11 +446,11 @@ input:focus, select:focus, textarea:focus {
 
 .admin-filters {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 1.8fr 1fr 1.15fr;
   gap: 10px;
   flex: 1;
   min-width: 260px;
-  max-width: 480px;
+  max-width: 650px;
 }
 
 .status-toast {
@@ -512,6 +617,12 @@ input:focus, select:focus, textarea:focus {
   background: rgba(217, 83, 79, 0.18);
   border-color: rgba(217, 83, 79, 0.48);
   color: #f6a4a1;
+}
+
+.badge-missing {
+  background: rgba(217, 83, 79, 0.14);
+  border-color: rgba(217, 83, 79, 0.42);
+  color: #f5a6a3;
 }
 
 .record-actions {
