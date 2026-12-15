@@ -113,6 +113,23 @@
       </div>
     </section>
 
+    <section id="completionPanel" class="completion-panel" aria-label="مؤشر اكتمال الأرشيف">
+      <div class="completion-head">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="completion-title">مؤشر اكتمال الأرشيف المعتمد</span>
+          <span id="completionRatePill" class="completion-rate-pill">0%</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="copyMissingReportBtn" class="btn btn-secondary btn-sm" type="button">نسخ ملخص النواقص</button>
+          <button id="exportMissingReportBtn" class="btn btn-secondary btn-sm" type="button">تصدير تقرير النواقص (TXT)</button>
+        </div>
+      </div>
+      <div class="completion-bar-track" aria-hidden="true">
+        <div id="completionBarFill" class="completion-bar-fill"></div>
+      </div>
+      <div id="completionChips" class="completion-chips"></div>
+    </section>
+
     <div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
 
     <div class="toolbar">
@@ -130,6 +147,17 @@
           <option value="native">أبناء مدينة الرحيبة</option>
           <option value="guest">ارتقوا على ثرى الرحيبة</option>
           <option value="detained">شهداء المعتقلات</option>
+        </select>
+        <select id="adminMissingFilter" aria-label="فلتر النواقص">
+          <option value="">كل السجلات (بدون فلتر نقص)</option>
+          <option value="any">أي نقص (صورة أو سيرة)</option>
+          <option value="photo">نقص صورة</option>
+          <option value="story">نقص سيرة أو قصة</option>
+          <option value="martyrdomDate">نقص تاريخ أو سنة الاستشهاد</option>
+          <option value="birthDate">نقص تاريخ أو سنة الميلاد</option>
+          <option value="place">نقص مكان أو معتقل</option>
+          <option value="battle">نقص المعركة أو الجبهة</option>
+          <option value="originTown">نقص البلدة الأصلية (للضيوف)</option>
         </select>
       </div>
     </div>
@@ -172,6 +200,7 @@
       </div>
 
       <div id="editorRefBanner" class="editor-ref-banner"></div>
+      <div id="editorQualityBox" class="quality-audit-box" role="status" aria-live="polite"></div>
 
       <form id="editorForm" novalidate>
         <div class="form-grid">
@@ -272,7 +301,6 @@
             <textarea id="edStory" rows="5"></textarea>
           </div>
 
-          <!-- قسم ربط عائلات الشهداء والقرابة -->
           <div class="form-group full" style="background:rgba(25,36,30,0.65); border:1px dashed rgba(200,157,66,0.45); border-radius:10px; padding:12px;">
             <label for="edFamilySearchInput">روابط العائلة والقرابة (اختياري)</label>
             <span class="field-hint" style="margin-bottom:6px;">ابحث عن شهيد معتمد لربطه به وتحديد صلة القرابة (ويظهر تلقائياً في صفحة الطرفين)</span>
