@@ -27,6 +27,10 @@ import {
   normalizeDigits,
   normalizeArabic,
   extractYear,
+  getMissingFields,
+  hasMissingField,
+  calculateArchiveCompletionStats,
+  buildMissingReportText,
   debounce
 } from "/archive-utils.js";
 
@@ -70,6 +74,12 @@ const statApproved = document.getElementById("statApproved");
 const statNative = document.getElementById("statNative");
 const statGuest = document.getElementById("statGuest");
 
+const completionRatePill = document.getElementById("completionRatePill");
+const completionBarFill = document.getElementById("completionBarFill");
+const completionChips = document.getElementById("completionChips");
+const copyMissingReportBtn = document.getElementById("copyMissingReportBtn");
+const exportMissingReportBtn = document.getElementById("exportMissingReportBtn");
+
 const tributesSubtabsBar = document.getElementById("tributesSubtabsBar");
 const subPendingTributesBtn = document.getElementById("subPendingTributesBtn");
 const subApprovedTributesBtn = document.getElementById("subApprovedTributesBtn");
@@ -78,6 +88,7 @@ const subApprovedTributesCount = document.getElementById("subApprovedTributesCou
 
 const adminSearchInput = document.getElementById("adminSearchInput");
 const adminCategoryFilter = document.getElementById("adminCategoryFilter");
+const adminMissingFilter = document.getElementById("adminMissingFilter");
 const recordsContainer = document.getElementById("recordsContainer");
 const statusToast = document.getElementById("statusToast");
 
@@ -365,6 +376,67 @@ function findPossibleDuplicate(pendingItem) {
   return null;
 }
 
+/* === مؤشر اكتمال الأرشيف وتقارير النواقص === */
+function renderCompletionPanel() {
+  if (!completionRatePill || !completionBarFill || !completionChips) return;
+  const stats = calculateArchiveCompletionStats(approvedList);
+  completionRatePill.textContent = `${stats.completionRate}% (${stats.completeCount} من ${stats.total} مكتمل)`;
+  completionBarFill.style.width = `${stats.completionRate}%`;
+
+  const currentMissing = adminMissingFilter ? adminMissingFilter.value : "";
+  const items = [
+    { key: "photo", label: `نقص صورة: ${stats.missingPhotoCount}` },
+    { key: "story", label: `نقص سيرة: ${stats.missingStoryCount}` },
+    { key: "martyrdomDate", label: `نقص تاريخ الاستشهاد: ${stats.missingDateCount}` },
+    { key: "birthDate", label: `نقص الميلاد: ${stats.missingBirthCount}` },
+    { key: "place", label: `نقص المكان/المعتقل: ${stats.missingPlaceCount}` },
+    { key: "battle", label: `نقص المعركة: ${stats.missingBattleCount}` },
+    { key: "originTown", label: `نقص البلدة (للضيوف): ${stats.missingOriginCount}` }
+  ];
+
+  completionChips.innerHTML = items
+    .map(
+      (it) =>
+        `<button type="button" class="completion-chip-btn${activeTab === "approved" && currentMissing === it.key ? " active" : ""}" data-missing-chip="${escapeHtml(it.key)}">${escapeHtml(it.label)}</button>`
+    )
+    .join("");
+
+  completionChips.querySelectorAll("[data-missing-chip]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const picked = btn.dataset.missingChip;
+      if (activeTab !== "approved") {
+        setActiveTab("approved");
+      }
+      if (adminMissingFilter) {
+        adminMissingFilter.value = adminMissingFilter.value === picked ? "" : picked;
+      }
+      renderCompletionPanel();
+      renderRecords();
+    });
+  });
+}
+
+if (copyMissingReportBtn) {
+  copyMissingReportBtn.addEventListener("click", async () => {
+    const report = buildMissingReportText(approvedList);
+    try {
+      await navigator.clipboard.writeText(report);
+      showToast("تم نسخ ملخص وتقرير النواقص إلى الحافظة.");
+    } catch {
+      showToast("تعذر النسخ التلقائي، استخدم زر تصدير التقرير (TXT).", true);
+    }
+  });
+}
+
+if (exportMissingReportBtn) {
+  exportMissingReportBtn.addEventListener("click", () => {
+    const report = buildMissingReportText(approvedList);
+    const blob = new Blob(["\uFEFF" + report], { type: "text/plain;charset=utf-8;" });
+    downloadBlob(blob, `ruhaybah-missing-report-${getDateStamp()}.txt`);
+    showToast("تم تصدير تقرير النواقص بنجاح.");
+  });
+}
+
 /* === الإحصائيات والعرض === */
 function updateSummaryStats() {
   pendingCount.textContent = pendingList.length;
@@ -383,6 +455,7 @@ function updateSummaryStats() {
   const guests = approvedList.filter((item) => item.category === "guest").length;
   statGuest.textContent = guests;
   statNative.textContent = approvedList.length - guests;
+  renderCompletionPanel();
 }
 
 function renderPrivateStrip(item) {
@@ -847,6 +920,7 @@ function renderRecords() {
   const sourceList = activeTab === "pending" ? pendingList : approvedList;
   const qNorm = normalizeArabic(adminSearchInput.value);
   const catFilter = adminCategoryFilter.value;
+  const missingFilter = adminMissingFilter ? adminMissingFilter.value : "";
 
   const filtered = sourceList.filter((item) => {
     const cat = item.category || "native";
@@ -854,6 +928,11 @@ function renderRecords() {
       catFilter === "all" ||
       (catFilter === "detained" ? isDetentionVictim(item) : cat === catFilter);
     if (!matchesCat) return false;
+
+    if (missingFilter && !hasMissingField(item, missingFilter)) {
+      return false;
+    }
+
     if (!qNorm) return true;
 
     const searchable = normalizeArabic([
@@ -890,6 +969,12 @@ function renderRecords() {
       const r2Tag = item.photoUrl ? `<span class="badge-tag badge-r2">صورة R2</span>` : "";
       const tgTag = activeTab === "pending" && item.notifyMethod === "telegram"
         ? `<span class="badge-tag badge-tg">إشعار تيليجرام</span>`
+        : "";
+
+      const missingTags = missingFilter
+        ? getMissingFields(item)
+            .map((m) => `<span class="badge-tag badge-missing">${escapeHtml(m.label)}</span>`)
+            .join("")
         : "";
 
       const thumbSrc = item.thumbUrl || item.photoUrl || item.thumb || item.photo || "";
@@ -929,7 +1014,7 @@ function renderRecords() {
 
           <div class="record-info">
             ${dupHtml}
-            <div class="badge-row">${catTag}${roleTag}${detainedTag}${r2Tag}${tgTag}</div>
+            <div class="badge-row">${catTag}${roleTag}${detainedTag}${r2Tag}${tgTag}${missingTags}</div>
             <h3>${escapeHtml(item.fullName || "بدون اسم")} ${item.nickname ? `(${escapeHtml(item.nickname)})` : ""}</h3>
             <div class="record-meta-grid">
               <span>الجنس: <strong>${item.gender === "female" ? "أنثى" : "ذكر"}</strong></span>
@@ -1206,7 +1291,10 @@ function setActiveTab(tab) {
   tributesTabBtn.classList.toggle("active", tab === "tributes");
   approvedTabBtn.classList.toggle("active", tab === "approved");
   tributesSubtabsBar.classList.toggle("visible", tab === "tributes");
-  adminCategoryFilter.style.display = (tab === "corrections" || tab === "tributes") ? "none" : "block";
+  const hideFilters = tab === "corrections" || tab === "tributes";
+  adminCategoryFilter.style.display = hideFilters ? "none" : "block";
+  if (adminMissingFilter) adminMissingFilter.style.display = hideFilters ? "none" : "block";
+  renderCompletionPanel();
   renderRecords();
 }
 
@@ -1232,6 +1320,12 @@ subApprovedTributesBtn.addEventListener("click", () => {
 const debouncedAdminSearch = debounce(renderRecords, 150);
 adminSearchInput.addEventListener("input", debouncedAdminSearch);
 adminCategoryFilter.addEventListener("change", renderRecords);
+if (adminMissingFilter) {
+  adminMissingFilter.addEventListener("change", () => {
+    renderCompletionPanel();
+    renderRecords();
+  });
+}
 
 /* === الاشتراك اللحظي مع Firebase === */
 onAuthStateChanged(auth, (user) => {
