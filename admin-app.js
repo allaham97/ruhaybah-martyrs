@@ -19,6 +19,8 @@ import { initStatsInfographic } from "/admin-infographic.js";
 import { canonicalBattleKey, initBattlesManager } from "/admin-battles.js";
 import {
   escapeHtml,
+  getHumanitarianRoleLabel,
+  isDetentionVictim,
   normalizeDigits,
   normalizeArabic,
   extractYear,
@@ -97,12 +99,15 @@ const saveAndResolveCorrBtn = document.getElementById("saveAndResolveCorrBtn");
 
 const edCategory = document.getElementById("edCategory");
 const edGender = document.getElementById("edGender");
+const edHumanitarianRole = document.getElementById("edHumanitarianRole");
 const edOriginGroup = document.getElementById("edOriginGroup");
 const edOriginTown = document.getElementById("edOriginTown");
 const edFullName = document.getElementById("edFullName");
 const edNickname = document.getElementById("edNickname");
 const edBirthDate = document.getElementById("edBirthDate");
 const edMartyrdomDate = document.getElementById("edMartyrdomDate");
+const edDetentionDateGroup = document.getElementById("edDetentionDateGroup");
+const edDetentionDate = document.getElementById("edDetentionDate");
 const edMartyrdomPlaceLabel = document.getElementById("edMartyrdomPlaceLabel");
 const edMartyrdomPlace = document.getElementById("edMartyrdomPlace");
 const edBattleGroup = document.getElementById("edBattleGroup");
@@ -183,7 +188,6 @@ function showToast(msg, isError = false, actionLinks = null) {
   }, actions.length > 0 ? 12000 : 5000);
 }
 
-/* === تهيئة الوحدات المستقلة (توحيد المعارك + إنفوغرافيك الإحصائيات) === */
 const battlesManager = initBattlesManager({
   getApprovedList: () => approvedList,
   db,
@@ -201,7 +205,6 @@ const statsInfographic = initStatsInfographic({
   downloadBlob
 });
 
-/* === مساعدات التواصل والإشعار عبر واتساب وتيليجرام === */
 function normalizeWhatsappPhone(rawContact) {
   const raw = normalizeDigits(String(rawContact || ""));
   if (!raw) return "";
@@ -329,9 +332,7 @@ async function deleteR2Keys(keys) {
       },
       body: JSON.stringify({ keys: clean })
     });
-  } catch {
-    // فشل حذف ملف قديم في R2 لا يعطل عملية الحفظ
-  }
+  } catch {}
 }
 
 function findPossibleDuplicate(pendingItem) {
@@ -371,6 +372,9 @@ function syncEditorOriginVisibility() {
 
 function syncAdminCauseBehavior() {
   const isDetained = edCause.value === "تحت التعذيب في المعتقل";
+  if (edDetentionDateGroup) {
+    edDetentionDateGroup.style.display = isDetained ? "flex" : "none";
+  }
   if (isDetained) {
     edMartyrdomPlaceLabel.textContent = "السجن أو الفرع الأمني";
     edMartyrdomPlace.placeholder = "اختر أو اكتب اسم السجن أو الفرع (مثل: صيدنايا، فرع 215...)";
@@ -497,6 +501,8 @@ function openEditor(mode, record = null, correctionNote = null) {
     saveAndResolveCorrBtn.style.display = "none";
     edCategory.value = "native";
     edGender.value = "male";
+    if (edHumanitarianRole) edHumanitarianRole.value = "";
+    if (edDetentionDate) edDetentionDate.value = "";
     edVerificationSource.value = "موثق إدارياً";
     renderEditorPhotoPreview("");
   } else {
@@ -508,11 +514,13 @@ function openEditor(mode, record = null, correctionNote = null) {
 
     edCategory.value = record.category === "guest" ? "guest" : "native";
     edGender.value = record.gender === "female" ? "female" : "male";
+    if (edHumanitarianRole) edHumanitarianRole.value = record.humanitarianRole || "";
     edOriginTown.value = record.category === "guest" ? record.originTown || "" : "";
     edFullName.value = record.fullName || "";
     edNickname.value = record.nickname || "";
     edBirthDate.value = record.birthDate || "";
     edMartyrdomDate.value = record.martyrdomDate || "";
+    if (edDetentionDate) edDetentionDate.value = record.detentionDate || "";
     edMartyrdomPlace.value = record.martyrdomPlace || "";
     edBattle.value = record.battle || "";
     ensureSelectOption(edCause, record.cause, "اشتباك في معركة");
@@ -602,13 +610,16 @@ function collectEditorPayload() {
 
   const category = edCategory.value === "guest" ? "guest" : "native";
   const gender = edGender.value === "female" ? "female" : "male";
+  const humanitarianRole = edHumanitarianRole ? edHumanitarianRole.value : "";
   const originTown = edOriginTown.value.trim();
   const nickname = edNickname.value.trim();
   const birthDate = normalizeDigits(edBirthDate.value).trim();
   const martyrdomDate = normalizeDigits(edMartyrdomDate.value).trim();
   const martyrdomPlace = edMartyrdomPlace.value.trim();
   const cause = edCause.value.trim();
-  const battle = (cause === "تحت التعذيب في المعتقل" && edBattleGroup.style.display === "none")
+  const isDetained = cause === "تحت التعذيب في المعتقل";
+  const detentionDate = isDetained && edDetentionDate ? normalizeDigits(edDetentionDate.value).trim() : "";
+  const battle = (isDetained && edBattleGroup.style.display === "none")
     ? ""
     : edBattle.value.trim();
   const verificationSource = edVerificationSource.value.trim();
@@ -617,10 +628,12 @@ function collectEditorPayload() {
   return {
     category,
     gender,
+    humanitarianRole,
     originTown: category === "guest" ? originTown : "الرحيبة",
     fullName,
     nickname,
     birthDate,
+    detentionDate,
     martyrdomDate,
     martyrdomPlace,
     battle,
@@ -1393,7 +1406,9 @@ function renderRecords() {
 
   const filtered = sourceList.filter((item) => {
     const cat = item.category || "native";
-    const matchesCat = catFilter === "all" || cat === catFilter;
+    const matchesCat =
+      catFilter === "all" ||
+      (catFilter === "detained" ? isDetentionVictim(item) : cat === catFilter);
     if (!matchesCat) return false;
     if (!qNorm) return true;
 
@@ -1406,7 +1421,8 @@ function renderRecords() {
       item.cause,
       item.verificationSource,
       item.story,
-      item.submitterName
+      item.submitterName,
+      getHumanitarianRoleLabel(item.humanitarianRole, item.gender)
     ].join(" "));
     return searchable.includes(qNorm);
   });
@@ -1422,6 +1438,10 @@ function renderRecords() {
       const catTag = isGuest
         ? `<span class="badge-tag">ارتقى على ثرى الرحيبة — ${escapeHtml(item.originTown || "من خارج المدينة")}</span>`
         : `<span class="badge-tag badge-native">من أبناء مدينة الرحيبة</span>`;
+
+      const roleLabel = getHumanitarianRoleLabel(item.humanitarianRole, item.gender);
+      const roleTag = roleLabel ? `<span class="badge-tag badge-r2">${escapeHtml(roleLabel)}</span>` : "";
+      const detainedTag = isDetentionVictim(item) ? `<span class="badge-tag badge-warn">شهيد معتقل</span>` : "";
 
       const r2Tag = item.photoUrl ? `<span class="badge-tag badge-r2">صورة R2</span>` : "";
       const tgTag = activeTab === "pending" && item.notifyMethod === "telegram"
@@ -1465,11 +1485,12 @@ function renderRecords() {
 
           <div class="record-info">
             ${dupHtml}
-            <div class="badge-row">${catTag}${r2Tag}${tgTag}</div>
+            <div class="badge-row">${catTag}${roleTag}${detainedTag}${r2Tag}${tgTag}</div>
             <h3>${escapeHtml(item.fullName || "بدون اسم")} ${item.nickname ? `(${escapeHtml(item.nickname)})` : ""}</h3>
             <div class="record-meta-grid">
               <span>الجنس: <strong>${item.gender === "female" ? "أنثى" : "ذكر"}</strong></span>
               <span>الميلاد: <strong>${escapeHtml(item.birthDate || "-")}</strong></span>
+              ${item.detentionDate ? `<span>الاعتقال: <strong>${escapeHtml(item.detentionDate)}</strong></span>` : ""}
               <span>الاستشهاد: <strong>${escapeHtml(item.martyrdomDate || "-")}</strong></span>
               <span>المكان: <strong>${escapeHtml(item.martyrdomPlace || "-")}</strong></span>
               ${item.battle ? `<span>المعركة: <strong>${escapeHtml(item.battle)}</strong></span>` : ""}
@@ -1549,12 +1570,14 @@ function renderRecords() {
           const mergedRecord = {
             category: record.category || existing.category || "native",
             gender: record.gender || existing.gender || "male",
+            humanitarianRole: pick(record.humanitarianRole, existing.humanitarianRole),
             originTown: (record.category || existing.category) === "guest"
               ? pick(record.originTown, existing.originTown)
               : "الرحيبة",
             fullName: pick(record.fullName, existing.fullName),
             nickname: pick(record.nickname, existing.nickname),
             birthDate: pick(record.birthDate, existing.birthDate),
+            detentionDate: pick(record.detentionDate, existing.detentionDate),
             martyrdomDate: pick(record.martyrdomDate, existing.martyrdomDate),
             martyrdomPlace: pick(record.martyrdomPlace, existing.martyrdomPlace),
             battle: pick(record.battle, existing.battle),
@@ -1632,6 +1655,8 @@ function renderRecords() {
           await set(ref(db, `martyrs/${id}`), {
             ...cleanPublicData,
             gender: cleanPublicData.gender === "female" ? "female" : "male",
+            humanitarianRole: cleanPublicData.humanitarianRole || "",
+            detentionDate: cleanPublicData.detentionDate || "",
             status: "approved",
             approvedAt: now
           });
@@ -1839,7 +1864,6 @@ importJsonInput.addEventListener("change", async () => {
   }
 });
 
-// حماية ضد CSV Formula Injection (SEC-09)
 function csvEscape(val) {
   let str = String(val ?? "");
   if (/^[=+\-@\t\r]/.test(str)) {
@@ -1853,10 +1877,12 @@ exportCsvBtn.addEventListener("click", () => {
     "المعرف",
     "التصنيف",
     "الجنس",
+    "الفئة الإنسانية",
     "البلدة الأصلية",
     "الاسم الثلاثي",
     "الكنية أو اللقب",
     "تاريخ الميلاد",
+    "تاريخ الاعتقال",
     "تاريخ الاستشهاد",
     "مكان الاستشهاد",
     "المعركة أو الجبهة",
@@ -1870,10 +1896,12 @@ exportCsvBtn.addEventListener("click", () => {
     item.id || "",
     item.category === "guest" ? "ارتقى على ثرى الرحيبة" : "أبناء مدينة الرحيبة",
     item.gender === "female" ? "أنثى" : "ذكر",
+    getHumanitarianRoleLabel(item.humanitarianRole, item.gender),
     item.originTown || "الرحيبة",
     item.fullName || "",
     item.nickname || "",
     item.birthDate || "",
+    item.detentionDate || "",
     item.martyrdomDate || "",
     item.martyrdomPlace || "",
     item.battle || "",
