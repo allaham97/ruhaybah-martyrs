@@ -1,193 +1,271 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>استبيان توثيق شهداء مدينة الرحيبة — أرشيف شهداء مدينة الرحيبة</title>
-    <meta name="description" content="إعلان هام نقلاً عن مجلس مدينة الرحيبة حول إطلاق الاستبيان الرسمي لتوثيق أسماء شهداء مدينة الرحيبة وظروف استشهادهم.">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>استبيان توثيق شهداء مدينة الرحيبة الرسمي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0c100c;
+      --card-bg: #151b15;
+      --gold: #c9a654;
+      --gold-light: #e0c376;
+      --gold-dim: rgba(201, 166, 84, 0.28);
+      --gold-bg: rgba(201, 166, 84, 0.08);
+      --text-main: #eceee9;
+      --text-muted: #a6afa5;
+    }
 
-    <!-- استيراد خط Cairo من Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-    <!-- تحميل Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-main);
+      background-image: radial-gradient(circle at top center, #1b241b 0%, var(--bg-main) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      line-height: 1.8;
+    }
 
-    <!-- إعدادات Tailwind المخصصة للألوان والخط -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        cairo: ['Cairo', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--gold-dim);
+      border-radius: 22px;
+      padding: 36px 26px 28px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    /* العلم السوري */
+    .flag {
+      width: 82px;
+      height: 52px;
+      margin: 0 auto 22px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+    }
+    .flag-green { flex: 1; background: #007a3d; }
+    .flag-white {
+      flex: 1;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 0 8px;
+    }
+    .flag-black { flex: 1; background: #000000; }
+    .star {
+      color: #ce1126;
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    /* الشارة العلوية */
+    .badge {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 50px;
+      border: 1px solid var(--gold-dim);
+      background: var(--gold-bg);
+      color: var(--gold-light);
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    /* العنوان الرئيسي */
+    h1 {
+      color: var(--gold);
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    /* النص الرئيسي */
+    .lead {
+      font-size: 1rem;
+      color: var(--text-main);
+      margin-bottom: 22px;
+    }
+
+    /* صندوق التفاصيل */
+    .details {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(201, 166, 84, 0.18);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 24px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .detail-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.94rem;
+      color: var(--text-main);
+    }
+
+    .detail-icon {
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .highlight {
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    /* الأزرار */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .btn-primary {
+      display: block;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold) 0%, #b08d3c 100%);
+      color: #0e120e;
+      font-size: 1.02rem;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 18px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid var(--gold-dim);
+      color: var(--gold-light);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--gold-bg);
+    }
+
+    /* الدعاء */
+    .prayer {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    /* التذييل */
+    .footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 16px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 28px 18px 22px; }
+      h1 { font-size: 1.42rem; }
+      .lead { font-size: 0.95rem; }
+    }
+  </style>
 </head>
-<body class="font-cairo bg-[#0c0e0a] text-[#e6e4dc] min-h-screen flex items-center justify-center p-4 sm:p-6 antialiased selection:bg-[#d4b86a]/30 selection:text-[#d4b86a] relative overflow-x-hidden">
+<body>
 
-    <!-- توهج خلفي خفيف وهادئ لإبراز البطاقة -->
-    <div aria-hidden="true" class="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(212,184,106,0.07),transparent_55%)]"></div>
+  <main class="card">
+    <div class="flag" aria-label="العلم السوري">
+      <div class="flag-green"></div>
+      <div class="flag-white">
+        <span class="star">★</span>
+        <span class="star">★</span>
+        <span class="star">★</span>
+      </div>
+      <div class="flag-black"></div>
+    </div>
 
-    <!-- البطاقة الرئيسية -->
-    <main class="relative z-10 w-full max-w-[520px] bg-[#151912] border border-[rgba(196,168,92,0.35)] rounded-[20px] shadow-[0_24px_60px_rgba(0,0,0,0.65)] px-6 py-8 sm:px-9 sm:py-10 text-center">
+    <div class="badge">نقلا عن مجلس مدينة الرحيبة</div>
 
-        <!-- 1. علم سوريا (SVG دقيق داخل إطار مستدير بحواف ذهبية خفيفة) -->
-        <div class="flex justify-center mb-5">
-            <div class="w-[72px] h-[48px] rounded-[8px] overflow-hidden border border-[rgba(196,168,92,0.45)] shadow-md bg-black shrink-0">
-                <svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg" class="w-full h-full block" role="img" aria-label="علم سوريا">
-                    <!-- الشريط الأخضر العلوي -->
-                    <rect width="90" height="20" y="0" fill="#007A3D"/>
-                    <!-- الشريط الأبيض الأوسط -->
-                    <rect width="90" height="20" y="20" fill="#FFFFFF"/>
-                    <!-- الشريط الأسود السفلي -->
-                    <rect width="90" height="20" y="40" fill="#000000"/>
-                    <!-- النجوم الحمراء الثلاث الخماسية -->
-                    <g fill="#CE1126">
-                        <polygon points="22.5,24.2 24.0,28.8 28.8,28.8 24.9,31.6 26.4,36.2 22.5,33.4 18.6,36.2 20.1,31.6 16.2,28.8 21.0,28.8"/>
-                        <polygon points="45.0,24.2 46.5,28.8 51.3,28.8 47.4,31.6 48.9,36.2 45.0,33.4 41.1,36.2 42.6,31.6 38.7,28.8 43.5,28.8"/>
-                        <polygon points="67.5,24.2 69.0,28.8 73.8,28.8 69.9,31.6 71.4,36.2 67.5,33.4 63.6,36.2 65.1,31.6 61.2,28.8 66.0,28.8"/>
-                    </g>
-                </svg>
-            </div>
-        </div>
+    <h1>استبيان توثيق شهداء مدينة الرحيبة الرسمي</h1>
 
-        <!-- 2. شارة الحالة -->
-        <div class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[rgba(196,168,92,0.1)] border border-[rgba(196,168,92,0.4)] text-[#d4b86a] text-xs sm:text-sm font-semibold tracking-wide mb-5">
-            إعلان هام • نقلاً عن مجلس مدينة الرحيبة
-        </div>
+    <p class="lead">
+      يعلن مجلس مدينة الرحيبة عن إطلاق الاستبيان الرسمي لتوثيق أسماء شهداء المدينة وظروف استشهادهم، حفظا لذاكرة مدينتهم وتاريخها. نرجو من كل أسرة تعبئة بيانات شهيدها بدقة، ومشاركة الإعلان مع كل أسرة لم يصلها الخبر.
+    </p>
 
-        <!-- 3. العنوان الرئيسي -->
-        <header class="mb-5">
-            <h1 class="text-2xl sm:text-[26px] font-extrabold text-[#d4b86a] leading-snug">
-                استبيان توثيق شهداء مدينة الرحيبة
-            </h1>
-        </header>
+    <div class="details">
+      <div class="detail-item">
+        <span class="detail-icon">🗓️</span>
+        <div>التسجيل متاح حتى تاريخ <span class="highlight">31 ديسمبر</span>.</div>
+      </div>
+      <div class="detail-item">
+        <span class="detail-icon">🤝</span>
+        <div>في حال واجهتم أي صعوبة في التعبئة، يمكنكم الاستعانة <span class="highlight">بمختار الحي</span>.</div>
+      </div>
+    </div>
 
-        <!-- 4. النص الرئيسي المصاغ بدقة -->
-        <div class="space-y-3.5 mb-7 px-1">
-            <p class="text-[15px] sm:text-base text-[#e6e4dc] leading-[1.85] font-normal">
-                نقلاً عن مجلس مدينة الرحيبة، نُعلم أهلنا الكرام بإطلاق الاستبيان الرسمي لتوثيق أسماء شهداء المدينة وظروف استشهادهم، حفظاً لتضحياتهم وتخليداً لذكراهم في ذاكرة المدينة وتاريخها.
-            </p>
-            <p class="text-sm sm:text-[15px] text-[#cfd0c8] leading-[1.85] font-normal">
-                نرجو من كل أسرة كريمة المبادرة إلى تعبئة بيانات شهيدها بدقة، كما نأمل ممن يعرف أسرةً لم يصلها الخبر إبلاغها ومساعدتها في التسجيل.
-            </p>
-        </div>
+    <div class="actions">
+      <a class="btn-primary" href="https://survey.arruhaybah.com/martyr" target="_blank" rel="noopener noreferrer">
+        الانتقال إلى استبيان التوثيق الرسمي
+      </a>
+      <button class="btn-secondary" id="copyBtn" type="button" onclick="copySurveyLink()">
+        نسخ رابط الاستبيان
+      </button>
+    </div>
 
-        <!-- 5. صندوق المعلومات الأساسية -->
-        <section aria-label="تفاصيل التسجيل والمساعدة" class="bg-[#10140e] border border-[rgba(196,168,92,0.22)] rounded-2xl p-4 sm:p-5 text-right space-y-3.5 mb-7">
-            <!-- الصف الأول: فترة التسجيل -->
-            <div class="flex items-start gap-3">
-                <div class="mt-0.5 p-2 rounded-xl bg-[rgba(196,168,92,0.1)] text-[#d4b86a] shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-                        <line x1="16" y1="2" x2="16" y2="6"/>
-                        <line x1="8" y1="2" x2="8" y2="6"/>
-                        <line x1="3" y1="10" x2="21" y2="10"/>
-                    </svg>
-                </div>
-                <div class="text-sm sm:text-[15px] leading-relaxed">
-                    <span class="text-[#c5c3ba] block text-xs sm:text-sm">فترة التسجيل:</span>
-                    <strong class="text-[#d4b86a] font-bold text-base">متاح حتى 31 ديسمبر</strong>
-                </div>
-            </div>
+    <p class="prayer">
+      رحم الله شهداءنا وتقبلهم عنده، وجزاكم الله خيرا على تعاونكم.
+    </p>
 
-            <!-- فاصل خفيف داخل الصندوق -->
-            <div class="border-t border-[rgba(196,168,92,0.14)]"></div>
+    <footer class="footer">
+      نشر للفائدة والتعميم — أرشيف شهداء مدينة الرحيبة
+    </footer>
+  </main>
 
-            <!-- الصف الثاني: المساعدة في التعبئة -->
-            <div class="flex items-start gap-3">
-                <div class="mt-0.5 p-2 rounded-xl bg-[rgba(196,168,92,0.1)] text-[#d4b86a] shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                        <circle cx="9" cy="7" r="4"/>
-                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                    </svg>
-                </div>
-                <div class="text-sm sm:text-[15px] leading-relaxed">
-                    <span class="text-[#c5c3ba] block text-xs sm:text-sm">للمساعدة في التعبئة:</span>
-                    <span class="text-[#e6e4dc]">في حال واجهتم أي صعوبة، يمكنكم الاستعانة <strong class="text-[#d4b86a] font-bold">بمختار الحي</strong>.</span>
-                </div>
-            </div>
-        </section>
+  <script>
+    function copySurveyLink() {
+      const url = "https://survey.arruhaybah.com/martyr";
+      const btn = document.getElementById("copyBtn");
+      navigator.clipboard.writeText(url).then(() => {
+        btn.textContent = "تم نسخ الرابط بنجاح ✓";
+        setTimeout(() => {
+          btn.textContent = "نسخ رابط الاستبيان";
+        }, 2500);
+      });
+    }
+  </script>
 
-        <!-- 6. أزرار الإجراء -->
-        <div class="flex flex-col items-center gap-3 mb-7">
-            <!-- الزر الرئيسي -->
-            <a href="https://survey.arruhaybah.com/martyr"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-xl font-bold text-[15px] sm:text-base text-[#12150f] bg-gradient-to-br from-[#c8a951] to-[#b3923d] shadow-[0_8px_24px_rgba(200,169,81,0.22)] hover:shadow-[0_12px_28px_rgba(200,169,81,0.34)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#d4b86a] focus:ring-offset-2 focus:ring-offset-[#151912]">
-                <span>الانتقال إلى استبيان التوثيق الرسمي</span>
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                    <polyline points="15 3 21 3 21 9"/>
-                    <line x1="10" y1="14" x2="21" y2="3"/>
-                </svg>
-            </a>
-
-            <!-- الزر الثانوي لنسخ الرابط -->
-            <button type="button"
-                    id="copyLinkBtn"
-                    onclick="copySurveyLink()"
-                    class="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl text-sm font-semibold text-[#d4b86a] bg-transparent border border-[rgba(196,168,92,0.38)] hover:bg-[rgba(196,168,92,0.1)] hover:border-[rgba(196,168,92,0.6)] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#d4b86a]/50 cursor-pointer">
-                <svg id="copyIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-                </svg>
-                <span id="copyBtnText">نسخ رابط الاستبيان للمشاركة</span>
-            </button>
-        </div>
-
-        <!-- 7. فاصل أفقي خفيف -->
-        <hr class="border-0 border-t border-[rgba(196,168,92,0.2)] mb-5">
-
-        <!-- 8. تذييل البطاقة -->
-        <footer class="space-y-1.5">
-            <p class="text-xs sm:text-sm text-[#c5c3ba] leading-relaxed">
-                رحم الله شهداءنا وتقبلهم عنده، وجزاكم الله خيراً على تعاونكم.
-            </p>
-            <p class="text-[11px] sm:text-xs text-[#9a937c] font-medium">
-                نُشر للفائدة والتعميم — أرشيف شهداء مدينة الرحيبة
-            </p>
-        </footer>
-
-    </main>
-
-    <!-- سكريبت نسخ رابط الاستبيان بشكل متوافق مع جميع المتصفحات -->
-    <script>
-        let copyTimeout = null;
-
-        function copySurveyLink() {
-            const surveyUrl = 'https://survey.arruhaybah.com/martyr';
-            const btnText = document.getElementById('copyBtnText');
-
-            try {
-                const tempInput = document.createElement('textarea');
-                tempInput.value = surveyUrl;
-                tempInput.setAttribute('readonly', '');
-                tempInput.style.position = 'fixed';
-                tempInput.style.opacity = '0';
-                document.body.appendChild(tempInput);
-                tempInput.select();
-                tempInput.setSelectionRange(0, 99999);
-                document.execCommand('copy');
-                document.body.removeChild(tempInput);
-
-                btnText.textContent = 'تم نسخ الرابط بنجاح ✓';
-
-                if (copyTimeout) clearTimeout(copyTimeout);
-                copyTimeout = setTimeout(() => {
-                    btnText.textContent = 'نسخ رابط الاستبيان للمشاركة';
-                }, 2500);
-            } catch (err) {
-                btnText.textContent = 'تعذر النسخ، يرجى استخدام الزر أعلاه';
-            }
-        }
-    </script>
 </body>
 </html>
