@@ -1,4 +1,4 @@
-/* === نماذج الزوار: إضافة شهيد، التصحيح، الذكريات، كشف التكرار، والحماية === */
+/* === نماذج الزوار: إضافة شهيد، التصحيح الموجّه، الذكريات، كشف التكرار، والحماية === */
 
 import {
   escapeHtml,
@@ -70,6 +70,8 @@ export function initArchiveForms({
   const closeCorrectionModalBtn = document.getElementById("closeCorrectionModalBtn");
   const cancelCorrectionBtn = document.getElementById("cancelCorrectionBtn");
   const correctionTargetBanner = document.getElementById("correctionTargetBanner");
+  const correctionTypeSelect = document.getElementById("correctionType");
+  const correctionDetailsTextarea = document.getElementById("correctionDetails");
   const correctionForm = document.getElementById("correctionForm");
   const submitCorrectionBtn = document.getElementById("submitCorrectionBtn");
   const correctionFeedback = document.getElementById("correctionFeedback");
@@ -535,14 +537,66 @@ export function initArchiveForms({
     updateBodyScrollLock();
   }
 
-  function openCorrectionModal(item) {
+  function openCorrectionModal(item, focusKind = "") {
     correctionTargetItem = item;
-    correctionTargetBanner.innerHTML = `${martyrTitle(item)}: <strong>${escapeHtml(item.fullName)}</strong> ${item.martyrdomDate ? `(${escapeHtml(item.martyrdomDate)})` : ""}`;
+    const focusMap = {
+      photo: {
+        type: "إضافة أو تحسين صورة",
+        hint: "إضافة أو تحسين صورة الشهيد",
+        placeholder: "أرفق الصورة الموثقة واكتب أي ملاحظة حول مصدرها أو دقتها..."
+      },
+      story: {
+        type: "إضافة قصة أو تفصيل",
+        hint: "إضافة سيرة أو قصة عن الشهيد",
+        placeholder: "اكتب السيرة أو الموقف أو التفاصيل الموثقة عن حياة الشهيد..."
+      },
+      martyrdomDate: {
+        type: "تصحيح معلومة",
+        hint: "استكمال أو تصحيح تاريخ أو سنة الاستشهاد",
+        placeholder: "اكتب تاريخ أو سنة الاستشهاد الموثقة (مثال: 2013-06-08 أو 2013)..."
+      },
+      birthDate: {
+        type: "تصحيح معلومة",
+        hint: "استكمال أو تصحيح تاريخ أو سنة الميلاد",
+        placeholder: "اكتب تاريخ أو سنة الميلاد الموثقة (مثال: 1990 أو 1990-05-14)..."
+      },
+      place: {
+        type: "تصحيح معلومة",
+        hint: "استكمال أو تصحيح مكان الاستشهاد أو المعتقل",
+        placeholder: "اكتب اسم المكان أو البلدة أو السجن/الفرع الأمني بدقة..."
+      },
+      battle: {
+        type: "تصحيح معلومة",
+        hint: "استكمال أو تصحيح المعركة أو الجبهة",
+        placeholder: "اكتب اسم المعركة أو الجبهة التي ارتقى فيها..."
+      },
+      originTown: {
+        type: "تصحيح معلومة",
+        hint: "استكمال البلدة أو المدينة الأصلية للشهيد",
+        placeholder: "اكتب المدينة أو البلدة الأصلية للشهيد..."
+      }
+    };
+
+    const preset = focusMap[focusKind] || null;
+    correctionTargetBanner.innerHTML =
+      `${martyrTitle(item)}: <strong>${escapeHtml(item.fullName)}</strong> ${item.martyrdomDate ? `(${escapeHtml(item.martyrdomDate)})` : ""}` +
+      (preset ? `<div style="margin-top:6px; font-size:0.84rem; color:#f3d58a;">إضافة موجّهة: <strong>${escapeHtml(preset.hint)}</strong></div>` : "");
+
     correctionFeedback.textContent = "";
     correctionFeedback.className = "feedback";
     hideTelegramPrompt(corrTelegramPrompt, corrTelegramLinkBtn);
     correctionForm.reset();
     clearCorrPhoto();
+
+    if (preset && correctionTypeSelect) {
+      correctionTypeSelect.value = preset.type;
+    }
+    if (correctionDetailsTextarea) {
+      correctionDetailsTextarea.placeholder = preset
+        ? preset.placeholder
+        : "اكتب التصحيح بدقة أو المعلومات الإضافية الموثقة...";
+    }
+
     syncNotifyFields({
       method: corrNotifyMethodSelect ? corrNotifyMethodSelect.value : "none",
       contactGroup: corrContactGroup,
@@ -751,8 +805,8 @@ export function initArchiveForms({
     correctionFeedback.className = "feedback";
     hideTelegramPrompt(corrTelegramPrompt, corrTelegramLinkBtn);
 
-    const correctionType = document.getElementById("correctionType").value.trim();
-    const details = document.getElementById("correctionDetails").value.trim();
+    const correctionType = correctionTypeSelect.value.trim();
+    const details = correctionDetailsTextarea.value.trim();
     const submitterName = document.getElementById("corrSubmitterName").value.trim();
     const submitterRelation = document.getElementById("corrSubmitterRelation").value.trim();
     const notifyMethod = corrNotifyMethodSelect ? corrNotifyMethodSelect.value : "none";
