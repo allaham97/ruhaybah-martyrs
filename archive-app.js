@@ -14,6 +14,7 @@ import {
   getHumanitarianRoleLabel,
   isDetentionVictim,
   isNativeMartyredOutside,
+  buildMartyrFamilies,
   normalizeArabic,
   canonicalBattleKey,
   getBattleDisplayMap,
@@ -139,8 +140,8 @@ let needsCompletionOnly = false;
 let missingFieldKey = "any";
 
 let viewMode = "cards";
-let cardDensity = "compact"; // "compact" | "detailed"
-let detailLayout = "meta_first"; // "meta_first" | "story_first"
+let cardDensity = "compact";
+let detailLayout = "meta_first";
 
 try {
   const savedView = localStorage.getItem("ruhaybah_view_mode");
@@ -158,6 +159,7 @@ let currentOtdMatches = [];
 let currentFilteredMartyrs = [];
 
 let releaseBattlesTrap = null;
+let releaseFamiliesTrap = null;
 let releaseMethodTrap = null;
 let releaseIosTrap = null;
 
@@ -201,6 +203,8 @@ const incompleteBanner = document.getElementById("incompleteBanner");
 const incompleteBannerText = document.getElementById("incompleteBannerText");
 const openBattlesIndexBtn = document.getElementById("openBattlesIndexBtn");
 const battlesIndexCount = document.getElementById("battlesIndexCount");
+const openFamiliesIndexBtn = document.getElementById("openFamiliesIndexBtn");
+const familiesIndexCount = document.getElementById("familiesIndexCount");
 const statBattlesCard = document.getElementById("statBattlesCard");
 const viewCardsBtn = document.getElementById("viewCardsBtn");
 const viewWallBtn = document.getElementById("viewWallBtn");
@@ -208,10 +212,17 @@ const densityCompactBtn = document.getElementById("densityCompactBtn");
 const densityDetailedBtn = document.getElementById("densityDetailedBtn");
 const layoutMetaFirstBtn = document.getElementById("layoutMetaFirstBtn");
 const layoutStoryFirstBtn = document.getElementById("layoutStoryFirstBtn");
+
 const battlesModal = document.getElementById("battlesModal");
 const closeBattlesModalBtn = document.getElementById("closeBattlesModalBtn");
 const battlesSearchInput = document.getElementById("battlesSearchInput");
 const battlesIndexList = document.getElementById("battlesIndexList");
+
+const familiesModal = document.getElementById("familiesModal");
+const closeFamiliesModalBtn = document.getElementById("closeFamiliesModalBtn");
+const familiesSearchInput = document.getElementById("familiesSearchInput");
+const familiesIndexList = document.getElementById("familiesIndexList");
+
 const exportBookletBtn = document.getElementById("exportBookletBtn");
 
 const methodologyModal = document.getElementById("methodologyModal");
@@ -328,6 +339,7 @@ function updateBodyScrollLock() {
     methodologyModal.classList.contains("active") ||
     iosInstallModal.classList.contains("active") ||
     battlesModal.classList.contains("active") ||
+    Boolean(familiesModal && familiesModal.classList.contains("active")) ||
     Boolean(document.getElementById("cardStudioModal")?.classList.contains("active")) ||
     Boolean(document.getElementById("bookletModal")?.classList.contains("active"));
   document.body.style.overflow = anyOpen ? "hidden" : "";
@@ -403,7 +415,7 @@ function renderOutsideBanner(approvedMartyrs) {
   outsideBanner.classList.add("visible");
   outsideBanner.innerHTML = `
     <div class="outside-banner-head">
-      <strong>شهداء الرحيبة الذين ارتقوا خارج المدينة</strong>
+      <strong>شهداء ارتقوا خارج الرحيبة</strong>
       <span class="pill-count">${escapeHtml(formatMartyrsCountAr(outsideList.length))}</span>
     </div>
     <p>توثيق خاص لأبناء مدينة الرحيبة الذين ارتقوا على امتداد الجبهات والمدن السورية خارج حدود المدينة، مع إبقائهم ضمن سجل أبناء الرحيبة وتوضيح موقع الاستشهاد بدقة.</p>
@@ -589,7 +601,7 @@ applyViewMode(viewMode, false);
 applyCardDensity(cardDensity, false);
 applyDetailLayout(detailLayout);
 
-/* === 7. شهيد من الذاكرة وفهرس المعارك === */
+/* === 7. شهيد من الذاكرة وفهرس المعارك وأسر الشهداء === */
 function pickSpotlightMartyr(approvedMartyrs, forceChange = false) {
   if (!approvedMartyrs.length) return null;
   if (!forceChange && currentSpotlightId) {
@@ -696,7 +708,90 @@ function updateToolbarCounts(approvedMartyrs) {
     if (key) battlesSet.add(key);
   });
   battlesIndexCount.textContent = battlesSet.size;
+
+  if (familiesIndexCount) {
+    familiesIndexCount.textContent = buildMartyrFamilies(approvedMartyrs).length;
+  }
 }
+
+function renderFamiliesIndex() {
+  if (!familiesIndexList) return;
+  const qNorm = normalizeArabic(familiesSearchInput ? familiesSearchInput.value : "");
+  const families = buildMartyrFamilies(allMartyrs).filter((fam) => {
+    if (!qNorm) return true;
+    const hay = normalizeArabic([
+      fam.title,
+      ...fam.members.map((m) => `${m.fullName || ""} ${m.nickname || ""} ${m.martyrdomDate || ""}`)
+    ].join(" "));
+    return hay.includes(qNorm);
+  });
+
+  if (!families.length) {
+    familiesIndexList.innerHTML =
+      '<div class="empty-box" style="grid-column:1 / -1;">لا توجد مجموعات عائلية مطابقة حالياً.</div>';
+    return;
+  }
+
+  familiesIndexList.innerHTML = families
+    .map(
+      (fam) => `
+        <article class="family-group-card">
+          <div class="family-group-head">
+            <div>
+              <div class="family-group-title">${escapeHtml(fam.title)}</div>
+              <div class="family-group-meta">المدى الزمني: ${escapeHtml(fam.span)}</div>
+            </div>
+            <span class="battle-item-count">${escapeHtml(formatMartyrsCountAr(fam.members.length))}</span>
+          </div>
+          <div class="family-group-members">
+            ${fam.members
+              .map((m) => {
+                const yr = extractYear(m.martyrdomDate);
+                return `<button type="button" class="comrade-chip" data-family-pick-id="${escapeHtml(m.id)}">${escapeHtml(m.fullName)}${yr ? ` <span>(${escapeHtml(yr)})</span>` : ""}</button>`;
+              })
+              .join("")}
+          </div>
+        </article>
+      `
+    )
+    .join("");
+
+  familiesIndexList.querySelectorAll("[data-family-pick-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = allMartyrs.find((m) => m.id === btn.dataset.familyPickId);
+      if (target) {
+        closeFamiliesModal();
+        detailApi.openDetailModal(target, true);
+      }
+    });
+  });
+}
+
+function openFamiliesModal() {
+  if (!familiesModal) return;
+  setToolbarPopover("");
+  if (familiesSearchInput) familiesSearchInput.value = "";
+  renderFamiliesIndex();
+  familiesModal.classList.add("active");
+  updateBodyScrollLock();
+  releaseFamiliesTrap = activateFocusTrap(familiesModal);
+}
+
+function closeFamiliesModal() {
+  if (!familiesModal) return;
+  familiesModal.classList.remove("active");
+  if (releaseFamiliesTrap) { releaseFamiliesTrap(); releaseFamiliesTrap = null; }
+  updateBodyScrollLock();
+}
+
+if (openFamiliesIndexBtn) openFamiliesIndexBtn.addEventListener("click", openFamiliesModal);
+if (closeFamiliesModalBtn) closeFamiliesModalBtn.addEventListener("click", closeFamiliesModal);
+if (familiesModal) {
+  familiesModal.addEventListener("click", (e) => {
+    if (e.target === familiesModal) closeFamiliesModal();
+  });
+}
+if (familiesSearchInput) familiesSearchInput.addEventListener("input", renderFamiliesIndex);
 
 function buildBattlesSummary(approvedMartyrs) {
   const displayMap = getBattleDisplayMap(approvedMartyrs);
@@ -1133,7 +1228,7 @@ function renderMartyrs() {
           : "";
 
         const outsideBadge = isNativeMartyredOutside(item)
-          ? `<span class="outside-badge">${isFemale(item) ? "ارتقت خارج المدينة" : "ارتقى خارج المدينة"}</span>`
+          ? `<span class="outside-badge">${isFemale(item) ? "ارتقت خارج الرحيبة" : "ارتقى خارج الرحيبة"}</span>`
           : "";
 
         const roleLabel = getHumanitarianRoleLabel(item.humanitarianRole, item.gender);
@@ -1282,6 +1377,7 @@ document.addEventListener("keydown", (e) => {
     else if (document.getElementById("bookletModal")?.classList.contains("active")) studioApi.closeBookletModal();
     else if (document.getElementById("cardStudioModal")?.classList.contains("active")) studioApi.closeCardStudio();
     else if (iosInstallModal.classList.contains("active")) closeIosInstallModal();
+    else if (familiesModal && familiesModal.classList.contains("active")) closeFamiliesModal();
     else if (battlesModal.classList.contains("active")) closeBattlesModal();
     else if (formsApi.isCorrectionOpen()) formsApi.closeCorrectionModal();
     else if (methodologyModal.classList.contains("active")) closeMethodologyModal();
@@ -1353,6 +1449,9 @@ onValue(
     renderMartyrs();
     if (battlesModal.classList.contains("active")) {
       renderBattlesIndex();
+    }
+    if (familiesModal && familiesModal.classList.contains("active")) {
+      renderFamiliesIndex();
     }
 
     if (!deepLinkHandled) {
