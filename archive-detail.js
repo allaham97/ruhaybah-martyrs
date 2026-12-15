@@ -4,9 +4,11 @@ import {
   SHARE_ICON_SVG,
   EDIT_ICON_SVG,
   escapeHtml,
+  isFemale,
   martyrTitle,
   getHumanitarianRoleLabel,
   isDetentionVictim,
+  isNativeMartyredOutside,
   getFamilyRelatives,
   canonicalBattleKey,
   getBattleDisplayMap,
@@ -28,6 +30,7 @@ export function initArchiveDetail({
   getAllMartyrs,
   getFormsApi,
   getStudioApi,
+  getDetailLayout,
   yearFilter,
   battleFilter,
   filtersAnchor,
@@ -159,6 +162,7 @@ export function initArchiveDetail({
     const allMartyrs = getAllMartyrs() || [];
     const formsApi = getFormsApi();
     const studioApi = getStudioApi();
+    const detailLayout = typeof getDetailLayout === "function" ? getDetailLayout() : "meta_first";
 
     currentDetailItem = item;
     detailName.textContent = item.fullName || `تفاصيل ${martyrTitle(item)}`;
@@ -169,9 +173,10 @@ export function initArchiveDetail({
       : "";
 
     const isGuest = item.category === "guest";
+    const martyredOutside = isNativeMartyredOutside(item);
     const originRow = isGuest
       ? `<div class="detail-row"><span>البلدة الأصلية:</span> ${escapeHtml(item.originTown || "-")}</div>`
-      : `<div class="detail-row"><span>التصنيف:</span> من أبناء مدينة الرحيبة</div>`;
+      : `<div class="detail-row"><span>التصنيف:</span> من أبناء مدينة الرحيبة${martyredOutside ? ` <span class="outside-badge">${isFemale(item) ? "ارتقت خارج المدينة" : "ارتقى خارج المدينة"}</span>` : ""}</div>`;
 
     const roleLabel = getHumanitarianRoleLabel(item.humanitarianRole, item.gender);
     const roleRow = roleLabel
@@ -202,8 +207,7 @@ export function initArchiveDetail({
     const familyHtml = buildFamilyRelativesHtml(item);
     const comradesHtml = buildMartyredWithHtml(item);
 
-    detailContent.innerHTML = `
-      ${photoBlock}
+    const metaBlockHtml = `
       <div class="detail-rows">
         ${originRow}
         ${roleRow}
@@ -217,7 +221,20 @@ export function initArchiveDetail({
         <div class="detail-row"><span>سبب الاستشهاد:</span> ${escapeHtml(item.cause || "-")}</div>
         <div class="detail-row" style="grid-column:1 / -1;"><span>مصدر التوثيق:</span> ${escapeHtml(item.verificationSource || "توثيق مجتمعي")}</div>
       </div>
-      ${item.story ? `<div class="detail-story">${escapeHtml(item.story)}</div>` : ""}
+    `;
+
+    const storyBlockHtml = item.story
+      ? `<div class="detail-story">${escapeHtml(item.story)}</div>`
+      : "";
+
+    const orderedBodyHtml =
+      detailLayout === "story_first" && storyBlockHtml
+        ? `${storyBlockHtml}${metaBlockHtml}`
+        : `${metaBlockHtml}${storyBlockHtml}`;
+
+    detailContent.innerHTML = `
+      ${photoBlock}
+      ${orderedBodyHtml}
 
       ${familyHtml}
       ${comradesHtml}
