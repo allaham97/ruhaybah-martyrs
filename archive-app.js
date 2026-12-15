@@ -13,6 +13,7 @@ import {
   martyrTitle,
   getHumanitarianRoleLabel,
   isDetentionVictim,
+  isNativeMartyredOutside,
   normalizeArabic,
   canonicalBattleKey,
   getBattleDisplayMap,
@@ -136,10 +137,18 @@ let allMartyrs = [];
 let selectedCategory = "all";
 let needsCompletionOnly = false;
 let missingFieldKey = "any";
+
 let viewMode = "cards";
+let cardDensity = "compact"; // "compact" | "detailed"
+let detailLayout = "meta_first"; // "meta_first" | "story_first"
+
 try {
   const savedView = localStorage.getItem("ruhaybah_view_mode");
   if (savedView === "wall" || savedView === "cards") viewMode = savedView;
+  const savedDensity = localStorage.getItem("ruhaybah_card_density");
+  if (savedDensity === "compact" || savedDensity === "detailed") cardDensity = savedDensity;
+  const savedLayout = localStorage.getItem("ruhaybah_detail_layout");
+  if (savedLayout === "meta_first" || savedLayout === "story_first") detailLayout = savedLayout;
 } catch {}
 
 let currentSpotlightId = "";
@@ -165,6 +174,8 @@ const sortFilter = document.getElementById("sortFilter");
 const resultsCountText = document.getElementById("resultsCountText");
 const resetFiltersBtn = document.getElementById("resetFiltersBtn");
 const guestBanner = document.getElementById("guestBanner");
+const outsideBanner = document.getElementById("outsideBanner");
+const outsideTabCount = document.getElementById("outsideTabCount");
 const detainedBanner = document.getElementById("detainedBanner");
 const detainedTabCount = document.getElementById("detainedTabCount");
 const onThisDayBanner = document.getElementById("onThisDayBanner");
@@ -193,6 +204,10 @@ const battlesIndexCount = document.getElementById("battlesIndexCount");
 const statBattlesCard = document.getElementById("statBattlesCard");
 const viewCardsBtn = document.getElementById("viewCardsBtn");
 const viewWallBtn = document.getElementById("viewWallBtn");
+const densityCompactBtn = document.getElementById("densityCompactBtn");
+const densityDetailedBtn = document.getElementById("densityDetailedBtn");
+const layoutMetaFirstBtn = document.getElementById("layoutMetaFirstBtn");
+const layoutStoryFirstBtn = document.getElementById("layoutStoryFirstBtn");
 const battlesModal = document.getElementById("battlesModal");
 const closeBattlesModalBtn = document.getElementById("closeBattlesModalBtn");
 const battlesSearchInput = document.getElementById("battlesSearchInput");
@@ -351,7 +366,59 @@ iosInstallModal.addEventListener("click", (e) => {
   if (e.target === iosInstallModal) closeIosInstallModal();
 });
 
-/* === 6. التصنيفات وملف المعتقلات وطريقة العرض === */
+/* === 6. التصنيفات وملف المعتقلات وخارج المدينة وتخصيص العرض === */
+function renderOutsideBanner(approvedMartyrs) {
+  if (!outsideBanner) return;
+  if (selectedCategory !== "outside_native") {
+    outsideBanner.classList.remove("visible");
+    outsideBanner.innerHTML = "";
+    return;
+  }
+
+  const outsideList = approvedMartyrs.filter(isNativeMartyredOutside);
+  const placeCounts = new Map();
+  outsideList.forEach((m) => {
+    const p = String(m.martyrdomPlace || "").trim();
+    if (p) placeCounts.set(p, (placeCounts.get(p) || 0) + 1);
+  });
+
+  const topPlaces = Array.from(placeCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6);
+
+  const placesChipsHtml = topPlaces.length
+    ? `
+      <div class="detained-places-row">
+        <span class="detained-places-label">أبرز المدن والجبهات خارج الرحيبة:</span>
+        ${topPlaces
+          .map(
+            ([place, cnt]) =>
+              `<button type="button" class="filter-link-chip" data-outside-place="${escapeHtml(place)}">${escapeHtml(place)} (${cnt})</button>`
+          )
+          .join("")}
+      </div>
+    `
+    : "";
+
+  outsideBanner.classList.add("visible");
+  outsideBanner.innerHTML = `
+    <div class="outside-banner-head">
+      <strong>شهداء الرحيبة الذين ارتقوا خارج المدينة</strong>
+      <span class="pill-count">${escapeHtml(formatMartyrsCountAr(outsideList.length))}</span>
+    </div>
+    <p>توثيق خاص لأبناء مدينة الرحيبة الذين ارتقوا على امتداد الجبهات والمدن السورية خارج حدود المدينة، مع إبقائهم ضمن سجل أبناء الرحيبة وتوضيح موقع الاستشهاد بدقة.</p>
+    ${placesChipsHtml}
+  `;
+
+  outsideBanner.querySelectorAll("[data-outside-place]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      searchInput.value = btn.dataset.outsidePlace;
+      visibleLimit = getDefaultPageSize();
+      renderMartyrs();
+    });
+  });
+}
+
 function renderDetainedBanner(approvedMartyrs) {
   if (!detainedBanner) return;
   if (selectedCategory !== "detained") {
@@ -411,6 +478,7 @@ categoryButtons.forEach((btn) => {
     selectedCategory = btn.dataset.category;
     visibleLimit = getDefaultPageSize();
     guestBanner.classList.toggle("visible", selectedCategory === "guest");
+    renderOutsideBanner(allMartyrs);
     renderDetainedBanner(allMartyrs);
     renderMartyrs();
   });
@@ -454,6 +522,39 @@ function applyViewMode(mode, shouldRender = true) {
   }
 }
 
+function applyCardDensity(density, shouldRender = true) {
+  cardDensity = density === "detailed" ? "detailed" : "compact";
+  try {
+    localStorage.setItem("ruhaybah_card_density", cardDensity);
+  } catch {}
+  if (densityCompactBtn) {
+    densityCompactBtn.classList.toggle("active", cardDensity === "compact");
+    densityCompactBtn.setAttribute("aria-pressed", cardDensity === "compact" ? "true" : "false");
+  }
+  if (densityDetailedBtn) {
+    densityDetailedBtn.classList.toggle("active", cardDensity === "detailed");
+    densityDetailedBtn.setAttribute("aria-pressed", cardDensity === "detailed" ? "true" : "false");
+  }
+  if (shouldRender && allMartyrs.length > 0) {
+    renderMartyrs();
+  }
+}
+
+function applyDetailLayout(layout) {
+  detailLayout = layout === "story_first" ? "story_first" : "meta_first";
+  try {
+    localStorage.setItem("ruhaybah_detail_layout", detailLayout);
+  } catch {}
+  if (layoutMetaFirstBtn) {
+    layoutMetaFirstBtn.classList.toggle("active", detailLayout === "meta_first");
+    layoutMetaFirstBtn.setAttribute("aria-pressed", detailLayout === "meta_first" ? "true" : "false");
+  }
+  if (layoutStoryFirstBtn) {
+    layoutStoryFirstBtn.classList.toggle("active", detailLayout === "story_first");
+    layoutStoryFirstBtn.setAttribute("aria-pressed", detailLayout === "story_first" ? "true" : "false");
+  }
+}
+
 viewCardsBtn.addEventListener("click", () => {
   applyViewMode("cards", true);
   setToolbarPopover("");
@@ -462,7 +563,31 @@ viewWallBtn.addEventListener("click", () => {
   applyViewMode("wall", true);
   setToolbarPopover("");
 });
+
+if (densityCompactBtn) {
+  densityCompactBtn.addEventListener("click", () => {
+    applyCardDensity("compact", true);
+  });
+}
+if (densityDetailedBtn) {
+  densityDetailedBtn.addEventListener("click", () => {
+    applyCardDensity("detailed", true);
+  });
+}
+if (layoutMetaFirstBtn) {
+  layoutMetaFirstBtn.addEventListener("click", () => {
+    applyDetailLayout("meta_first");
+  });
+}
+if (layoutStoryFirstBtn) {
+  layoutStoryFirstBtn.addEventListener("click", () => {
+    applyDetailLayout("story_first");
+  });
+}
+
 applyViewMode(viewMode, false);
+applyCardDensity(cardDensity, false);
+applyDetailLayout(detailLayout);
 
 /* === 7. شهيد من الذاكرة وفهرس المعارك === */
 function pickSpotlightMartyr(approvedMartyrs, forceChange = false) {
@@ -557,6 +682,10 @@ function updateToolbarCounts(approvedMartyrs) {
   const incompleteTotal = approvedMartyrs.filter(needsCompletion).length;
   needsHelpCount.textContent = incompleteTotal;
 
+  if (outsideTabCount) {
+    outsideTabCount.textContent = approvedMartyrs.filter(isNativeMartyredOutside).length;
+  }
+
   if (detainedTabCount) {
     detainedTabCount.textContent = approvedMartyrs.filter(isDetentionVictim).length;
   }
@@ -631,6 +760,7 @@ function renderBattlesIndex() {
       missingFieldKey = "any";
       categoryButtons.forEach((b) => b.classList.toggle("active", b.dataset.category === "all"));
       guestBanner.classList.remove("visible");
+      renderOutsideBanner(allMartyrs);
       renderDetainedBanner(allMartyrs);
       syncMissingUi();
 
@@ -890,7 +1020,11 @@ function renderMartyrs() {
     const cat = item.category || "native";
     const matchesCat =
       selectedCategory === "all" ||
-      (selectedCategory === "detained" ? isDetentionVictim(item) : cat === selectedCategory);
+      (selectedCategory === "detained"
+        ? isDetentionVictim(item)
+        : selectedCategory === "outside_native"
+          ? isNativeMartyredOutside(item)
+          : cat === selectedCategory);
     const matchesRole =
       !selectedRole ||
       (selectedRole === "female" ? isFemale(item) : item.humanitarianRole === selectedRole);
@@ -985,6 +1119,7 @@ function renderMartyrs() {
       })
       .join("");
   } else {
+    const isDetailed = cardDensity === "detailed";
     martyrsContainer.innerHTML = sliced
       .map((item) => {
         const cardPhotoSrc = item.thumbUrl || item.photoUrl || item.thumb || item.photo || "";
@@ -995,6 +1130,10 @@ function renderMartyrs() {
         const isGuest = item.category === "guest";
         const guestBadge = isGuest
           ? `<span class="martyr-badge">${isFemale(item) ? "ارتقت" : "ارتقى"} على ثرى الرحيبة${item.originTown ? ` — من أبناء ${escapeHtml(item.originTown)}` : ""}</span>`
+          : "";
+
+        const outsideBadge = isNativeMartyredOutside(item)
+          ? `<span class="outside-badge">${isFemale(item) ? "ارتقت خارج المدينة" : "ارتقى خارج المدينة"}</span>`
           : "";
 
         const roleLabel = getHumanitarianRoleLabel(item.humanitarianRole, item.gender);
@@ -1018,16 +1157,22 @@ function renderMartyrs() {
 
         const placeLabel = isDetentionVictim(item) ? "المعتقل / الفرع" : "المكان";
 
+        const storyExcerptHtml =
+          isDetailed && item.story && item.story.trim()
+            ? `<div class="martyr-story-excerpt">«${escapeHtml(truncateText(item.story, 125))}»</div>`
+            : "";
+
         return `
-          <article class="martyr-card" data-id="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="عرض سيرة ${martyrTitle(item)} ${escapeHtml(item.fullName)}">
+          <article class="martyr-card${isDetailed ? " detailed-card" : ""}" data-id="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="عرض سيرة ${martyrTitle(item)} ${escapeHtml(item.fullName)}">
             <div class="martyr-photo">${photoHtml}</div>
             <div class="martyr-body">
-              ${(guestBadge || roleBadge || detainedBadge || verifyBadge || missingBadges) ? `<div class="martyr-badges-row">${guestBadge}${roleBadge}${detainedBadge}${verifyBadge}${missingBadges}</div>` : ""}
+              ${(guestBadge || outsideBadge || roleBadge || detainedBadge || verifyBadge || missingBadges) ? `<div class="martyr-badges-row">${guestBadge}${outsideBadge}${roleBadge}${detainedBadge}${verifyBadge}${missingBadges}</div>` : ""}
               <div class="martyr-name">${escapeHtml(item.fullName)}</div>
               ${item.nickname ? `<div class="martyr-nickname">${escapeHtml(item.nickname)}</div>` : ""}
               <div class="martyr-meta">الاستشهاد: ${escapeHtml(item.martyrdomDate || "-")}</div>
               <div class="martyr-meta">${placeLabel}: ${escapeHtml(item.martyrdomPlace || "-")}</div>
               ${item.battle ? `<div class="martyr-meta">المعركة: ${escapeHtml(item.battle)}</div>` : ""}
+              ${storyExcerptHtml}
             </div>
           </article>
         `;
@@ -1072,6 +1217,7 @@ detailApi = initArchiveDetail({
   getAllMartyrs: () => allMartyrs,
   getFormsApi: () => formsApi,
   getStudioApi: () => studioApi,
+  getDetailLayout: () => detailLayout,
   yearFilter,
   battleFilter,
   filtersAnchor,
@@ -1156,6 +1302,7 @@ resetFiltersBtn.addEventListener("click", () => {
   visibleLimit = getDefaultPageSize();
   categoryButtons.forEach((b) => b.classList.toggle("active", b.dataset.category === "all"));
   guestBanner.classList.remove("visible");
+  renderOutsideBanner(allMartyrs);
   renderDetainedBanner(allMartyrs);
   syncMissingUi();
   setToolbarPopover("");
@@ -1197,6 +1344,7 @@ onValue(
     allMartyrs = Object.entries(data).map(([id, val]) => ({ id, ...val }));
     updateStats(allMartyrs);
     updateToolbarCounts(allMartyrs);
+    renderOutsideBanner(allMartyrs);
     renderDetainedBanner(allMartyrs);
     renderMemorySpotlight(allMartyrs, false);
     renderOnThisDay(allMartyrs);
