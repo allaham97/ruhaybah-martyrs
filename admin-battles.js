@@ -1,39 +1,7 @@
-/* === أداة إدارة وتوحيد المعارك والسجون === */
-
-export const CORE_BATTLES = [
-  "معركة الخضوع لله",
-  "معركة السبت الأبيض",
-  "معركة مهين",
-  "معركة المحسا",
-  "معركة القصاص العادل"
-];
-
-const DETENTION_HINTS = [
-  "صيدنايا", "سجن", "معتقل", "اعتقل", "اعتقال", "تعذيب", "فرع",
-  "215", "227", "235", "248", "251", "285", "291", "220", "601",
-  "فلسطين", "الخطيب", "تدمر", "عدرا", "البالون", "مشفى تشرين",
-  "مشفى حرستا", "المزه", "المخابرات", "الامن العسكري", "الامن السياسي", "امن الدوله"
-];
-
-function normalizeDigitsLocal(str) {
-  return String(str || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-}
-
-function normalizeArabicLocal(text) {
-  return normalizeDigitsLocal(text)
-    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
-    .replace(/[أإآٱ]/g, "ا")
-    .replace(/ة/g, "ه")
-    .replace(/ى/g, "ي")
-    .replace(/ؤ/g, "و")
-    .replace(/ئ/g, "ي")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
-}
+import { normalizeArabic } from "/archive-utils.js";
 
 export function canonicalBattleKey(raw) {
-  let norm = normalizeArabicLocal(raw || "");
+  let norm = normalizeArabic(raw || "");
   if (!norm) return "";
   norm = norm
     .replace(/^(معركه|معارك|جبهه|غزوه|تحرير|اقتحام)\s+/g, "")
@@ -42,35 +10,23 @@ export function canonicalBattleKey(raw) {
   return norm;
 }
 
-export function looksLikeDetention(raw) {
-  const norm = normalizeArabicLocal(raw || "");
-  if (!norm) return false;
-  return DETENTION_HINTS.some((kw) => norm.includes(normalizeArabicLocal(kw)));
-}
-
-export function looksLikeLongDescription(raw) {
-  const clean = String(raw || "").trim();
-  if (!clean) return false;
-  const norm = normalizeArabicLocal(clean);
-  return (
-    clean.length > 34 ||
-    /^(استهداف|قصف|قنص|انفجار|طائره|غاره|برميل|كمين|رصاص)/.test(norm)
-  );
-}
-
-export function suggestDetentionName(raw) {
-  const clean = String(raw || "")
-    .replace(/^(اعتقل|استشهد|توفي|مات)\s*(في|ب|تحت التعذيب في)?\s*/i, "")
+function canonicalDetentionKey(raw) {
+  let norm = normalizeArabic(raw || "");
+  if (!norm) return "";
+  norm = norm
+    .replace(/^(سجن|معتقل|فرع|مفرزه|مشفى|مستشفى|مطار)\s+/g, "")
+    .replace(/\s+/g, " ")
     .trim();
-  const norm = normalizeArabicLocal(clean);
-  if (norm === "صيدنايا" || norm === "سجن صيدنايا") return "سجن صيدنايا العسكري";
-  if (norm.includes("215")) return "فرع 215 (سرية المداهمة)";
-  if (norm.includes("227")) return "فرع المنطقة 227";
-  if (norm.includes("235") || norm.includes("فلسطين")) return "فرع فلسطين 235";
-  if (norm.includes("251") || norm.includes("الخطيب")) return "فرع الخطيب 251 (أمن الدولة)";
-  if (norm.includes("عدرا")) return "سجن عدرا المركزي";
-  if (norm.includes("تدمر")) return "سجن تدمر العسكري";
-  return clean || String(raw || "").trim();
+  return norm;
+}
+
+function isDetentionPlaceEntry(item) {
+  if (!item || typeof item !== "object") return false;
+  if (item.cause === "تحت التعذيب في المعتقل") return true;
+  const place = String(item.martyrdomPlace || "").trim();
+  if (!place) return false;
+  const norm = normalizeArabic(place);
+  return /(سجن|معتقل|فرع|مفرزه|مشفى|مستشفى|مطار|صيدنايا|تدمر|عدرا|البالونه|215|227|235|248|251|285|220|601)/.test(norm);
 }
 
 export function initBattlesManager({
@@ -81,248 +37,440 @@ export function initBattlesManager({
   escapeHtml,
   showToast
 }) {
-  const openBattlesManagerBtn = document.getElementById("openBattlesManagerBtn");
   const battlesManagerModal = document.getElementById("battlesManagerModal");
+  const openBattlesManagerBtn = document.getElementById("openBattlesManagerBtn");
   const closeBattlesManagerBtn = document.getElementById("closeBattlesManagerBtn");
   const bmSearchInput = document.getElementById("bmSearchInput");
   const bmStatsPill = document.getElementById("bmStatsPill");
   const bmListContainer = document.getElementById("bmListContainer");
-  const adminKnownBattlesList = document.getElementById("adminKnownBattlesList");
+
+  let activeMode = "battles"; // "battles" | "detention"
+  let modeTabsWrap = null;
+  let battleModeBtn = null;
+  let detentionModeBtn = null;
+
+  function ensureModeTabs() {
+    if (!bmSearchInput || !bmSearchInput.parentElement) return;
+    if (modeTabsWrap && document.body.contains(modeTabsWrap)) return;
+
+    modeTabsWrap = document.createElement("div");
+    modeTabsWrap.style.display = "flex";
+    modeTabsWrap.style.flexWrap = "wrap";
+    modeTabsWrap.style.gap = "8px";
+    modeTabsWrap.style.marginBottom = "10px";
+
+    battleModeBtn = document.createElement("button");
+    battleModeBtn.type = "button";
+    battleModeBtn.className = "btn btn-sm";
+    battleModeBtn.textContent = "توحيد المعارك";
+
+    detentionModeBtn = document.createElement("button");
+    detentionModeBtn.type = "button";
+    detentionModeBtn.className = "btn btn-secondary btn-sm";
+    detentionModeBtn.textContent = "توحيد السجون والأفرع الأمنية";
+
+    battleModeBtn.addEventListener("click", () => {
+      activeMode = "battles";
+      syncModeButtons();
+      renderBattlesManager();
+    });
+
+    detentionModeBtn.addEventListener("click", () => {
+      activeMode = "detention";
+      syncModeButtons();
+      renderBattlesManager();
+    });
+
+    modeTabsWrap.appendChild(battleModeBtn);
+    modeTabsWrap.appendChild(detentionModeBtn);
+    bmSearchInput.parentElement.insertBefore(modeTabsWrap, bmSearchInput);
+    syncModeButtons();
+  }
+
+  function syncModeButtons() {
+    if (!battleModeBtn || !detentionModeBtn) return;
+    if (activeMode === "battles") {
+      battleModeBtn.className = "btn btn-sm";
+      detentionModeBtn.className = "btn btn-secondary btn-sm";
+      if (bmSearchInput) bmSearchInput.placeholder = "ابحث عن اسم معركة أو وصف لتنظيفه...";
+    } else {
+      battleModeBtn.className = "btn btn-secondary btn-sm";
+      detentionModeBtn.className = "btn btn-sm";
+      if (bmSearchInput) bmSearchInput.placeholder = "ابحث عن اسم سجن، معتقل، أو فرع أمني لتوحيده...";
+    }
+  }
+
+  function buildBattleGroups(list) {
+    const groups = new Map();
+
+    list.forEach((item) => {
+      const raw = String(item.battle || "").trim();
+      if (!raw) return;
+      const key = canonicalBattleKey(raw) || normalizeArabic(raw);
+      if (!groups.has(key)) {
+        groups.set(key, {
+          key,
+          variants: new Map(),
+          records: []
+        });
+      }
+      const g = groups.get(key);
+      g.variants.set(raw, (g.variants.get(raw) || 0) + 1);
+      g.records.push(item);
+    });
+
+    return Array.from(groups.values())
+      .map((g) => {
+        const sortedVariants = Array.from(g.variants.entries()).sort((a, b) => {
+          const aPref = a[0].startsWith("معركة ") ? 1 : 0;
+          const bPref = b[0].startsWith("معركة ") ? 1 : 0;
+          if (aPref !== bPref) return bPref - aPref;
+          return b[1] - a[1] || a[0].localeCompare(b[0], "ar");
+        });
+        const suggestedName = sortedVariants[0][0];
+        return {
+          key: g.key,
+          suggestedName,
+          variants: sortedVariants.map(([name, count]) => ({ name, count })),
+          records: g.records
+        };
+      })
+      .sort((a, b) => b.records.length - a.records.length || a.suggestedName.localeCompare(b.suggestedName, "ar"));
+  }
+
+  function buildDetentionGroups(list) {
+    const groups = new Map();
+
+    list.forEach((item) => {
+      if (!isDetentionPlaceEntry(item)) return;
+      const raw = String(item.martyrdomPlace || "").trim();
+      if (!raw) return;
+      const key = canonicalDetentionKey(raw) || normalizeArabic(raw);
+      if (!groups.has(key)) {
+        groups.set(key, {
+          key,
+          variants: new Map(),
+          records: []
+        });
+      }
+      const g = groups.get(key);
+      g.variants.set(raw, (g.variants.get(raw) || 0) + 1);
+      g.records.push(item);
+    });
+
+    return Array.from(groups.values())
+      .map((g) => {
+        const sortedVariants = Array.from(g.variants.entries()).sort((a, b) => {
+          const aPref = /^(سجن|معتقل|فرع)\s+/.test(a[0]) ? 1 : 0;
+          const bPref = /^(سجن|معتقل|فرع)\s+/.test(b[0]) ? 1 : 0;
+          if (aPref !== bPref) return bPref - aPref;
+          return b[1] - a[1] || a[0].localeCompare(b[0], "ar");
+        });
+        const suggestedName = sortedVariants[0][0];
+        return {
+          key: g.key,
+          suggestedName,
+          variants: sortedVariants.map(([name, count]) => ({ name, count })),
+          records: g.records
+        };
+      })
+      .sort((a, b) => b.records.length - a.records.length || a.suggestedName.localeCompare(b.suggestedName, "ar"));
+  }
 
   function updateAdminDatalists() {
     const approvedList = getApprovedList() || [];
-    const uniqueBattles = new Set(CORE_BATTLES);
-    approvedList.forEach((m) => {
-      const b = String(m.battle || "").trim();
-      if (b && !looksLikeDetention(b) && !looksLikeLongDescription(b)) {
-        uniqueBattles.add(b);
-      }
-    });
-    const sorted = Array.from(uniqueBattles).sort((a, b) => a.localeCompare(b, "ar"));
-    adminKnownBattlesList.innerHTML = sorted
-      .map((b) => `<option value="${escapeHtml(b)}"></option>`)
-      .join("");
+    const dlBattles = document.getElementById("adminKnownBattlesList");
+    if (dlBattles) {
+      const battleGroups = buildBattleGroups(approvedList);
+      dlBattles.innerHTML = battleGroups
+        .map((g) => `<option value="${escapeHtml(g.suggestedName)}"></option>`)
+        .join("");
+    }
+
+    const dlPlaces = document.getElementById("adminDetentionPlacesList");
+    if (dlPlaces) {
+      const existingOpts = Array.from(dlPlaces.options).map((o) => o.value);
+      const detGroups = buildDetentionGroups(approvedList).map((g) => g.suggestedName);
+      const merged = Array.from(new Set([...existingOpts, ...detGroups]));
+      dlPlaces.innerHTML = merged
+        .map((p) => `<option value="${escapeHtml(p)}"></option>`)
+        .join("");
+    }
   }
 
-  function buildRawBattleGroups() {
-    const approvedList = getApprovedList() || [];
-    const rawMap = new Map();
-    const canonicalGroups = new Map();
-
-    approvedList.forEach((m) => {
-      const raw = String(m.battle || "").trim();
-      if (!raw) return;
-      if (!rawMap.has(raw)) {
-        rawMap.set(raw, { raw, records: [], key: canonicalBattleKey(raw) });
+  async function applyBattleActionOnRecords(records, newBattleValue, { markAsDetained = false, successMsg = "" }) {
+    if (!Array.isArray(records) || records.length === 0) return;
+    const now = Date.now();
+    const updates = {};
+    records.forEach((rec) => {
+      if (!rec || !rec.id) return;
+      updates[`martyrs/${rec.id}/battle`] = newBattleValue;
+      updates[`martyrs/${rec.id}/updatedAt`] = now;
+      if (markAsDetained) {
+        updates[`martyrs/${rec.id}/cause`] = "تحت التعذيب في المعتقل";
       }
-      rawMap.get(raw).records.push(m);
     });
+    await update(ref(db), updates);
+    showToast(successMsg || `تم تحديث ${records.length} سجل بنجاح.`);
+  }
 
-    rawMap.forEach((entry) => {
-      if (!entry.key) return;
-      if (!canonicalGroups.has(entry.key)) canonicalGroups.set(entry.key, []);
-      canonicalGroups.get(entry.key).push(entry.raw);
+  async function applyDetentionActionOnRecords(records, newPlaceValue, { clearPlace = false, successMsg = "" }) {
+    if (!Array.isArray(records) || records.length === 0) return;
+    const now = Date.now();
+    const updates = {};
+    records.forEach((rec) => {
+      if (!rec || !rec.id) return;
+      updates[`martyrs/${rec.id}/martyrdomPlace`] = clearPlace ? "" : newPlaceValue;
+      updates[`martyrs/${rec.id}/updatedAt`] = now;
     });
-
-    const list = Array.from(rawMap.values()).map((entry) => {
-      const siblings = (canonicalGroups.get(entry.key) || []).filter((x) => x !== entry.raw);
-      let suggestedMerge = entry.raw;
-      if (siblings.length > 0) {
-        const allVariants = [entry.raw, ...siblings].sort((a, b) => {
-          const aPref = a.startsWith("معركة ") ? 1 : 0;
-          const bPref = b.startsWith("معركة ") ? 1 : 0;
-          if (aPref !== bPref) return bPref - aPref;
-          return (rawMap.get(b)?.records.length || 0) - (rawMap.get(a)?.records.length || 0);
-        });
-        suggestedMerge = allVariants[0];
-      } else if (!entry.raw.startsWith("معركة ") && !looksLikeDetention(entry.raw) && !looksLikeLongDescription(entry.raw)) {
-        const coreMatch = CORE_BATTLES.find((cb) => canonicalBattleKey(cb) === entry.key);
-        if (coreMatch) suggestedMerge = coreMatch;
-      }
-
-      return {
-        ...entry,
-        hasDuplicate: siblings.length > 0,
-        siblings,
-        suggestedMerge,
-        isDetention: looksLikeDetention(entry.raw),
-        isLongDesc: looksLikeLongDescription(entry.raw)
-      };
-    });
-
-    list.sort((a, b) => {
-      const aIssue = (a.isDetention || a.hasDuplicate || a.isLongDesc) ? 1 : 0;
-      const bIssue = (b.isDetention || b.hasDuplicate || b.isLongDesc) ? 1 : 0;
-      if (aIssue !== bIssue) return bIssue - aIssue;
-      return b.records.length - a.records.length || a.raw.localeCompare(b.raw, "ar");
-    });
-
-    return { list, canonicalCount: canonicalGroups.size };
+    await update(ref(db), updates);
+    showToast(successMsg || `تم تحديث ${records.length} سجل بنجاح.`);
   }
 
   function renderBattlesManager() {
-    const { list, canonicalCount } = buildRawBattleGroups();
-    const qNorm = normalizeArabicLocal(bmSearchInput.value);
-    const filtered = list.filter((g) => !qNorm || normalizeArabicLocal(g.raw).includes(qNorm));
+    ensureModeTabs();
+    const approvedList = getApprovedList() || [];
+    const allBattleGroups = buildBattleGroups(approvedList);
+    const allDetentionGroups = buildDetentionGroups(approvedList);
 
-    bmStatsPill.textContent = `${list.length} تسمية حالية (${canonicalCount} بعد التوحيد)`;
+    if (battleModeBtn) {
+      battleModeBtn.textContent = `توحيد المعارك (${allBattleGroups.length})`;
+    }
+    if (detentionModeBtn) {
+      detentionModeBtn.textContent = `توحيد السجون والأفرع (${allDetentionGroups.length})`;
+    }
+
+    const qNorm = normalizeArabic(bmSearchInput ? bmSearchInput.value : "");
+    const sourceGroups = activeMode === "detention" ? allDetentionGroups : allBattleGroups;
+
+    const filtered = sourceGroups.filter((g) => {
+      if (!qNorm) return true;
+      const hay = normalizeArabic([
+        g.suggestedName,
+        ...g.variants.map((v) => v.name),
+        ...g.records.map((r) => r.fullName || "")
+      ].join(" "));
+      return hay.includes(qNorm);
+    });
+
+    if (bmStatsPill) {
+      if (activeMode === "detention") {
+        bmStatsPill.textContent = `${allDetentionGroups.length} سجن / فرع (${filtered.length} معروض)`;
+      } else {
+        const totalVariants = allBattleGroups.reduce((acc, g) => acc + g.variants.length, 0);
+        bmStatsPill.textContent = `${totalVariants} تسمية حالية (${allBattleGroups.length} بعد التوحيد)`;
+      }
+    }
 
     if (filtered.length === 0) {
-      bmListContainer.innerHTML = '<div class="empty-card">لا توجد معارك مسجلة مطابقة للبحث حالياً.</div>';
+      bmListContainer.innerHTML =
+        activeMode === "detention"
+          ? '<div class="empty-card">لا توجد سجلات سجون أو أفرع أمنية مطابقة حالياً.</div>'
+          : '<div class="empty-card">لا توجد تسميات معارك مطابقة للبحث حالياً.</div>';
+      return;
+    }
+
+    if (activeMode === "detention") {
+      bmListContainer.innerHTML = filtered
+        .map((g, idx) => {
+          const namesPreview = g.records
+            .slice(0, 4)
+            .map((r) => r.fullName)
+            .filter(Boolean)
+            .join("، ");
+          const moreCount = g.records.length > 4 ? ` و${g.records.length - 4} آخرين` : "";
+
+          const variantsHtml = g.variants
+            .map(
+              (v) =>
+                `<span class="bm-variant-chip">${escapeHtml(v.name)} <strong>(${v.count})</strong></span>`
+            )
+            .join("");
+
+          return `
+            <div class="bm-row" data-det-index="${idx}">
+              <div class="bm-row-top">
+                <div>
+                  <div class="bm-title">${escapeHtml(g.suggestedName)}</div>
+                  <div class="bm-variants">${variantsHtml}</div>
+                </div>
+                <span class="badge-tag badge-warn">${g.records.length} سجل</span>
+              </div>
+              <div class="bm-records-preview">الشهداء: ${escapeHtml(namesPreview + moreCount || "-")}</div>
+              <div class="bm-actions">
+                <button type="button" class="btn btn-edit btn-sm" data-bm-det-action="rename" data-det-index="${idx}">دمج / توحيد الاسم</button>
+                <button type="button" class="btn btn-delete btn-sm" data-bm-det-action="clear" data-det-index="${idx}">تفريغ خانة السجن / الفرع</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      bmListContainer.querySelectorAll("button[data-bm-det-action]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const idx = Number(btn.dataset.detIndex);
+          const action = btn.dataset.bmDetAction;
+          const group = filtered[idx];
+          if (!group) return;
+
+          if (action === "rename") {
+            const inputVal = window.prompt(
+              `أدخل الاسم الموحّد للسجن أو الفرع الأمني ليُطبّق على (${group.records.length}) سجل:`,
+              group.suggestedName
+            );
+            if (inputVal === null) return;
+            const cleanName = inputVal.trim();
+            if (!cleanName) {
+              showToast("يرجى إدخال اسم سجن أو فرع صالح.", true);
+              return;
+            }
+            btn.disabled = true;
+            try {
+              await applyDetentionActionOnRecords(group.records, cleanName, {
+                successMsg: `تم توحيد تسمية «${cleanName}» في ${group.records.length} سجل.`
+              });
+              renderBattlesManager();
+            } catch (err) {
+              showToast("تعذر توحيد التسمية: " + (err.message || ""), true);
+              btn.disabled = false;
+            }
+            return;
+          }
+
+          if (action === "clear") {
+            const ok = window.confirm(
+              `هل تريد تفريغ خانة السجن أو الفرع من (${group.records.length}) سجل؟`
+            );
+            if (!ok) return;
+            btn.disabled = true;
+            try {
+              await applyDetentionActionOnRecords(group.records, "", {
+                clearPlace: true,
+                successMsg: `تم تفريغ خانة السجن/الفرع من ${group.records.length} سجل.`
+              });
+              renderBattlesManager();
+            } catch (err) {
+              showToast("تعذر تفريغ الخانة: " + (err.message || ""), true);
+              btn.disabled = false;
+            }
+          }
+        });
+      });
       return;
     }
 
     bmListContainer.innerHTML = filtered
       .map((g, idx) => {
-        const sampleNames = g.records
-          .slice(0, 3)
+        const namesPreview = g.records
+          .slice(0, 4)
           .map((r) => r.fullName)
           .filter(Boolean)
           .join("، ");
-        const moreNote = g.records.length > 3 ? ` و${g.records.length - 3} آخرين` : "";
+        const moreCount = g.records.length > 4 ? ` و${g.records.length - 4} آخرين` : "";
 
-        const tags = [];
-        tags.push(`<span class="badge-tag">${g.records.length} ${g.records.length === 1 ? "سجل" : "سجلات"}</span>`);
-        if (g.hasDuplicate) {
-          tags.push(`<span class="badge-tag badge-native">تكرار قابل للدمج مع: ${escapeHtml(g.siblings.join(" / "))}</span>`);
-        }
-        if (g.isDetention) {
-          tags.push(`<span class="badge-tag badge-warn">يبدو كمعتقل / فرع أمني</span>`);
-        }
-        if (g.isLongDesc && !g.isDetention) {
-          tags.push(`<span class="badge-tag badge-r2">وصف طويل</span>`);
-        }
+        const variantsHtml = g.variants
+          .map(
+            (v) =>
+              `<span class="bm-variant-chip">${escapeHtml(v.name)} <strong>(${v.count})</strong></span>`
+          )
+          .join("");
 
         return `
-          <div class="bm-card" data-bm-index="${idx}">
-            <div class="bm-card-head">
+          <div class="bm-row" data-bm-index="${idx}">
+            <div class="bm-row-top">
               <div>
-                <div class="badge-row">${tags.join("")}</div>
-                <div class="bm-title">${escapeHtml(g.raw)}</div>
-                <div class="bm-samples">الشهداء: ${escapeHtml(sampleNames + moreNote)}</div>
+                <div class="bm-title">${escapeHtml(g.suggestedName)}</div>
+                <div class="bm-variants">${variantsHtml}</div>
               </div>
-              <div class="bm-actions-row">
-                <button type="button" class="btn btn-edit btn-sm" data-bm-toggle="merge">دمج / تعديل الاسم</button>
-                <button type="button" class="btn btn-merge btn-sm" data-bm-toggle="detention">تحويل إلى معتقل</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-bm-toggle="clear">تفريغ خانة المعركة</button>
-              </div>
+              <span class="badge-tag badge-native">${g.records.length} سجلات</span>
             </div>
-
-            <div class="bm-drawer" data-bm-drawer="merge">
-              <label style="font-size:0.83rem;">الاسم الرسمي الموحد الجديد (سيطبق على ${g.records.length} سجل):</label>
-              <div class="bm-drawer-row">
-                <input type="text" data-bm-input="merge" list="adminKnownBattlesList" value="${escapeHtml(g.suggestedMerge)}" />
-                <button type="button" class="btn btn-approve btn-sm" data-bm-exec="merge">تأكيد الدمج</button>
-              </div>
-            </div>
-
-            <div class="bm-drawer" data-bm-drawer="detention">
-              <label style="font-size:0.83rem;">اسم السجن أو الفرع الأمني (سيضبط السبب على «تحت التعذيب في المعتقل» وتفرغ المعركة):</label>
-              <div class="bm-drawer-row">
-                <input type="text" data-bm-input="detention" list="adminDetentionPlacesList" value="${escapeHtml(suggestDetentionName(g.raw))}" />
-                <button type="button" class="btn btn-approve btn-sm" data-bm-exec="detention">تأكيد التحويل</button>
-              </div>
-            </div>
-
-            <div class="bm-drawer" data-bm-drawer="clear">
-              <label class="studio-check-row" style="font-size:0.84rem;">
-                <input type="checkbox" data-bm-check="keep_in_story" ${g.isLongDesc ? "checked" : ""} />
-                <span>حفظ النص «${escapeHtml(g.raw)}» داخل سيرة الشهيد قبل مسحه من خانة المعركة</span>
-              </label>
-              <div class="bm-drawer-row">
-                <button type="button" class="btn btn-delete btn-sm" data-bm-exec="clear">تأكيد تفريغ خانة المعركة</button>
-              </div>
+            <div class="bm-records-preview">الشهداء: ${escapeHtml(namesPreview + moreCount || "-")}</div>
+            <div class="bm-actions">
+              <button type="button" class="btn btn-edit btn-sm" data-bm-action="rename" data-bm-index="${idx}">دمج / تعديل الاسم</button>
+              <button type="button" class="btn btn-merge btn-sm" data-bm-action="to_detention" data-bm-index="${idx}">تحويل إلى معتقل</button>
+              <button type="button" class="btn btn-delete btn-sm" data-bm-action="clear" data-bm-index="${idx}">تفريغ خانة المعركة</button>
             </div>
           </div>
         `;
       })
       .join("");
 
-    bmListContainer.querySelectorAll(".bm-card").forEach((cardEl) => {
-      const g = filtered[Number(cardEl.dataset.bmIndex)];
-      if (!g) return;
+    bmListContainer.querySelectorAll("button[data-bm-action]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const idx = Number(btn.dataset.bmIndex);
+        const action = btn.dataset.bmAction;
+        const group = filtered[idx];
+        if (!group) return;
 
-      cardEl.querySelectorAll("[data-bm-toggle]").forEach((toggleBtn) => {
-        toggleBtn.addEventListener("click", () => {
-          const targetName = toggleBtn.dataset.bmToggle;
-          cardEl.querySelectorAll(".bm-drawer").forEach((dr) => {
-            const isTarget = dr.dataset.bmDrawer === targetName;
-            dr.classList.toggle("open", isTarget ? !dr.classList.contains("open") : false);
-          });
-        });
-      });
-
-      cardEl.querySelectorAll("[data-bm-exec]").forEach((execBtn) => {
-        execBtn.addEventListener("click", async () => {
-          const action = execBtn.dataset.bmExec;
-          const now = Date.now();
-          const updates = {};
-
-          if (action === "merge") {
-            const newName = cardEl.querySelector('[data-bm-input="merge"]').value.trim();
-            if (!newName) {
-              showToast("يرجى كتابة الاسم الموحد أولاً.", true);
-              return;
-            }
-            if (newName === g.raw) {
-              showToast("الاسم الجديد مطابق للاسم الحالي.", true);
-              return;
-            }
-            if (!window.confirm(`سيتم تغيير اسم المعركة من «${g.raw}» إلى «${newName}» في ${g.records.length} سجل. هل تريد المتابعة؟`)) {
-              return;
-            }
-            g.records.forEach((m) => {
-              updates[`martyrs/${m.id}/battle`] = newName;
-              updates[`martyrs/${m.id}/updatedAt`] = now;
-            });
-          } else if (action === "detention") {
-            const placeName = cardEl.querySelector('[data-bm-input="detention"]').value.trim().slice(0, 150);
-            if (!placeName) {
-              showToast("يرجى كتابة اسم السجن أو الفرع الأمني.", true);
-              return;
-            }
-            if (!window.confirm(`سيتم تحويل ${g.records.length} سجل إلى «تحت التعذيب في المعتقل» بمكان «${placeName}» وتفريغ خانة المعركة. هل تريد المتابعة؟`)) {
-              return;
-            }
-            g.records.forEach((m) => {
-              updates[`martyrs/${m.id}/martyrdomPlace`] = placeName;
-              updates[`martyrs/${m.id}/cause`] = "تحت التعذيب في المعتقل";
-              updates[`martyrs/${m.id}/battle`] = "";
-              updates[`martyrs/${m.id}/updatedAt`] = now;
-            });
-          } else if (action === "clear") {
-            const keepInStory = cardEl.querySelector('[data-bm-check="keep_in_story"]').checked;
-            if (!window.confirm(`سيتم تفريغ خانة المعركة لـ ${g.records.length} سجل${keepInStory ? " مع حفظ النص داخل السيرة" : ""}. هل تريد المتابعة؟`)) {
-              return;
-            }
-            g.records.forEach((m) => {
-              updates[`martyrs/${m.id}/battle`] = "";
-              updates[`martyrs/${m.id}/updatedAt`] = now;
-              if (keepInStory) {
-                const prevStory = String(m.story || "").trim();
-                if (!prevStory.includes(g.raw)) {
-                  const nextStory = prevStory ? `${prevStory}\n${g.raw}` : g.raw;
-                  updates[`martyrs/${m.id}/story`] = nextStory.slice(0, 8000);
-                }
-              }
-            });
+        if (action === "rename") {
+          const inputVal = window.prompt(
+            `أدخل الاسم الموحّد للمعركة ليُطبّق على (${group.records.length}) سجل:`,
+            group.suggestedName
+          );
+          if (inputVal === null) return;
+          const cleanName = inputVal.trim();
+          if (!cleanName) {
+            showToast("يرجى إدخال اسم معركة صالح أو استخدام زر التفريغ.", true);
+            return;
           }
-
-          execBtn.disabled = true;
+          btn.disabled = true;
           try {
-            await update(ref(db), updates);
-            showToast(`تم تحديث ${g.records.length} سجل بنجاح.`);
+            await applyBattleActionOnRecords(group.records, cleanName, {
+              successMsg: `تم توحيد التسمية إلى «${cleanName}» في ${group.records.length} سجل.`
+            });
+            updateAdminDatalists();
+            renderBattlesManager();
           } catch (err) {
-            showToast("تعذر تنفيذ التحديث الجماعي: " + (err.message || ""), true);
-            execBtn.disabled = false;
+            showToast("تعذر تحديث التسمية: " + (err.message || ""), true);
+            btn.disabled = false;
           }
-        });
+          return;
+        }
+
+        if (action === "to_detention") {
+          const ok = window.confirm(
+            `سيتم اعتبار (${group.records.length}) سجل من شهداء المعتقلات (تحت التعذيب في المعتقل) وتفريغ خانة المعركة لهم.\nهل تريد المتابعة؟`
+          );
+          if (!ok) return;
+          btn.disabled = true;
+          try {
+            await applyBattleActionOnRecords(group.records, "", {
+              markAsDetained: true,
+              successMsg: `تم تحويل ${group.records.length} سجل إلى ملف شهداء المعتقلات.`
+            });
+            updateAdminDatalists();
+            renderBattlesManager();
+          } catch (err) {
+            showToast("تعذر التحويل: " + (err.message || ""), true);
+            btn.disabled = false;
+          }
+          return;
+        }
+
+        if (action === "clear") {
+          const ok = window.confirm(
+            `هل تريد تفريغ خانة المعركة من (${group.records.length}) سجل دون حذف السجلات نفسها؟`
+          );
+          if (!ok) return;
+          btn.disabled = true;
+          try {
+            await applyBattleActionOnRecords(group.records, "", {
+              successMsg: `تم تفريغ خانة المعركة من ${group.records.length} سجل.`
+            });
+            updateAdminDatalists();
+            renderBattlesManager();
+          } catch (err) {
+            showToast("تعذر تفريغ الخانة: " + (err.message || ""), true);
+            btn.disabled = false;
+          }
+        }
       });
     });
   }
 
   function openBattlesManager() {
-    bmSearchInput.value = "";
+    activeMode = "battles";
+    if (bmSearchInput) bmSearchInput.value = "";
     renderBattlesManager();
     battlesManagerModal.classList.add("active");
     document.body.style.overflow = "hidden";
@@ -333,22 +481,20 @@ export function initBattlesManager({
     document.body.style.overflow = "";
   }
 
-  function isBattlesModalOpen() {
-    return battlesManagerModal.classList.contains("active");
+  if (openBattlesManagerBtn) openBattlesManagerBtn.addEventListener("click", openBattlesManager);
+  if (closeBattlesManagerBtn) closeBattlesManagerBtn.addEventListener("click", closeBattlesManager);
+  if (battlesManagerModal) {
+    battlesManagerModal.addEventListener("click", (e) => {
+      if (e.target === battlesManagerModal) closeBattlesManager();
+    });
   }
-
-  openBattlesManagerBtn.addEventListener("click", openBattlesManager);
-  closeBattlesManagerBtn.addEventListener("click", closeBattlesManager);
-  battlesManagerModal.addEventListener("click", (e) => {
-    if (e.target === battlesManagerModal) closeBattlesManager();
-  });
-  bmSearchInput.addEventListener("input", renderBattlesManager);
+  if (bmSearchInput) bmSearchInput.addEventListener("input", renderBattlesManager);
 
   return {
+    updateAdminDatalists,
+    renderBattlesManager,
     openBattlesManager,
     closeBattlesManager,
-    isBattlesModalOpen,
-    renderBattlesManager,
-    updateAdminDatalists
+    isBattlesModalOpen: () => Boolean(battlesManagerModal && battlesManagerModal.classList.contains("active"))
   };
 }
