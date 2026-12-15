@@ -24,6 +24,17 @@ export const FAMILY_RELATIONSHIPS = [
   { value: "relative", label: "من العائلة / قريب", inverse: "relative" }
 ];
 
+export const MISSING_FIELD_OPTIONS = [
+  { value: "any", label: "أي نقص (صورة أو سيرة)" },
+  { value: "photo", label: "نقص صورة" },
+  { value: "story", label: "نقص سيرة أو قصة" },
+  { value: "martyrdomDate", label: "نقص تاريخ أو سنة الاستشهاد" },
+  { value: "birthDate", label: "نقص تاريخ أو سنة الميلاد" },
+  { value: "place", label: "نقص مكان الاستشهاد أو المعتقل" },
+  { value: "battle", label: "نقص المعركة أو الجبهة" },
+  { value: "originTown", label: "نقص البلدة الأصلية (للضيوف)" }
+];
+
 const NON_NAME_WORDS = new Set([
   "الشهيد", "الشهيدة", "ابو", "ابا", "ابي", "ام", "ابن", "بنت", "بن",
   "المرحوم", "المرحومه", "الحاج", "الشيخ", "الدكتور", "الاستاذ"
@@ -444,6 +455,166 @@ export function isMissingStory(item) {
 
 export function needsCompletion(item) {
   return isMissingPhoto(item) || isMissingStory(item);
+}
+
+export function getMissingFields(item) {
+  if (!item || typeof item !== "object") return [];
+  const missing = [];
+  if (isMissingPhoto(item)) missing.push({ key: "photo", label: "بحاجة لصورة" });
+  if (isMissingStory(item)) missing.push({ key: "story", label: "بحاجة لسيرة" });
+  if (!String(item.martyrdomDate || "").trim()) {
+    missing.push({ key: "martyrdomDate", label: "نقص تاريخ الاستشهاد" });
+  }
+  if (!String(item.birthDate || "").trim()) {
+    missing.push({ key: "birthDate", label: "نقص تاريخ الميلاد" });
+  }
+  if (!String(item.martyrdomPlace || "").trim()) {
+    missing.push({ key: "place", label: "نقص المكان / المعتقل" });
+  }
+  if (!isDetentionVictim(item) && !String(item.battle || "").trim()) {
+    missing.push({ key: "battle", label: "نقص المعركة" });
+  }
+  if (item.category === "guest" && !String(item.originTown || "").trim()) {
+    missing.push({ key: "originTown", label: "نقص البلدة الأصلية" });
+  }
+  return missing;
+}
+
+export function hasMissingField(item, fieldKey = "any") {
+  if (!item || typeof item !== "object") return false;
+  switch (String(fieldKey || "any")) {
+    case "photo":
+      return isMissingPhoto(item);
+    case "story":
+      return isMissingStory(item);
+    case "martyrdomDate":
+      return !String(item.martyrdomDate || "").trim();
+    case "birthDate":
+      return !String(item.birthDate || "").trim();
+    case "place":
+      return !String(item.martyrdomPlace || "").trim();
+    case "battle":
+      return !isDetentionVictim(item) && !String(item.battle || "").trim();
+    case "originTown":
+      return item.category === "guest" && !String(item.originTown || "").trim();
+    case "any":
+    default:
+      return needsCompletion(item);
+  }
+}
+
+export function calculateArchiveCompletionStats(approvedMartyrs) {
+  const list = Array.isArray(approvedMartyrs) ? approvedMartyrs : [];
+  const total = list.length;
+  if (!total) {
+    return {
+      total: 0,
+      completeCount: 0,
+      completionRate: 0,
+      missingPhotoCount: 0,
+      missingStoryCount: 0,
+      missingDateCount: 0,
+      missingBirthCount: 0,
+      missingPlaceCount: 0,
+      missingBattleCount: 0,
+      missingOriginCount: 0
+    };
+  }
+
+  let completeCount = 0;
+  let missingPhotoCount = 0;
+  let missingStoryCount = 0;
+  let missingDateCount = 0;
+  let missingBirthCount = 0;
+  let missingPlaceCount = 0;
+  let missingBattleCount = 0;
+  let missingOriginCount = 0;
+
+  list.forEach((item) => {
+    const noPhoto = isMissingPhoto(item);
+    const noStory = isMissingStory(item);
+    const noDate = !String(item.martyrdomDate || "").trim();
+    const noBirth = !String(item.birthDate || "").trim();
+    const noPlace = !String(item.martyrdomPlace || "").trim();
+    const noBattle = !isDetentionVictim(item) && !String(item.battle || "").trim();
+    const noOrigin = item.category === "guest" && !String(item.originTown || "").trim();
+
+    if (noPhoto) missingPhotoCount += 1;
+    if (noStory) missingStoryCount += 1;
+    if (noDate) missingDateCount += 1;
+    if (noBirth) missingBirthCount += 1;
+    if (noPlace) missingPlaceCount += 1;
+    if (noBattle) missingBattleCount += 1;
+    if (noOrigin) missingOriginCount += 1;
+
+    if (!noPhoto && !noStory && !noDate && !noPlace) {
+      completeCount += 1;
+    }
+  });
+
+  const completionRate = Math.round((completeCount / total) * 100);
+  return {
+    total,
+    completeCount,
+    completionRate,
+    missingPhotoCount,
+    missingStoryCount,
+    missingDateCount,
+    missingBirthCount,
+    missingPlaceCount,
+    missingBattleCount,
+    missingOriginCount
+  };
+}
+
+export function auditMartyrRecordQuality(draft) {
+  const warnings = [];
+  const fullName = String(draft?.fullName || "").trim();
+  const nickname = String(draft?.nickname || "").trim();
+  const birthDate = normalizeDigits(draft?.birthDate || "").trim();
+  const martyrdomDate = normalizeDigits(draft?.martyrdomDate || "").trim();
+  const martyrdomPlace = String(draft?.martyrdomPlace || "").trim();
+  const originTown = String(draft?.originTown || "").trim();
+  const category = draft?.category || "native";
+
+  if (fullName && /\s{2,}/.test(fullName)) {
+    warnings.push("الاسم يحتوي على مسافات مزدوجة زائدة.");
+  }
+  if (fullName && /^(الشهيد|الشهيدة|المرحوم|المرحومة|أبو|ابو|أم|ام)\s+/i.test(fullName)) {
+    warnings.push("يُفضّل إبقاء الألقاب أو الكنى في حقل «الكنية أو اللقب» بدلاً من الاسم الثلاثي.");
+  }
+  if (fullName && fullName.trim().split(/\s+/).length < 3) {
+    warnings.push("الاسم يبدو ثنائياً أو أقل — يُفضّل إدخال الاسم الثلاثي الكامل للتمييز.");
+  }
+  if (nickname && /^(أبو|ابو|أم|ام)\s*$/i.test(nickname)) {
+    warnings.push("الكنية غير مكتملة بعد كلمة «أبو» أو «أم».");
+  }
+
+  const isValidDateFormat = (val) =>
+    !val || /^(\d{4}|\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{4})$/.test(val);
+
+  if (!isValidDateFormat(birthDate)) {
+    warnings.push("صيغة تاريخ الميلاد غير معتادة — يُفضّل سنة مثل 1990 أو تاريخ 1990-05-12.");
+  }
+  if (!isValidDateFormat(martyrdomDate)) {
+    warnings.push("صيغة تاريخ الاستشهاد غير معتادة — يُفضّل سنة مثل 2013 أو تاريخ 2013-06-08.");
+  }
+
+  const bParts = parseDateParts(birthDate);
+  const mParts = parseDateParts(martyrdomDate);
+  if (bParts && mParts && mParts.year < bParts.year) {
+    warnings.push("سنة الاستشهاد أقدم من سنة الميلاد — يرجى مراجعة التاريخين.");
+  }
+
+  if (category === "guest" && !originTown) {
+    warnings.push("تصنيف «ارتقى على ثرى الرحيبة» يفضّل تحديد البلدة أو المدينة الأصلية.");
+  }
+
+  if (draft?.cause === "تحت التعذيب في المعتقل" && !martyrdomPlace) {
+    warnings.push("لم يُذكر اسم السجن أو الفرع الأمني لشهيد المعتقل.");
+  }
+
+  return warnings;
 }
 
 export function formatMartyrsCountAr(n) {
