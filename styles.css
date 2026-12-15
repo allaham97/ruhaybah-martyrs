@@ -138,7 +138,6 @@ header {
   align-items: center;
 }
 
-/* أداة تكبير وتصغير الخط (أ+ / أ-) */
 .font-size-control {
   display: inline-flex;
   align-items: center;
@@ -308,7 +307,6 @@ header {
   font-weight: 600;
 }
 
-/* الشريط الزمني البصري */
 .timeline-card {
   display: none;
   background: var(--bg-card);
@@ -520,6 +518,65 @@ header {
   display: block;
 }
 
+/* === الدفعة 2: تنسيقات شهداء الرحيبة خارج المدينة وكثافة البطاقة === */
+.outside-badge {
+  display: inline-block;
+  background: rgba(155, 114, 207, 0.16);
+  border: 1px solid rgba(177, 140, 224, 0.48);
+  color: #d7bcfb;
+  font-size: 0.77rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.outside-banner {
+  display: none;
+  background: linear-gradient(135deg, rgba(155, 114, 207, 0.14), rgba(19, 28, 23, 0.92));
+  border: 1px solid rgba(177, 140, 224, 0.45);
+  border-radius: 12px;
+  padding: 15px 18px;
+  margin-bottom: 18px;
+  color: var(--text-main);
+  font-size: 0.94rem;
+}
+
+.outside-banner.visible {
+  display: block;
+}
+
+.outside-banner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.outside-banner-head strong {
+  color: #d7bcfb;
+  font-size: 1.02rem;
+}
+
+.outside-banner p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+}
+
+.martyr-story-excerpt {
+  margin-top: 6px;
+  padding: 8px 10px;
+  background: rgba(25, 36, 30, 0.65);
+  border-inline-start: 2px solid var(--accent);
+  border-radius: 6px;
+  font-family: "Amiri", "IBM Plex Sans Arabic", serif;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #e4eee7;
+}
+
 .filters-bar {
   display: grid;
   grid-template-columns: 1fr;
@@ -685,7 +742,6 @@ input:focus, select:focus, textarea:focus {
   font-weight: 500;
 }
 
-/* بطاقات التحميل الهيكلية (Skeleton Cards) */
 .skeleton-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -856,7 +912,6 @@ input:focus, select:focus, textarea:focus {
   justify-content: center;
 }
 
-/* خطوات التثبيت على الآيفون */
 .ios-steps-list {
   display: flex;
   flex-direction: column;
@@ -1056,7 +1111,6 @@ label {
   border-color: var(--accent);
 }
 
-/* نص السيرة بخط Amiri الكلاسيكي */
 .detail-story {
   white-space: pre-line;
   font-family: "Amiri", "IBM Plex Sans Arabic", serif;
@@ -1071,7 +1125,6 @@ label {
   border-radius: 8px;
 }
 
-/* صف الأزرار المدمج داخل نافذة تفاصيل الشهيد */
 .detail-action-groups {
   display: flex;
   flex-wrap: wrap;
@@ -1449,7 +1502,6 @@ footer {
   align-items: center;
 }
 
-/* شريط التصنيفات والأدوات المدمج ومربعات الخيارات المنبثقة */
 .archive-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -1522,7 +1574,7 @@ footer {
   position: absolute;
   top: calc(100% + 8px);
   inset-inline-end: 0;
-  width: min(295px, calc(100vw - 24px));
+  width: min(305px, calc(100vw - 24px));
   background: var(--bg-card);
   border: 1px solid rgba(200, 157, 66, 0.45);
   border-radius: 12px;
@@ -1623,6 +1675,8 @@ footer {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  flex: 1;
   gap: 5px;
   transition: background 0.18s ease, color 0.18s ease;
 }
@@ -1670,7 +1724,6 @@ footer {
   border-radius: 999px;
 }
 
-/* وضع جدار الشهداء (عرض صوري متراص) */
 .martyrs-grid.wall-view {
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 12px;
@@ -1764,7 +1817,6 @@ footer {
   z-index: 2;
 }
 
-/* فهرس المعارك والجبهات */
 .battles-search-wrap {
   margin-bottom: 14px;
 }
@@ -1827,7 +1879,6 @@ footer {
   font-weight: 500;
 }
 
-/* كشف التكرار التلقائي في نموذج إضافة شهيد */
 .duplicate-warning {
   display: none;
   grid-column: 1 / -1;
@@ -1892,7 +1943,6 @@ footer {
   gap: 6px;
 }
 
-/* === استوديو بطاقات التوثيق والمشاركة === */
 .modal-box.modal-studio {
   max-width: 900px;
 }
@@ -2060,7 +2110,6 @@ footer {
   color: var(--danger);
 }
 
-/* === عناصر واجهة تصدير كتيب PDF === */
 .booklet-summary-pill {
   background: rgba(0, 122, 61, 0.16);
   border: 1px solid rgba(60, 163, 107, 0.45);
@@ -2094,7 +2143,6 @@ footer {
   display: none;
 }
 
-/* === ركن كلمات وذكريات الرفاق والأهل === */
 .tributes-section {
   margin-top: 20px;
   padding-top: 16px;
@@ -2199,7 +2247,6 @@ footer {
   background: rgba(200, 157, 66, 0.28);
 }
 
-/* === تنسيقات الفئات الإنسانية، ملف المعتقلات، وقسم استشهدوا معه === */
 .role-badge {
   display: inline-block;
   background: rgba(58, 130, 181, 0.16);
@@ -2336,7 +2383,124 @@ footer {
   font-weight: 600;
 }
 
-/* === التجاوب مع الأجهزة اللوحية والجوال === */
+.family-section {
+  margin: 18px 0;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, rgba(200, 157, 66, 0.08), rgba(25, 36, 30, 0.65));
+  border: 1px solid rgba(200, 157, 66, 0.34);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.family-head {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.family-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 9px;
+}
+
+.family-member-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  text-align: start;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
+}
+
+.family-member-btn:hover {
+  border-color: var(--accent);
+  background: #1a2720;
+  transform: translateY(-1px);
+}
+
+.family-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: center top;
+  flex-shrink: 0;
+  border: 1px solid rgba(200, 157, 66, 0.35);
+}
+
+.family-avatar-fallback {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.family-member-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.family-member-rel {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--guest-badge-text);
+}
+
+.family-member-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.family-member-year {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* === الدفعة 1: تنسيقات الفرز الدقيق للنواقص في الواجهة العامة === */
+.popover-field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.popover-inline-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #f3d58a;
+  cursor: pointer;
+}
+
+.popover-inline-toggle input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
 @media (max-width: 920px) {
   .stats-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -2600,98 +2764,4 @@ footer {
   .booklet-mode-grid {
     grid-template-columns: 1fr;
   }
-}
-
-/* === تنسيقات ربط عائلات الشهداء والقرابة === */
-.family-section {
-  margin: 18px 0;
-  padding: 14px 16px;
-  background: linear-gradient(135deg, rgba(200, 157, 66, 0.08), rgba(25, 36, 30, 0.65));
-  border: 1px solid rgba(200, 157, 66, 0.34);
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.family-head {
-  font-size: 1.02rem;
-  font-weight: 700;
-  color: var(--accent);
-}
-
-.family-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
-  gap: 9px;
-}
-
-.family-member-btn {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 10px;
-  text-align: start;
-  font-family: inherit;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
-}
-
-.family-member-btn:hover {
-  border-color: var(--accent);
-  background: #1a2720;
-  transform: translateY(-1px);
-}
-
-.family-avatar {
-  width: 42px;
-  height: 42px;
-  border-radius: 8px;
-  object-fit: cover;
-  object-position: center top;
-  flex-shrink: 0;
-  border: 1px solid rgba(200, 157, 66, 0.35);
-}
-
-.family-avatar-fallback {
-  width: 42px;
-  height: 42px;
-  border-radius: 8px;
-  background: var(--bg-input);
-  border: 1px solid var(--border);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-  flex-shrink: 0;
-}
-
-.family-member-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.family-member-rel {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--guest-badge-text);
-}
-
-.family-member-name {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--text-main);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.family-member-year {
-  font-size: 0.76rem;
-  color: var(--text-muted);
 }
