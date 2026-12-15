@@ -189,6 +189,84 @@ export function getFamilyRelatives(item, allMartyrs) {
   return results;
 }
 
+export function buildMartyrFamilies(allMartyrs) {
+  const list = Array.isArray(allMartyrs) ? allMartyrs.filter((m) => m && m.id) : [];
+  if (!list.length) return [];
+
+  const byId = new Map(list.map((m) => [m.id, m]));
+  const adj = new Map(list.map((m) => [m.id, new Set()]));
+
+  const linkUndirected = (a, b) => {
+    if (!a || !b || a === b || !byId.has(a) || !byId.has(b)) return;
+    adj.get(a).add(b);
+    adj.get(b).add(a);
+  };
+
+  list.forEach((m) => {
+    normalizeFamilyLinks(m.familyLinks).forEach((lnk) => {
+      linkUndirected(m.id, lnk.martyrId);
+    });
+  });
+
+  list.forEach((m) => {
+    findLikelySiblings(m, list).forEach((s) => {
+      if (s.confidence === "high" && s.martyr?.id) {
+        linkUndirected(m.id, s.martyr.id);
+      }
+    });
+  });
+
+  const visited = new Set();
+  const families = [];
+
+  list.forEach((m) => {
+    if (visited.has(m.id)) return;
+    const queue = [m.id];
+    visited.add(m.id);
+    const groupIds = [];
+
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      groupIds.push(cur);
+      for (const nxt of adj.get(cur) || []) {
+        if (!visited.has(nxt)) {
+          visited.add(nxt);
+          queue.push(nxt);
+        }
+      }
+    }
+
+    if (groupIds.length >= 2) {
+      const members = groupIds
+        .map((id) => byId.get(id))
+        .filter(Boolean)
+        .sort((a, b) => parseSortableTimestamp(a.martyrdomDate) - parseSortableTimestamp(b.martyrdomDate));
+
+      const chainInfo = extractPatronymicChain(members[0].fullName);
+      const lineageLabel = chainInfo.chainKey
+        ? `آل ${members[0].fullName.trim().split(/\s+/).slice(1).join(" ")}`
+        : `أسرة ${members[0].fullName}`;
+
+      const years = members
+        .map((x) => extractYear(x.martyrdomDate))
+        .filter(Boolean)
+        .map(Number);
+      const span = years.length
+        ? (Math.min(...years) === Math.max(...years) ? `${Math.min(...years)}` : `${Math.min(...years)} – ${Math.max(...years)}`)
+        : "-";
+
+      families.push({
+        id: groupIds.sort().join("_"),
+        title: lineageLabel,
+        members,
+        span
+      });
+    }
+  });
+
+  return families.sort((a, b) => b.members.length - a.members.length || a.title.localeCompare(b.title, "ar"));
+}
+
 export function normalizeDigits(str) {
   return String(str || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
 }
