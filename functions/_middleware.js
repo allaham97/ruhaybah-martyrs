@@ -1,5 +1,9 @@
-// غيّر القيمة إلى false عند الانتهاء من التدقيق لإعادة فتح الموقع فوراً
+// غيّر القيمة إلى false عند الانتهاء من التدقيق لإعادة فتح الموقع للجميع فوراً
 const MAINTENANCE_MODE = true;
+
+// كلمة السر الافتراضية للمعاينة (يمكنك تغييرها هنا أو عبر متغير البيئة PREVIEW_SECRET في Cloudflare)
+const DEFAULT_PREVIEW_SECRET = "ruhaybah-2026-preview";
+const PREVIEW_COOKIE_NAME = "rm_preview_access";
 
 const DEFAULT_FIREBASE_DB_URL = "https://ruhaybah-martyrs-default-rtdb.europe-west1.firebasedatabase.app";
 
@@ -50,7 +54,17 @@ const SECURITY_HEADERS = {
   ].join("; ")
 };
 
+function hasValidPreviewCookie(request, expectedSecret) {
+  const cookieHeader = request.headers.get("Cookie") || "";
+  const cookies = cookieHeader.split(";").map((c) => c.trim());
+  const target = `${PREVIEW_COOKIE_NAME}=${encodeURIComponent(expectedSecret)}`;
+  return cookies.includes(target);
+}
+
 function buildMaintenanceHtml() {
+  const waText = encodeURIComponent("السلام عليكم، لدي معلومات أو صور أود إرسالها لتدقيق أرشيف شهداء مدينة الرحيبة.");
+  const waHref = `https://wa.me/963933116322?text=${waText}`;
+
   return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -124,8 +138,27 @@ function buildMaintenanceHtml() {
       color: #dce6df;
       font-size: 1.04rem;
       line-height: 1.85;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
+    .wa-box { margin-bottom: 20px; }
+    .wa-hint { font-size: 0.9rem; color: #adc0b6; margin-bottom: 12px; }
+    .wa-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: rgba(0, 122, 61, 0.24);
+      border: 1px solid rgba(60, 163, 107, 0.6);
+      color: #93e8b8;
+      text-decoration: none;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .wa-btn:hover { background: rgba(0, 122, 61, 0.38); transform: translateY(-1px); }
+    .wa-btn svg { width: 19px; height: 19px; fill: currentColor; flex-shrink: 0; }
     .note {
       font-size: 0.88rem;
       color: #9eb0a5;
@@ -159,6 +192,15 @@ function buildMaintenanceHtml() {
       <p>
         الموقع مغلق لفترة مؤقتة لتدقيق بيانات الشهداء ومراجعتها بشكل صحيح، وسوف يتم فتحه مرة أخرى فور الانتهاء من أعمال التدقيق.
       </p>
+      <div class="wa-box">
+        <div class="wa-hint">لديك معلومات موثقة أو صور لشهداء وتود المساهمة معنا في التدقيق؟</div>
+        <a class="wa-btn" href="${waHref}" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16.01 3.2c-7.07 0-12.8 5.73-12.8 12.8 0 2.26.59 4.46 1.71 6.4L3.1 28.9l6.67-1.75a12.74 12.74 0 0 0 6.24 1.63h.01c7.07 0 12.8-5.73 12.8-12.8S23.08 3.2 16.01 3.2zm0 23.43h-.01a10.6 10.6 0 0 1-5.41-1.48l-.39-.23-3.96 1.04 1.06-3.86-.25-.4a10.6 10.6 0 0 1-1.63-5.66c0-5.87 4.78-10.64 10.65-10.64 2.84 0 5.51 1.11 7.52 3.12a10.57 10.57 0 0 1 3.11 7.52c0 5.87-4.78 10.64-10.69 10.59zm5.84-7.97c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.51-.16-.72.16-.21.32-.83 1.04-1.01 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.9-1.78-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.99-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66s1.15 3.09 1.31 3.3c.16.21 2.26 3.45 5.47 4.84.76.33 1.36.53 1.82.67.77.24 1.46.21 2.01.13.61-.09 1.89-.77 2.16-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37z" />
+          </svg>
+          <span>إرسال معلومات أو صور عبر واتساب</span>
+        </a>
+      </div>
       <div class="note">نشكركم على تفهمكم وتعاونكم — أرشيف شهداء مدينة الرحيبة</div>
     </section>
   </main>
@@ -322,7 +364,39 @@ export async function onRequest(context) {
     return applySecurityHeaders(new Response("Not Found", { status: 404 }), lowerPath);
   }
 
-  if (MAINTENANCE_MODE && !isAllowedDuringMaintenance(lowerPath)) {
+  const previewSecret = String(env.PREVIEW_SECRET || DEFAULT_PREVIEW_SECRET).trim();
+
+  // تفعيل وضع المعاينة للمدير وحفظ الكوكي ثم تنظيف الرابط
+  if (url.searchParams.get("preview") === previewSecret) {
+    const cleanUrl = new URL(url.toString());
+    cleanUrl.searchParams.delete("preview");
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: cleanUrl.pathname + cleanUrl.search,
+        "Set-Cookie": `${PREVIEW_COOKIE_NAME}=${encodeURIComponent(previewSecret)}; Path=/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax`,
+        "Cache-Control": "no-store"
+      }
+    });
+  }
+
+  // الخروج من وضع المعاينة لإظهار رسالة الصيانة مجدداً
+  if (url.searchParams.get("exit_preview") === "1") {
+    const cleanUrl = new URL(url.toString());
+    cleanUrl.searchParams.delete("exit_preview");
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: cleanUrl.pathname + cleanUrl.search,
+        "Set-Cookie": `${PREVIEW_COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`,
+        "Cache-Control": "no-store"
+      }
+    });
+  }
+
+  const isPreviewUser = hasValidPreviewCookie(request, previewSecret);
+
+  if (MAINTENANCE_MODE && !isPreviewUser && !isAllowedDuringMaintenance(lowerPath)) {
     const maintenanceRes = new Response(buildMaintenanceHtml(), {
       status: 503,
       headers: {
