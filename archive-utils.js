@@ -30,7 +30,7 @@ export const MISSING_FIELD_OPTIONS = [
   { value: "story", label: "نقص سيرة أو قصة" },
   { value: "martyrdomDate", label: "نقص تاريخ أو سنة الاستشهاد" },
   { value: "birthDate", label: "نقص تاريخ أو سنة الميلاد" },
-  { value: "place", label: "نقص مكان الاستشهاد أو المعتقل" },
+  { value: "place", label: "نقص مكان أو معتقل" },
   { value: "battle", label: "نقص المعركة أو الجبهة" },
   { value: "originTown", label: "نقص البلدة الأصلية (للضيوف)" }
 ];
@@ -615,6 +615,36 @@ export function auditMartyrRecordQuality(draft) {
   }
 
   return warnings;
+}
+
+export function buildMissingReportText(approvedMartyrs) {
+  const list = Array.isArray(approvedMartyrs) ? approvedMartyrs : [];
+  const stats = calculateArchiveCompletionStats(list);
+  const lines = [
+    "تقرير اكتمال ونواقص أرشيف شهداء مدينة الرحيبة",
+    "==========================================",
+    `إجمالي السجلات المعتمدة: ${stats.total}`,
+    `السجلات المكتملة (صورة + سيرة + تاريخ + مكان): ${stats.completeCount} (${stats.completionRate}%)`,
+    `نقص صورة: ${stats.missingPhotoCount}`,
+    `نقص سيرة أو قصة: ${stats.missingStoryCount}`,
+    `نقص تاريخ أو سنة الاستشهاد: ${stats.missingDateCount}`,
+    `نقص تاريخ أو سنة الميلاد: ${stats.missingBirthCount}`,
+    `نقص مكان أو معتقل: ${stats.missingPlaceCount}`,
+    `نقص معركة: ${stats.missingBattleCount}`,
+    `نقص بلدة أصلية (للضيوف): ${stats.missingOriginCount}`,
+    ""
+  ];
+
+  list.forEach((item) => {
+    const missing = getMissingFields(item);
+    if (missing.length > 0) {
+      lines.push(
+        `- ${item.fullName || item.id} [${item.martyrdomDate || "بدون تاريخ"}] -> ${missing.map((m) => m.label).join("، ")}`
+      );
+    }
+  });
+
+  return lines.join("\n");
 }
 
 export function formatMartyrsCountAr(n) {
